@@ -1,0 +1,83 @@
+/* Estilo provisório (neutro): o visual do design/web-client-v1 entra depois da validação no Figma */
+.list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-text);
+}
+
+.link[aria-current='page'] {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.icon {
+  display: inline-flex;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Cabeçalho: só a partir de 768 */
+.header {
+  display: none;
+}
+
+.header .list {
+  gap: var(--space-4);
+}
+
+.header .link {
+  padding-inline: var(--space-2);
+  font: var(--font-label);
+}
+
+/* Barra de abas: presa embaixo no celular */
+.tabs {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+}
+
+.tabs .list {
+  height: var(--tabbar-height);
+}
+
+.tabs .item {
+  flex: 1;
+}
+
+.tabs .link {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  height: 100%;
+  font: var(--font-caption);
+}
+
+/* 768: tablet+ troca a barra de abas pelos links no cabeçalho */
+@media (min-width: 768px) {
+  .header {
+    display: block;
+  }
+
+  .tabs {
+    display: none;
+  }
+}

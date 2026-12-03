@@ -1,0 +1,72 @@
+@import './tokens.css';
+@import './fonts.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* color-scheme vem dos tokens (claro/escuro): controles nativos e barras de rolagem seguem o tema */
+html {
+  /* O cabeçalho fixo não cobre o elemento que recebe foco (tokens.css zera a compensação onde ele não é fixo) */
+  scroll-padding-top: var(--sticky-header-offset);
+}
+
+body {
+  font: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-bg-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* Números alinhados em colunas e campos */
+table,
+input,
+select,
+output,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Foco visível em todo elemento navegável por teclado */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Conteúdo só para leitor de tela */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

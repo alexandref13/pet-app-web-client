@@ -1,0 +1,22 @@
+.alert {
+  display: flex;
+  align-items: flex-start;
+  overflow-wrap: break-word;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  font: var(--font-body);
+}
+
+.error {
+  color: var(--color-danger-fg);
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+}
+
+.info {
+  color: var(--color-info-fg);
+  border-color: var(--color-info-border);
+  background: var(--color-info-bg);
+}

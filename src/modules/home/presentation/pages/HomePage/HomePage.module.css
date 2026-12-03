@@ -1,0 +1,10 @@
+.greeting {
+  font: var(--font-subtitle);
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}

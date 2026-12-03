@@ -1,0 +1,232 @@
+/*
+ * Tokens do tema — única fonte de cores, espaçamentos, raios e tipografia do web.
+ * Camadas: primitivos (--palette-*, só aqui) → semânticos (únicos permitidos nos módulos CSS) → medidas
+ * e demais tokens independentes de tema. Os aliases dos nomes antigos (--color-background, -surface, -on-primary,
+ * -danger, -success, -disabled) saíram na fase B da WEB-018 e a guarda dos estilos os proíbe.
+ * O tema escuro (:root[data-theme='dark']) redefine SÓ tokens semânticos.
+ * CSS Modules usam só var(--…); nada de hex, rgb() ou px soltos fora deste arquivo.
+ * Breakpoints (literais nos @media, com comentário): 768 / 1024 / 1200 (ver breakpoints.ts).
+ */
+:root {
+  /* Primitivos — nunca referenciados fora deste arquivo */
+  --palette-neutral-0: #ffffff;
+  --palette-neutral-25: #f7f8f7;
+  --palette-neutral-50: #eef2f0;
+  --palette-neutral-100: #e6ebe8;
+  --palette-neutral-200: #c9d0cd;
+  --palette-neutral-300: #a7b0ac;
+  --palette-neutral-400: #7a8580;
+  --palette-neutral-500: #5b6460;
+  --palette-neutral-600: #2f3833;
+  --palette-neutral-700: #242c28;
+  --palette-neutral-800: #1d2420;
+  --palette-neutral-850: #1b1f1d;
+  --palette-neutral-900: #161c19;
+  --palette-neutral-950: #0f1412;
+
+  --palette-green-50: #eaf4f0;
+  --palette-green-100: #d4eae1;
+  --palette-green-200: #a8d5c3;
+  --palette-green-300: #7cc4aa;
+  --palette-green-400: #5fbf9f;
+  --palette-green-500: #2f8f76;
+  --palette-green-600: #1f6f5c;
+  --palette-green-700: #1b6454;
+  --palette-green-800: #17574a;
+  --palette-green-900: #1f3a31;
+  --palette-green-950: #0b2a23;
+
+  --palette-status-green-50: #e8f4e9;
+  --palette-status-green-300: #7fd18a;
+  --palette-status-green-400: #9ccf9f;
+  --palette-status-green-700: #2a6f2e;
+  --palette-status-green-800: #3f7a48;
+  --palette-status-green-950: #15261b;
+
+  --palette-red-50: #fdecea;
+  --palette-red-300: #f2a39c;
+  --palette-red-400: #e5a29d;
+  --palette-red-700: #b3261e;
+  --palette-red-800: #8c3a33;
+  --palette-red-950: #2b1715;
+
+  --palette-amber-50: #fdf3e1;
+  --palette-amber-300: #f0c06a;
+  --palette-amber-400: #e0b45c;
+  --palette-amber-700: #8a5a00;
+  --palette-amber-800: #8a6a2a;
+  --palette-amber-950: #2a2110;
+
+  --palette-blue-50: #eaf1f8;
+  --palette-blue-300: #8ab4f8;
+  --palette-blue-400: #9dbbdb;
+  --palette-blue-700: #2d5b8a;
+  --palette-blue-800: #3d5f8f;
+  --palette-blue-950: #142033;
+
+  /* Semânticos (claro) — os únicos que os módulos CSS podem usar */
+  color-scheme: light;
+  --color-bg-canvas: var(--palette-neutral-25);
+  --color-bg-surface: var(--palette-neutral-0);
+  --color-bg-surface-raised: var(--palette-neutral-0);
+  --color-bg-surface-overlay: var(--palette-neutral-0);
+  --color-bg-subtle: var(--palette-neutral-50);
+  --color-bg-hover: var(--palette-neutral-50);
+  --color-bg-selected: var(--palette-green-50);
+  --color-text: var(--palette-neutral-850);
+  --color-text-muted: var(--palette-neutral-500);
+  --color-text-disabled: var(--palette-neutral-300);
+  --color-text-on-primary: var(--palette-neutral-0);
+  --color-text-on-solid: var(--palette-neutral-0);
+  --color-border: var(--palette-neutral-200);
+  --color-border-strong: var(--palette-neutral-400);
+  --color-primary: var(--palette-green-600);
+  --color-primary-hover: var(--palette-green-700);
+  --color-primary-pressed: var(--palette-green-800);
+  --color-focus-ring: var(--palette-blue-700);
+  --color-overlay: rgb(15 20 18 / 0.45);
+
+  --color-success-fg: var(--palette-status-green-700);
+  --color-success-bg: var(--palette-status-green-50);
+  --color-success-border: var(--palette-status-green-400);
+  --color-success-solid: var(--palette-status-green-700);
+  --color-danger-fg: var(--palette-red-700);
+  --color-danger-bg: var(--palette-red-50);
+  --color-danger-border: var(--palette-red-400);
+  --color-danger-solid: var(--palette-red-700);
+  --color-warning-fg: var(--palette-amber-700);
+  --color-warning-bg: var(--palette-amber-50);
+  --color-warning-border: var(--palette-amber-400);
+  --color-warning-solid: var(--palette-amber-700);
+  --color-info-fg: var(--palette-blue-700);
+  --color-info-bg: var(--palette-blue-50);
+  --color-info-border: var(--palette-blue-400);
+  --color-info-solid: var(--palette-blue-700);
+
+  --shadow-sm: 0 1px 2px rgb(15 20 18 / 0.06);
+  --shadow-md: 0 4px 12px rgb(15 20 18 / 0.12);
+  --shadow-lg: 0 16px 40px rgb(15 20 18 / 0.18);
+
+  /* Espaçamentos */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  /* Nomes antigos: permanentes, não migram */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Raios */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Tipografia (Inter; pesos só 400/500/600/700) */
+  --font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-caption: 400 12px / 16px var(--font-family);
+  --font-body-sm: 400 14px / 20px var(--font-family);
+  --font-label: 600 14px / 20px var(--font-family);
+  --font-body: 400 16px / 24px var(--font-family);
+  --font-subtitle: 600 18px / 26px var(--font-family);
+  --font-title: 600 24px / 32px var(--font-family);
+  --font-display: 600 30px / 38px var(--font-family);
+  --tracking-title: -0.01em;
+  --tracking-label: 0.04em;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Medidas */
+  --touch-target: 44px;
+  --field-height: 44px;
+  --header-height: 56px;
+  /* Barra de abas do celular (< 768): altura sem a área segura do aparelho */
+  --tabbar-height: 64px;
+  --sticky-header-offset: var(--header-height);
+  --nav-item-height: 40px;
+  --icon-size: 20px;
+  --header-control-height: 40px;
+  --content-max-width: 1200px;
+  --focus-ring-width: 3px;
+  --dialog-width: 420px;
+  --auth-card-width: 400px;
+  --thumbnail-size: 48px;
+  --photo-preview-size: 160px;
+  --search-width: 360px;
+  --textarea-min-height: 120px;
+  --form-max-width: 560px;
+  --tab-indicator-width: 3px;
+  --dialog-form-width: 520px;
+  --drawer-width: 480px;
+  --badge-padding-y: 2px;
+  --badge-padding-x: 8px;
+  --badge-icon-size: 14px;
+  --highlight-border-width: 3px;
+
+  /* Camadas, opacidade e transição */
+  --z-sticky: 10;
+  --z-overlay: 20;
+  --opacity-busy: 0.6;
+  --transition-fast: 150ms ease;
+}
+
+/* Tema escuro: redefine só tokens semânticos (nenhum primitivo, alias, medida ou espaço) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg-canvas: var(--palette-neutral-950);
+  --color-bg-surface: var(--palette-neutral-900);
+  --color-bg-surface-raised: var(--palette-neutral-800);
+  --color-bg-surface-overlay: var(--palette-neutral-700);
+  --color-bg-subtle: var(--palette-neutral-800);
+  --color-bg-hover: var(--palette-neutral-700);
+  --color-bg-selected: var(--palette-green-900);
+  --color-text: var(--palette-neutral-100);
+  --color-text-muted: var(--palette-neutral-300);
+  --color-text-disabled: var(--palette-neutral-500);
+  --color-text-on-primary: var(--palette-green-950);
+  --color-text-on-solid: var(--palette-neutral-950);
+  --color-border: var(--palette-neutral-600);
+  --color-border-strong: var(--palette-neutral-400);
+  --color-primary: var(--palette-green-400);
+  --color-primary-hover: var(--palette-green-300);
+  --color-primary-pressed: var(--palette-green-200);
+  --color-focus-ring: var(--palette-blue-300);
+  --color-overlay: rgb(0 0 0 / 0.6);
+
+  --color-success-fg: var(--palette-status-green-300);
+  --color-success-bg: var(--palette-status-green-950);
+  --color-success-border: var(--palette-status-green-800);
+  --color-success-solid: var(--palette-status-green-300);
+  --color-danger-fg: var(--palette-red-300);
+  --color-danger-bg: var(--palette-red-950);
+  --color-danger-border: var(--palette-red-800);
+  --color-danger-solid: var(--palette-red-300);
+  --color-warning-fg: var(--palette-amber-300);
+  --color-warning-bg: var(--palette-amber-950);
+  --color-warning-border: var(--palette-amber-800);
+  --color-warning-solid: var(--palette-amber-300);
+  --color-info-fg: var(--palette-blue-300);
+  --color-info-bg: var(--palette-blue-950);
+  --color-info-border: var(--palette-blue-800);
+  --color-info-solid: var(--palette-blue-300);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.6);
+}
+
+/* Faixa média (768–1199 px): o cabeçalho não é fixo, então nada a compensar no foco (literais: breakpoints.ts) */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  :root {
+    --sticky-header-offset: 0px;
+  }
+}

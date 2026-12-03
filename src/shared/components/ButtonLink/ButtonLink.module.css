@@ -1,0 +1,12 @@
+.link {
+  composes: button from '../Button/Button.module.css';
+  text-decoration: none;
+}
+
+.primary {
+  composes: primary from '../Button/Button.module.css';
+}
+
+.secondary {
+  composes: secondary from '../Button/Button.module.css';
+}

@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Claude Code (config local do usuário)
+.claude/settings.local.json
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# dependências e build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Gerenciador do projeto é o yarn
+package-lock.json

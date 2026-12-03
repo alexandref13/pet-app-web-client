@@ -1,0 +1,46 @@
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+
+import styles from './Button.module.css';
+
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'quiet';
+
+export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
+  label: string;
+  variant?: ButtonVariant;
+  isLoading?: boolean;
+  // Ícone decorativo antes do texto (aria-hidden: o nome do botão continua sendo o label)
+  icon?: ReactNode;
+  // Classe do <span> do texto (ex.: a global visually-hidden, ou o balão de dica do menu recolhido)
+  labelClassName?: string;
+  ref?: Ref<HTMLButtonElement>;
+};
+
+export function Button({
+  label,
+  variant = 'primary',
+  isLoading = false,
+  icon,
+  labelClassName,
+  disabled,
+  type = 'button',
+  ...rest
+}: ButtonProps) {
+  const isDisabled = disabled || isLoading;
+  return (
+    <button
+      {...rest}
+      type={type}
+      className={`${styles.button} ${styles[variant]}`}
+      disabled={isDisabled}
+      aria-busy={isLoading || undefined}
+    >
+      {isLoading ? <span className={styles.spinner} aria-hidden="true" /> : null}
+      {icon && !isLoading ? (
+        <span className={styles.icon} aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
+      <span className={labelClassName}>{label}</span>
+    </button>
+  );
+}

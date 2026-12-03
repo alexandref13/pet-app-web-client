@@ -1,0 +1,23 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-lg);
+}
+
+.card {
+  width: min(var(--auth-card-width), 100%);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+}
+
+.footer {
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}

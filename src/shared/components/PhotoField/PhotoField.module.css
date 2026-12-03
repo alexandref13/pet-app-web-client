@@ -1,0 +1,68 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-sm);
+  font: var(--font-label);
+}
+
+.preview,
+.placeholder {
+  width: var(--photo-preview-size);
+  height: var(--photo-preview-size);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.preview {
+  object-fit: cover;
+  background: var(--color-bg-surface);
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+.placeholderIcon {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.status {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+.status:empty {
+  /* Região viva sempre montada, mas sem ocupar espaço (nem gap) quando vazia */
+  position: absolute;
+}
+
+.error {
+  font: var(--font-caption);
+  color: var(--color-danger-fg);
+}
