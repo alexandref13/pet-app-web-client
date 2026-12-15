@@ -14,16 +14,16 @@ body,
   margin: 0;
 }
 
-/* color-scheme vem dos tokens (claro/escuro): controles nativos e barras de rolagem seguem o tema */
+/* color-scheme: light vem dos tokens (só tema claro, WC-014): controles nativos e barras de rolagem claros */
 html {
-  /* O cabeçalho fixo não cobre o elemento que recebe foco (tokens.css zera a compensação onde ele não é fixo) */
+  /* O cabeçalho sticky (toda largura) não cobre o elemento que recebe foco */
   scroll-padding-top: var(--sticky-header-offset);
 }
 
 body {
   font: var(--font-body);
   color: var(--color-text);
-  background: var(--color-bg-canvas);
+  background: var(--color-bg-page);
   -webkit-font-smoothing: antialiased;
 }
 

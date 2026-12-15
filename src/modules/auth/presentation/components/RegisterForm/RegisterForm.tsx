@@ -2,6 +2,7 @@ import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 
 import { Button } from '@/shared/components/Button/Button';
+import { MailIcon } from '@/shared/components/Icon/icons';
 import { PhoneField } from '@/shared/components/PhoneField/PhoneField';
 import { TextField } from '@/shared/components/TextField/TextField';
 
@@ -27,6 +28,7 @@ export function RegisterForm({ fields, errors, onSubmit, isSubmitting, maxBirthD
         {...fields.email}
         label="E-mail"
         type="email"
+        icon={<MailIcon />}
         autoComplete="email"
         autoCapitalize="none"
         spellCheck={false}

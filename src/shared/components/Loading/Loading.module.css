@@ -1,3 +1,4 @@
+/* Design v1: spinner laranja + texto visível (role="status") */
 .container {
   display: flex;
   flex-direction: column;
@@ -10,7 +11,7 @@
 .spinner {
   width: var(--space-xl);
   height: var(--space-xl);
-  border: 3px solid var(--color-primary);
+  border: var(--spinner-border-width) solid var(--color-primary);
   border-right-color: transparent;
   border-radius: var(--radius-pill);
   animation: spin 0.8s linear infinite;

@@ -15,9 +15,6 @@ const PATHS = {
   user: 'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
   calendar: 'M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18',
   close: 'M18 6 6 18M6 6l12 12',
-  sun: 'M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4',
-  moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z',
-  monitor: 'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 21h8M12 17v4',
   logOut: 'm16 17 5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4',
   paw: 'M9 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0M18 16a2 2 0 1 0 4 0 2 2 0 1 0-4 0M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.8 1Q6.5 17.5 4.5 16.8A3.5 3.5 0 0 1 5.5 10z',
   checkCircle: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M9 12l2 2 4-4',
@@ -25,6 +22,13 @@ const PATHS = {
   xCircle: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M15 9l-6 6M9 9l6 6',
   info: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 16v-4M12 8h.01',
   circle: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+  // Campos e avisos do design v1 (../design/mobile-v1/build.py ICONS: mail, lock, eye, alert); eyeOff no mesmo traço
+  mail: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 7l-10 6L2 7',
+  lock: 'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4',
+  eye: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  eyeOff:
+    'M10.7 5.1A10 10 0 0 1 12 5c7 0 10 7 10 7a13 13 0 0 1-1.7 2.7M14.1 14.2a3 3 0 0 1-4.2-4.2M17.5 17.5A10 10 0 0 1 12 19c-7 0-10-7-10-7a13 13 0 0 1 4.5-5.5M2 2l20 20',
+  alertCircle: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 8v4M12 16h.01',
 } as const;
 
 export const HomeIcon = /* @__PURE__ */ makeIcon(PATHS.home);
@@ -32,9 +36,6 @@ export const SearchIcon = /* @__PURE__ */ makeIcon(PATHS.search);
 export const UserIcon = /* @__PURE__ */ makeIcon(PATHS.user);
 export const CalendarIcon = /* @__PURE__ */ makeIcon(PATHS.calendar);
 export const CloseIcon = /* @__PURE__ */ makeIcon(PATHS.close);
-export const SunIcon = /* @__PURE__ */ makeIcon(PATHS.sun);
-export const MoonIcon = /* @__PURE__ */ makeIcon(PATHS.moon);
-export const MonitorIcon = /* @__PURE__ */ makeIcon(PATHS.monitor);
 export const LogOutIcon = /* @__PURE__ */ makeIcon(PATHS.logOut);
 export const PawIcon = /* @__PURE__ */ makeIcon(PATHS.paw);
 export const CheckCircleIcon = /* @__PURE__ */ makeIcon(PATHS.checkCircle);
@@ -42,3 +43,8 @@ export const AlertTriangleIcon = /* @__PURE__ */ makeIcon(PATHS.alertTriangle);
 export const XCircleIcon = /* @__PURE__ */ makeIcon(PATHS.xCircle);
 export const InfoIcon = /* @__PURE__ */ makeIcon(PATHS.info);
 export const CircleIcon = /* @__PURE__ */ makeIcon(PATHS.circle);
+export const MailIcon = /* @__PURE__ */ makeIcon(PATHS.mail);
+export const LockIcon = /* @__PURE__ */ makeIcon(PATHS.lock);
+export const EyeIcon = /* @__PURE__ */ makeIcon(PATHS.eye);
+export const EyeOffIcon = /* @__PURE__ */ makeIcon(PATHS.eyeOff);
+export const AlertCircleIcon = /* @__PURE__ */ makeIcon(PATHS.alertCircle);

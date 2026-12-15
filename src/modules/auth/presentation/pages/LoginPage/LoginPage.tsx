@@ -1,6 +1,5 @@
-import { Link } from 'react-router';
-
 import { paths } from '@/navigation/paths';
+import { ButtonLink } from '@/shared/components/ButtonLink/ButtonLink';
 import { FormAlert } from '@/shared/components/FormAlert/FormAlert';
 
 import { useLoginForm } from '../../../controllers/use-login-form';
@@ -14,11 +13,8 @@ export function LoginPage() {
     <AuthCard
       title="Entrar"
       subtitle="Agende banho, tosa e consultas para o seu pet."
-      footer={
-        <p>
-          Ainda não tem conta? <Link to={paths.register}>Criar conta</Link>
-        </p>
-      }
+      footerLabel="Ainda não tem conta?"
+      footer={<ButtonLink to={paths.register} label="Criar conta" variant="secondary" />}
     >
       {notice ? <FormAlert tone="info" message={notice} /> : null}
       {formError ? <FormAlert tone="error" message={formError} /> : null}

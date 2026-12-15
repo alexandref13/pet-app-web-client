@@ -1,6 +1,5 @@
-import { Link } from 'react-router';
-
 import { paths } from '@/navigation/paths';
+import { ButtonLink } from '@/shared/components/ButtonLink/ButtonLink';
 import { FormAlert } from '@/shared/components/FormAlert/FormAlert';
 
 import { useRegisterForm } from '../../../controllers/use-register-form';
@@ -14,11 +13,8 @@ export function RegisterPage() {
     <AuthCard
       title="Criar conta"
       subtitle="Depois de criar, enviaremos um código para confirmar seu e-mail."
-      footer={
-        <p>
-          Já tem conta? <Link to={paths.login}>Entrar</Link>
-        </p>
-      }
+      footerLabel="Já tem conta?"
+      footer={<ButtonLink to={paths.login} label="Entrar" variant="secondary" />}
     >
       {formError ? <FormAlert tone="error" message={formError} /> : null}
       <RegisterForm {...form} onSubmit={submit} />

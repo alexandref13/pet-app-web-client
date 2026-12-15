@@ -1,13 +1,19 @@
+/* Design v1 (fundamentos.html · Componentes, base.css .btn): primary = .btn-p, secondary = .btn-o (contorno),
+   quiet = .btn-g (texto laranja), danger = .btn-d (contorno, texto de erro). min-height (nunca height): o botão
+   cresce com o texto ampliado a 200%. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-md);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  font: var(--font-label);
+  gap: var(--space-2);
+  min-width: var(--touch-target);
+  min-height: var(--button-height);
+  padding: var(--space-2) var(--space-5);
+  border: var(--field-border-width) solid transparent;
+  border-radius: var(--radius-btn);
+  font: var(--font-button);
+  text-align: center;
+  overflow-wrap: break-word;
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
@@ -37,36 +43,41 @@
   background: var(--color-primary-pressed);
 }
 
-/* Contorno neutro: com vários botões secundários na mesma linha, o verde só fica nas ações principais */
+/* Contorno neutro: o laranja fica só nas ações principais */
 .secondary {
-  background: var(--color-bg-surface);
+  background: transparent;
   color: var(--color-text);
-  border-color: var(--color-border-strong);
+  border-color: var(--color-border);
 }
 
 .secondary:hover:not(:disabled):not([aria-disabled='true']) {
   background: var(--color-bg-hover);
 }
 
+/* Destrutiva: contorno com texto de erro (o vermelho só aparece em erro e ação destrutiva) */
 .danger {
-  background: var(--color-danger-solid);
-  color: var(--color-text-on-solid);
+  background: transparent;
+  color: var(--color-danger-fg);
+  border-color: var(--color-border);
 }
 
-/* Sem fundo nem borda: ações do cabeçalho e do menu */
+.danger:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--color-danger-bg);
+}
+
+/* Sem fundo nem borda, texto laranja: ações secundárias de baixo peso ("Reenviar código") */
 .quiet {
-  min-height: var(--header-control-height);
+  padding-inline: var(--space-2);
   background: transparent;
-  color: var(--color-text);
+  color: var(--color-primary-fg);
 }
 
 .quiet:hover:not(:disabled):not([aria-disabled='true']) {
-  background: var(--color-bg-hover);
+  background: var(--color-bg-selected);
 }
 
-/* Anel duplo: o contorno do foco fica legível também sobre botões sólidos */
-.primary:focus-visible,
-.danger:focus-visible {
+/* Anel duplo: o contorno do foco fica legível também sobre o botão sólido */
+.primary:focus-visible {
   box-shadow: 0 0 0 2px var(--color-bg-canvas);
 }
 

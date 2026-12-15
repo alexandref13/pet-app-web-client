@@ -27,13 +27,13 @@ export function VerifyEmailPage() {
         ) : null}
         {!isLoading && !isLoadError && !isConfirmed ? (
           <>
-            <p>
+            <p className={styles.lead}>
               Enviamos um código de 6 dígitos para <strong>{email}</strong>.
             </p>
             {notice ? <FormAlert tone="info" message={notice} /> : null}
             {formError ? <FormAlert tone="error" message={formError} /> : null}
             <CodeForm {...form} onSubmit={submit} onResend={resend} submitLabel="Confirmar" />
-            <Button label="Agora não" variant="secondary" onClick={goHome} />
+            <Button label="Agora não" variant="quiet" onClick={goHome} />
           </>
         ) : null}
       </div>

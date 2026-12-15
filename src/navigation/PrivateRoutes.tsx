@@ -16,10 +16,10 @@ export function PrivateRoutes() {
       <Route element={<SiteLayout />}>
         <Route path={paths.home} element={<HomePage />} />
         <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
-        <Route path={paths.explore} element={<PlaceholderPage title="Explorar" />} />
-        <Route path={paths.agenda} element={<PlaceholderPage title="Agenda" />} />
-        <Route path={paths.pets} element={<PlaceholderPage title="Meus pets" />} />
-        <Route path={paths.account} element={<PlaceholderPage title="Conta" />} />
+        <Route path={paths.explore} element={<PlaceholderPage title="Explorar" icon="search" />} />
+        <Route path={paths.agenda} element={<PlaceholderPage title="Agenda" icon="calendar" />} />
+        <Route path={paths.pets} element={<PlaceholderPage title="Meus pets" icon="paw" />} />
+        <Route path={paths.account} element={<PlaceholderPage title="Conta" icon="user" />} />
       </Route>
       <Route path="*" element={<AfterSignInRedirect />} />
     </Routes>

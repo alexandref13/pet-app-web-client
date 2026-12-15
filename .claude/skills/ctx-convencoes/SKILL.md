@@ -13,7 +13,7 @@ Regras em `docs/padrao-de-codigo.md` e `docs/arquitetura.md`. Erros do QA em `ct
 - Compartilhados `src/shared/components/*` (Button, TextField, SelectField, ConfirmDialog, Dialog, PhotoField, StatusBadge, EmptyState, ErrorState), `shared/helpers/*`, `shared/utils/*` (`money`, `search-params`, `location-state`, `sao-paulo-time`).
 - Dados de 2+ módulos em `src/data/{queries,repository}` (`use-me-query.ts`, `me-repository.ts`); sem porteiro (toda conta é cliente); HTTP/sessão `src/data/datasource/{http-client,api-error,public-routes}.ts`, `session-repository.ts`; rotas `src/navigation/{RootRouter,PrivateRoutes,paths}.tsx`; tema `src/shared/theme/tokens.css`.
 - Testes em `src/test/` espelhando `src/`: página `.../WelcomePage.test.tsx` (controller com `vi.mock`), controller `use-welcome.test.tsx`, navegação `src/test/navigation/RootRouter.test.tsx`, integração `RootRouter.integration.test.tsx` e `ProductListPage.integration.test.tsx` (só datasources falsos), HTTP `http-client.test.ts`.
-- Fixtures `src/test/support/`: `createTestClient`, `session.ts` (`seedMe`, `customerMeDto`, `customerUser`, `unverifiedUser`), `images.ts`, `request-budget.tsx`, `node-fs.d.ts`; clientes de teste já semeiam o `/me` de um cliente.
+- Fixtures `src/test/support/`: `createTestClient`, `session.ts` (`seedMe`, `customerMeDto`, `customerUser`, `unverifiedUser`), `images.ts`, `request-budget.tsx`, `node-fs.d.ts`; clientes de teste já semeiam o `/me` de um cliente. `vi.mock('@/data/repository/me-repository')` também mocka `toUser` e zera `customerUser`: use `vi.spyOn(meRepository, 'get')`.
 
 ## Componentes e controllers
 - `export function X`, props `XProps`, CSS Module; `Button` com `type="button"`, `isLoading` → `aria-busy`, `aria-disabled` quando precisa manter foco.

@@ -1,8 +1,10 @@
-/* Estilo provisório (neutro): o visual do design/web-client-v1 entra depois da validação no Figma */
+/* Design v1: página em coluna (cabeçalho, conteúdo que cresce, rodapé no fim) */
 .layout {
+  display: flex;
+  flex-direction: column;
   min-height: 100%;
-  /* Espaço da barra de abas presa embaixo (celular) */
-  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  /* Sem padding para a barra de abas (< 768): ela é sticky e ocupa no fluxo a própria altura (SiteNav.module.css) */
 }
 
 .skipLink {
@@ -11,9 +13,11 @@
   left: var(--space-2);
   z-index: var(--z-overlay);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-surface);
-  color: var(--color-text);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-canvas);
+  color: var(--color-primary-fg);
+  font: var(--font-label);
+  box-shadow: var(--shadow-md);
   transform: translateY(-200%);
 }
 
@@ -21,60 +25,13 @@
   transform: none;
 }
 
-.header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-surface);
-}
-
-.headerInner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  max-width: var(--content-max-width);
-  height: var(--header-height);
-  margin-inline: auto;
-  padding-inline: var(--space-4);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text);
-  font: var(--font-subtitle);
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.brandIcon {
-  display: inline-flex;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  color: var(--color-primary);
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-inline-start: auto;
-}
-
+/* Largura máxima e respiro vêm do Page */
 .main {
-  /* Largura máxima e respiro vêm do Page */
   display: block;
+  flex: 1;
+  min-width: 0;
 }
 
 .main:focus {
   outline: none;
-}
-
-/* 768: sem barra de abas embaixo */
-@media (min-width: 768px) {
-  .layout {
-    padding-bottom: 0;
-  }
 }

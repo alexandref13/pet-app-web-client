@@ -1,11 +1,8 @@
-// Leitura de tokens.css e razão de contraste WCAG para o teste de contraste (WEB-018).
+// Leitura de tokens.css e razão de contraste WCAG para o teste de contraste (WEB-018; só tema claro desde a WC-014).
 // Só código de teste: o Vitest troca CSS por texto vazio, então quem chama lê o arquivo com readFileSync.
 export type TokenMap = ReadonlyMap<string, string>;
 
-export type ThemeTokens = { light: TokenMap; dark: TokenMap };
-
 const LIGHT_SELECTOR = ':root';
-const DARK_SELECTOR = ":root[data-theme='dark']";
 
 function stripComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -32,21 +29,20 @@ export function parseTokenBlocks(css: string): { selector: string; declarations:
   return blocks;
 }
 
-export function readThemeTokens(css: string): ThemeTokens {
-  const blocks = parseTokenBlocks(css);
-  const light = blocks.find((block) => block.selector === LIGHT_SELECTOR);
-  const dark = blocks.find((block) => block.selector === DARK_SELECTOR);
-  if (!light || !dark) throw new Error('tokens.css sem bloco :root ou :root[data-theme=dark]');
-  return { light: light.declarations, dark: dark.declarations };
+// O primeiro bloco ":root" (fora de @media) é o das cores; os blocos de @media só mudam medidas e tipografia
+export function readLightTokens(css: string): TokenMap {
+  const light = parseTokenBlocks(css).find((block) => block.selector === LIGHT_SELECTOR);
+  if (!light) throw new Error('tokens.css sem bloco :root');
+  return light.declarations;
 }
 
-export function resolveToken(tokens: ThemeTokens, theme: 'light' | 'dark', name: string): string {
+export function resolveToken(tokens: TokenMap, name: string): string {
   let current = `var(${name})`;
   for (let depth = 0; depth < 10; depth += 1) {
     const reference = /^var\((--[a-z0-9-]+)\)$/.exec(current);
     if (!reference) return current;
-    const value = (theme === 'dark' ? tokens.dark.get(reference[1]) : undefined) ?? tokens.light.get(reference[1]);
-    if (value === undefined) throw new Error(`token ausente no tema ${theme}: ${reference[1]}`);
+    const value = tokens.get(reference[1]);
+    if (value === undefined) throw new Error(`token ausente: ${reference[1]}`);
     current = value;
   }
   throw new Error(`referência circular em ${name}`);

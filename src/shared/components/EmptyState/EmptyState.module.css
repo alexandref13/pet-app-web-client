@@ -1,20 +1,37 @@
+/* Design v1: cartão tracejado de "11 Meus pets" (.card dashed + .ico-tile 52 px) */
 .container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xl);
-  border: 1px dashed var(--color-border);
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
   background: var(--color-bg-surface);
   text-align: center;
+  overflow-wrap: break-word;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--empty-icon-size);
+  height: var(--empty-icon-size);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+  --icon-size: var(--icon-size-lg);
 }
 
 .title {
-  font: var(--font-subtitle);
+  font: var(--font-title-sm);
 }
 
 .description {
-  font: var(--font-body);
+  max-width: var(--form-max-width);
+  font: var(--font-body-sm);
   color: var(--color-text-muted);
 }

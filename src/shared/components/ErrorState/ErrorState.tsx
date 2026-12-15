@@ -1,4 +1,5 @@
 import { Button } from '@/shared/components/Button/Button';
+import { AlertCircleIcon } from '@/shared/components/Icon/icons';
 
 import styles from './ErrorState.module.css';
 
@@ -15,6 +16,9 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div className={styles.container} role="alert">
+      <span className={styles.icon} aria-hidden="true">
+        <AlertCircleIcon />
+      </span>
       <p className={styles.message}>{message}</p>
       {onRetry ? <Button label={actionLabel} variant="secondary" onClick={onRetry} /> : null}
     </div>

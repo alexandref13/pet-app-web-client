@@ -1,5 +1,6 @@
 import { ErrorState } from '@/shared/components/ErrorState/ErrorState';
 import { Loading } from '@/shared/components/Loading/Loading';
+import { Logo } from '@/shared/components/Logo/Logo';
 
 import { useBootstrapSession } from '../use-bootstrap-session';
 
@@ -10,6 +11,7 @@ export function SplashScreen() {
   const { isError, errorMessage, retry } = useBootstrapSession();
   return (
     <main className={styles.container}>
+      <Logo />
       {isError ? <ErrorState message={errorMessage} onRetry={retry} /> : <Loading label="Carregando sessão" />}
     </main>
   );

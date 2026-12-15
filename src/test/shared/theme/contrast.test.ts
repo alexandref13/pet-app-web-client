@@ -1,18 +1,13 @@
 import { readFileSync } from 'node:fs';
 
-import {
-  contrastRatio,
-  parseColor,
-  parseTokenBlocks,
-  readThemeTokens,
-  resolveToken,
-  type ThemeTokens,
-} from '../../support/contrast';
+import { contrastRatio, parseColor, readLightTokens, resolveToken, type TokenMap } from '../../support/contrast';
 
+// Contraste WCAG AA dos tokens do tema claro (o único desde a WC-014): texto ≥ 4,5:1, bordas de controle e foco ≥ 3:1
 const css = readFileSync('src/shared/theme/tokens.css', 'utf8');
-const tokens = readThemeTokens(css);
+const tokens = readLightTokens(css);
 
 const SURFACES = [
+  '--color-bg-page',
   '--color-bg-canvas',
   '--color-bg-surface',
   '--color-bg-surface-raised',
@@ -22,6 +17,7 @@ const SURFACES = [
   '--color-bg-selected',
 ] as const;
 const STRONG_SURFACES = [
+  '--color-bg-page',
   '--color-bg-canvas',
   '--color-bg-surface',
   '--color-bg-surface-raised',
@@ -38,8 +34,9 @@ function pairs(): Pair[] {
   for (const bg of SURFACES) {
     list.push({ fg: '--color-text', bg, min: text }, { fg: '--color-text-muted', bg, min: text });
   }
-  for (const bg of ['--color-bg-canvas', '--color-bg-surface', '--color-bg-surface-overlay', '--color-bg-selected']) {
-    list.push({ fg: '--color-primary', bg, min: text });
+  // Laranja em texto: links, item ativo do menu e da barra de abas, botão quiet
+  for (const bg of ['--color-bg-canvas', '--color-bg-surface', '--color-bg-page', '--color-bg-selected', '--color-bg-subtle']) {
+    list.push({ fg: '--color-primary-fg', bg, min: text });
   }
   for (const bg of ['--color-primary', '--color-primary-hover', '--color-primary-pressed']) {
     list.push({ fg: '--color-text-on-primary', bg, min: text });
@@ -50,43 +47,31 @@ function pairs(): Pair[] {
       list.push({ fg: `--color-${status}-fg`, bg, min: text });
     }
   }
-  for (const bg of STRONG_SURFACES) list.push({ fg: '--color-border-strong', bg, min: ui });
-  for (const bg of [...STRONG_SURFACES, '--color-bg-selected']) list.push({ fg: '--color-focus-ring', bg, min: ui });
+  for (const bg of [...STRONG_SURFACES, '--color-bg-selected']) {
+    list.push({ fg: '--color-border-strong', bg, min: ui }, { fg: '--color-focus-ring', bg, min: ui });
+  }
   list.push({ fg: '--color-primary', bg: '--color-bg-surface', min: ui });
   return list;
 }
 
-function ratio(source: ThemeTokens, theme: 'light' | 'dark', pair: Pair): number {
-  return contrastRatio(
-    parseColor(resolveToken(source, theme, pair.fg)),
-    parseColor(resolveToken(source, theme, pair.bg)),
-  );
+function ratio(source: TokenMap, pair: Pair): number {
+  return contrastRatio(parseColor(resolveToken(source, pair.fg)), parseColor(resolveToken(source, pair.bg)));
 }
 
-describe('contraste dos tokens semânticos', () => {
-  describe.each(['light', 'dark'] as const)('tema %s', (theme) => {
-    it.each(pairs().map((pair) => [`${pair.fg} sobre ${pair.bg} >= ${pair.min}`, pair] as const))('%s', (_label, pair) => {
-      expect(ratio(tokens, theme, pair)).toBeGreaterThanOrEqual(pair.min);
-    });
+describe('contraste dos tokens semânticos (tema claro)', () => {
+  it.each(pairs().map((pair) => [`${pair.fg} sobre ${pair.bg} >= ${pair.min}`, pair] as const))('%s', (_label, pair) => {
+    expect(ratio(tokens, pair)).toBeGreaterThanOrEqual(pair.min);
   });
 
-  it('falha quando um token da lista não existe em um dos temas', () => {
-    const missing: ThemeTokens = {
-      light: new Map([...tokens.light].filter(([name]) => name !== '--color-text-muted')),
-      dark: new Map([...tokens.dark].filter(([name]) => name !== '--color-text-muted')),
-    };
+  it('falha quando um token da lista não existe', () => {
+    const missing: TokenMap = new Map([...tokens].filter(([name]) => name !== '--color-text-muted'));
 
-    expect(() => ratio(missing, 'dark', { fg: '--color-text-muted', bg: '--color-bg-surface', min: 4.5 })).toThrow(
-      /token ausente/,
-    );
+    expect(() => ratio(missing, { fg: '--color-text-muted', bg: '--color-bg-surface', min: 4.5 })).toThrow(/token ausente/);
   });
 
-  it('todo token semântico da lista existe nos dois temas (o escuro redefine cada um)', () => {
-    const names = new Set(pairs().flatMap((pair) => [pair.fg, pair.bg]));
-    for (const name of names) {
-      expect(tokens.light.has(name), `${name} no claro`).toBe(true);
-      expect(tokens.dark.has(name), `${name} no escuro`).toBe(true);
-    }
+  it('os ajustes de contraste do design continuam (erro #b42318, borda forte ≥ 3:1)', () => {
+    expect(resolveToken(tokens, '--color-danger-fg')).toBe('#b42318');
+    expect(ratio(tokens, { fg: '--color-border-strong', bg: '--color-bg-canvas', min: 3 })).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -101,33 +86,16 @@ describe('arquitetura dos tokens (AC13)', () => {
     '--color-disabled',
   ];
 
-  it('o bloco escuro redefine só tokens semânticos', () => {
-    for (const name of tokens.dark.keys()) {
-      expect(name, name).toMatch(/^--(color|shadow)-/);
-      expect(name, name).not.toMatch(/^--palette-/);
-      expect(REMOVED_ALIASES, name).not.toContain(name);
-      expect(tokens.light.has(name), `${name} existe no claro`).toBe(true);
-    }
-  });
-
-  it('o escuro não redefine nenhum primitivo, medida ou espaço', () => {
-    const forbidden = [...tokens.dark.keys()].filter((name) => /^--(palette|space|tabbar|header|z|font|radius)-/.test(name));
-
-    expect(forbidden).toEqual([]);
-  });
-
   it('os nomes antigos de cor não existem mais (AC21)', () => {
     for (const alias of REMOVED_ALIASES) {
-      expect(tokens.light.has(alias), alias).toBe(false);
-      expect(tokens.dark.has(alias), alias).toBe(false);
+      expect(tokens.has(alias), alias).toBe(false);
     }
   });
 
-  it('há primitivos e o tema escuro tem só um bloco', () => {
-    const palette = [...tokens.light.keys()].filter((name) => name.startsWith('--palette-'));
-    const darkBlocks = parseTokenBlocks(css).filter((block) => block.selector === ":root[data-theme='dark']");
-
-    expect(palette.length).toBeGreaterThan(40);
-    expect(darkBlocks).toHaveLength(1);
+  it('todo semântico de cor aponta para um primitivo ou é um valor de sobreposição', () => {
+    for (const [name, value] of tokens) {
+      if (!name.startsWith('--color-')) continue;
+      expect(value, name).toMatch(/^(var\(--palette-[a-z0-9-]+\)|rgb\(.+\))$/);
+    }
   });
 });

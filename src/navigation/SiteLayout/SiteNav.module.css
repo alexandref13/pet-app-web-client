@@ -1,83 +1,194 @@
-/* Estilo provisório (neutro): o visual do design/web-client-v1 entra depois da validação no Figma */
-.list {
+/* Design v1: build.py header() / tabbar(); base.css § cabeçalho e § barra de abas */
+
+/* ---------- cabeçalho (≥ 768) ---------- */
+.header {
+  display: none;
+}
+
+.links,
+.accountList,
+.tabList {
   display: flex;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.links {
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.accountList {
+  margin-inline-start: auto;
+}
+
 .link {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
+  min-height: var(--nav-item-height);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
   color: var(--color-text-muted);
+  font: var(--font-nav);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .link:hover {
+  background: var(--color-bg-hover);
   color: var(--color-text);
 }
 
 .link[aria-current='page'] {
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
 }
 
-.icon {
-  display: inline-flex;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
-/* Cabeçalho: só a partir de 768 */
-.header {
-  display: none;
-}
-
-.header .list {
-  gap: var(--space-4);
-}
-
-.header .link {
-  padding-inline: var(--space-2);
+/* Pílula da conta: só o círculo < 1024; contorno e texto a partir de 1024 */
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
   font: var(--font-label);
+  text-decoration: none;
 }
 
-/* Barra de abas: presa embaixo no celular */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--logo-mark-size);
+  height: var(--logo-mark-size);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+  --icon-size: var(--icon-size-sm);
+}
+
+.account:hover {
+  background: var(--color-bg-hover);
+}
+
+.account[aria-current='page'] {
+  color: var(--color-primary-fg);
+  background: var(--color-bg-selected);
+}
+
+.account[aria-current='page'] .avatar {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+/* Texto só para leitor de tela < 1024 (mesmo efeito da classe global visually-hidden) */
+.accountLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ---------- barra de abas (< 768) ----------
+   Sticky (não fixed) e último filho do .layout: fica presa no pé da tela enquanto rola, mas ocupa espaço no fluxo
+   com a altura real dela. Se crescer (texto a 200 %, rótulo quebrando a 320 px), o fim do conteúdo continua
+   alcançável, sem reservar uma altura fixa no layout (WCAG 1.4.4 / 1.4.10). */
 .tabs {
-  position: fixed;
-  inset-inline: 0;
+  position: sticky;
   bottom: 0;
   z-index: var(--z-sticky);
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--color-border);
-  background: var(--color-bg-surface);
+  background: var(--color-bg-canvas);
 }
 
-.tabs .list {
-  height: var(--tabbar-height);
+.tabList {
+  min-height: var(--tabbar-height);
+  padding-inline: var(--space-1);
 }
 
-.tabs .item {
+.tabItem {
+  display: flex;
   flex: 1;
+  min-width: 0;
 }
 
-.tabs .link {
+.tab {
+  display: flex;
+  flex: 1;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  height: 100%;
-  font: var(--font-caption);
+  min-width: var(--touch-target);
+  min-height: var(--tabbar-height);
+  padding-block: var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--font-tab);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: break-word;
 }
 
-/* 768: tablet+ troca a barra de abas pelos links no cabeçalho */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tab-pill-width);
+  max-width: 100%;
+  height: var(--tab-pill-height);
+  border-radius: var(--radius-pill);
+}
+
+.tab[aria-current='page'] {
+  color: var(--color-primary-fg);
+}
+
+.tab[aria-current='page'] .pill {
+  background: var(--color-bg-selected);
+}
+
+/* 768 (literal de breakpoints.ts): tablet+ troca a barra de abas pelos links no cabeçalho */
 @media (min-width: 768px) {
   .header {
-    display: block;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
   }
 
   .tabs {
     display: none;
+  }
+}
+
+/* 1024 (literal de breakpoints.ts): a pílula da conta ganha contorno e o texto "Conta"; quem empurra para a
+   direita passa a ser a busca do cabeçalho (slot, com margin auto), e a conta fica colada nela */
+@media (min-width: 1024px) {
+  .accountList {
+    margin-inline-start: 0;
+  }
+
+  .account {
+    padding-inline-end: var(--space-3);
+    border-color: var(--color-border);
+  }
+
+  .accountLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
   }
 }

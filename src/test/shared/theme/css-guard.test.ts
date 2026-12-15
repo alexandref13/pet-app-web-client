@@ -17,7 +17,7 @@ const REMOVED_ALIASES = new Set([
   '--color-disabled',
 ]);
 
-const ALLOWED_MEDIA_WIDTHS = new Set([768, 767.98, 1024, 1200, 1199.98]);
+const ALLOWED_MEDIA_WIDTHS = new Set([768, 767.98, 1024, 1023.98, 1200, 1199.98]);
 
 // Nomes de cor do CSS, menos transparent e currentColor
 const NAMED_COLORS = new Set(
@@ -165,10 +165,10 @@ describe('guarda dos estilos', () => {
     });
   });
 
-  it('o leitor de blocos do tokens.css vê os dois temas', () => {
+  it('o leitor de blocos do tokens.css vê o bloco claro e nenhum seletor de tema escuro (WC-014)', () => {
     const selectors = parseTokenBlocks(readFileSync('src/shared/theme/tokens.css', 'utf8')).map((block) => block.selector);
 
-    expect(selectors).toContain(':root');
-    expect(selectors).toContain(":root[data-theme='dark']");
+    expect(selectors[0]).toBe(':root');
+    expect(selectors.filter((selector) => selector.includes('data-theme'))).toEqual([]);
   });
 });

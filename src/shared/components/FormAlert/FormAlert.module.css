@@ -1,22 +1,20 @@
+/* Design v1: base.css .banner.err / .banner.info (sem borda; o fundo tingido separa do resto) */
 .alert {
   display: flex;
   align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  font: var(--font-body-sm);
   overflow-wrap: break-word;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid;
-  border-radius: var(--radius-md);
-  font: var(--font-body);
 }
 
 .error {
   color: var(--color-danger-fg);
-  border-color: var(--color-danger-border);
   background: var(--color-danger-bg);
 }
 
 .info {
   color: var(--color-info-fg);
-  border-color: var(--color-info-border);
   background: var(--color-info-bg);
 }

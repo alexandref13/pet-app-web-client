@@ -1,12 +1,12 @@
+/* Design v1: base.css .badge + .bd-* (pílula tingida, texto 12 px em negrito, ícone e texto) */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-height: var(--badge-height);
   padding: var(--badge-padding-y) var(--badge-padding-x);
-  border: 1px solid;
   border-radius: var(--radius-pill);
-  font: var(--font-caption);
-  font-weight: var(--font-weight-semibold);
+  font: var(--font-badge);
   white-space: nowrap;
 }
 
@@ -19,29 +19,24 @@
 .success {
   color: var(--color-success-fg);
   background: var(--color-success-bg);
-  border-color: var(--color-success-border);
 }
 
 .warning {
   color: var(--color-warning-fg);
   background: var(--color-warning-bg);
-  border-color: var(--color-warning-border);
 }
 
 .danger {
   color: var(--color-danger-fg);
   background: var(--color-danger-bg);
-  border-color: var(--color-danger-border);
 }
 
 .info {
   color: var(--color-info-fg);
   background: var(--color-info-bg);
-  border-color: var(--color-info-border);
 }
 
 .neutral {
   color: var(--color-text-muted);
   background: var(--color-bg-subtle);
-  border-color: var(--color-border);
 }

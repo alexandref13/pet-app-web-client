@@ -1,23 +1,127 @@
-.container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Design v1: screens-a.html "01 Entrar" / base.css § auth (.auth, .auth-art, .auth-form .inner) */
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100%;
-  padding: var(--space-lg);
+  min-height: 100dvh;
+  background: var(--color-bg-page);
 }
 
-.card {
-  width: min(var(--auth-card-width), 100%);
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+.formColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-6) var(--space-5);
+}
+
+/* Marca acima do formulário só < 1024 (no desktop ela está no painel) */
+.logo {
+  display: flex;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--form-max-width);
+  margin-inline: auto;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  font: var(--font-title);
+  letter-spacing: var(--tracking-title);
+  overflow-wrap: break-word;
 }
 
 .subtitle {
   color: var(--color-text-muted);
+  font: var(--font-lead);
 }
 
-.footer {
-  font: var(--font-body-sm);
+/* "ou" entre duas linhas */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+
+/* A alternativa (link com cara de botão de contorno) ocupa a largura toda; o rótulo opcional fica acima dela */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.footerLabel {
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+  text-align: center;
+}
+
+.art {
+  display: none;
+}
+
+/* 1024 (literal de breakpoints.ts): painel laranja à esquerda, formulário centrado à direita */
+@media (min-width: 1024px) {
+  .auth {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formColumn {
+    justify-content: center;
+    padding: var(--space-12);
+  }
+
+  .logo {
+    display: none;
+  }
+
+  .art {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-8);
+    order: -1;
+    padding: var(--space-12);
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+  }
+
+  .artText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: var(--auth-art-max-width);
+  }
+
+  .artHeadline {
+    font: var(--font-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .artSubtitle {
+    font: var(--font-body);
+  }
+
+  .artCopyright {
+    font: var(--font-caption);
+  }
 }

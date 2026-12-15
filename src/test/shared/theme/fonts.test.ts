@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { BREAKPOINTS, NARROW_QUERY, WIDE_QUERY } from '@/shared/theme/breakpoints';
+import { BREAKPOINTS } from '@/shared/theme/breakpoints';
 
 // Os arquivos de fonte, o @font-face e o preload do index.html têm de falar do mesmo arquivo (um download só).
 const FONT_DIR = 'src/shared/theme/fonts';
@@ -54,17 +54,19 @@ describe('fontes Inter', () => {
 });
 
 describe('breakpoints.ts × CSS', () => {
-  it('as consultas são os literais usados nos @media', () => {
-    expect(BREAKPOINTS).toEqual({ md: 768, lg: 1200 });
-    expect(NARROW_QUERY).toBe(`(max-width: ${BREAKPOINTS.md - 0.02}px)`);
-    expect(WIDE_QUERY).toBe(`(min-width: ${BREAKPOINTS.lg}px)`);
+  it('os cortes são 768 / 1024 / 1200 (design v1)', () => {
+    expect(BREAKPOINTS).toEqual({ md: 768, lg: 1024, xl: 1200 });
   });
 
-  it('o CSS repete os mesmos números (barra de abas até md; faixa média nos tokens)', () => {
+  it('o CSS repete os mesmos números (barra de abas até md; cabeçalho de 72 px ≥ md; títulos maiores ≥ lg)', () => {
     const nav = readFileSync('src/navigation/SiteLayout/SiteNav.module.css', 'utf8');
     const tokens = readFileSync('src/shared/theme/tokens.css', 'utf8');
+    const headerBlock = new RegExp(`@media \\(min-width: ${BREAKPOINTS.md}px\\) \\{\\s*:root \\{\\s*--header-height: 72px;`);
 
     expect(nav).toContain(`@media (min-width: ${BREAKPOINTS.md}px)`);
-    expect(tokens).toContain(`@media (min-width: ${BREAKPOINTS.md}px) and (max-width: ${BREAKPOINTS.lg - 0.02}px)`);
+    expect(nav).toContain(`@media (min-width: ${BREAKPOINTS.lg}px)`);
+    expect(tokens).toMatch(headerBlock);
+    expect(tokens).toContain(`@media (min-width: ${BREAKPOINTS.lg}px)`);
+    expect(tokens).toContain('--content-max-width: 1200px;');
   });
 });

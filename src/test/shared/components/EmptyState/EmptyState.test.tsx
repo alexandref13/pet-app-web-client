@@ -55,4 +55,17 @@ describe('EmptyState', () => {
 
     expect(screen.getByRole('heading', { name: 'Vazio' })).not.toHaveAttribute('tabindex');
   });
+
+  it('WC-014: o ícone é decorativo (aria-hidden) e não muda o título', () => {
+    render(<EmptyState title="Em breve" icon={<svg data-testid="icone" />} />);
+
+    expect(screen.getByTestId('icone').parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAccessibleName('Em breve');
+  });
+
+  it('sem ícone não há o círculo decorativo', () => {
+    const { container } = render(<EmptyState title="Em breve" />);
+
+    expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
+  });
 });

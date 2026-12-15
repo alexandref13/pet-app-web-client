@@ -4,11 +4,13 @@ Order = suggested priority. Each item becomes `tasks/task-wc-<NNN>.md` when it s
 
 ## Decisions needed before starting
 - **D1 · Public pages:** can Explore and Store profile be opened without signing in (sign-in asked only when booking)? Changes `PublicRoutes`, the redirect after sign-in and SEO.
-- **D2 · Design:** when the Figma validation ends, apply `../design/web-client-v1` (tokens values, header/tab bar/footer, BottomSheet → Dialog ≥ 768). Can run as its own task (WC-D) at any point.
+- ~~**D2 · Design**~~ — **done by WC-014** (2026-12-15): `../design/web-client-v1` applied, light mode only (tokens, Inter type scale, header/tab bar/footer, Entrar, Criar conta, Confirmar e-mail, Início, placeholders). Dark mode is a later task.
 - **D3 · Hosting / CORS / refresh token** (same open points as the dashboard).
 - **D4 · Git:** `git init` in `web-client/` (or a monorepo decision).
 
 ## Tasks
+**Design note (all WC-002…WC-012):** build every screen and new component from `../design/web-client-v1` (README layout rules, `base.css`, `screens-*.html`), **light mode only**, mobile-first (768 / 1024 / 1200), with the existing tokens and shared components. Booking components (StoreCard, ServiceRow, DayPicker, SlotGrid, Stepper, ActionBar, Chip, Segmented, BottomSheet → Dialog ≥ 768) are built by the task that first needs them.
+
 | ID | Title | Mobile reference | Notes |
 |---|---|---|---|
 | WC-002 | Password reset (request code → code → new password) | `auth` ForgotPassword, ResetCode, NewPassword | `useCodeForm` is ready; reset token only in navigation state |

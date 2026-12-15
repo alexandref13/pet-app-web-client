@@ -12,14 +12,15 @@ Site **para clientes** (tutores de pet): o mesmo produto do app `../mobile`, no 
 - **Visual:** design em validação no Figma (`../design/web-client-v1/`, README com rotas e regras de layout). **Ainda não aplicado:** os estilos são os neutros do dashboard.
 - API: `../backend/docs/api/` (somente leitura).
 
-## Estado (2026-12-03)
+## Estado (2026-12-15)
+- WC-014: design v1 aplicado (só tema claro, SiteHeader/SiteFooter/tab bar sticky); ver `ctx-feature-layout-theme`.
 - WC-001 (esqueleto): base do dashboard sem o que é do lojista, rotas do cliente, layout do site (cabeçalho + barra de abas), entrar, criar conta, confirmar e-mail, Início provisório. Próximas: `tasks/BACKLOG.md`.
 - Ainda não é repositório git (`git init` pendente de decisão do usuário).
 
 ## Estrutura real
 ```
-index.html, vite.config.ts   tema inline (theme-init), alias @/→src/, proxy /api→DEV_BACKEND_URL, porta 5174 (5173 = dashboard), Sentry "pet-app-web-client"
-src/app/                     App, AppProviders, SplashScreen, query-client, services.ts (só Sentry lazy), setup-session-{bridge,sync}, ui-preferences (só tema), adapters/sentry
+index.html, vite.config.ts   sem tema inline (site só claro), alias @/→src/, proxy /api→DEV_BACKEND_URL, porta 5174 (5173 = dashboard), Sentry "pet-app-web-client"
+src/app/                     App, AppProviders, SplashScreen, query-client, services.ts (só Sentry lazy), setup-session-{bridge,sync}, adapters/sentry
 src/navigation/              RootRouter (sem porteiro), PublicRoutes (entrar, criar conta), PrivateRoutes (SiteLayout), AfterSignInRedirect, PlaceholderPage, SiteLayout/, paths.ts, nav-items.ts
 src/store/                   use-session-store, use-email-verification-prompt-store (só memória)
 src/data/                    datasource (http-client: Bearer + refresh single-flight; public-routes = as do mobile), repository, dtos, models, queries (me, sign-out)
@@ -42,7 +43,7 @@ src/test/                    espelha src/; support/ (session: cliente fictício,
 
 ## Pendências e débitos
 - Decisões abertas (README do design): explorar e perfil da loja **públicos** sem login? hospedagem/CORS; refresh token no `localStorage` (XSS) × cookie `httpOnly`.
-- `localStorage` usa as mesmas chaves do dashboard (`petapp.theme`, `petapp.refresh_token`): ok em origens diferentes; se os dois sites dividirem um domínio, trocar o prefixo.
+- `localStorage` usa as mesmas chaves do dashboard (`petapp.refresh_token`): ok em origens diferentes; se os dois sites dividirem um domínio, trocar o prefixo.
 - Testes no navegador e leitor de tela pendentes.
 
 ## Padrões

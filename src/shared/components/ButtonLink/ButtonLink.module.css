@@ -10,3 +10,7 @@
 .secondary {
   composes: secondary from '../Button/Button.module.css';
 }
+
+.quiet {
+  composes: quiet from '../Button/Button.module.css';
+}

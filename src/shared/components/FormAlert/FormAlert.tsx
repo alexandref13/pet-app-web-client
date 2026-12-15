@@ -1,4 +1,4 @@
-import { InfoIcon, XCircleIcon } from '@/shared/components/Icon/icons';
+import { AlertCircleIcon, InfoIcon } from '@/shared/components/Icon/icons';
 
 import styles from './FormAlert.module.css';
 
@@ -12,7 +12,7 @@ type FormAlertProps = {
 export function FormAlert({ message, tone }: FormAlertProps) {
   return (
     <p role="alert" className={`${styles.alert} ${styles[tone]}`}>
-      {tone === 'error' ? <XCircleIcon /> : <InfoIcon />}
+      {tone === 'error' ? <AlertCircleIcon /> : <InfoIcon />}
       {message}
     </p>
   );

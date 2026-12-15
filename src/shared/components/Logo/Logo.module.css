@@ -1,0 +1,41 @@
+/* Design v1: build.py LOGO / base.css .logo (marca 32 px, raio md, pata branca preenchida) */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--logo-mark-size);
+  height: var(--logo-mark-size);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+/* Pata preenchida como no design (o Icon base é só traço) */
+.mark svg {
+  fill: currentColor;
+  stroke-width: 1;
+}
+
+.name {
+  font: var(--font-logo);
+  letter-spacing: var(--tracking-logo);
+}
+
+/* No painel laranja a marca fica sobre o próprio laranja: contorno branco no lugar do fundo translúcido do design
+   (sem cor solta fora dos tokens) */
+.onPrimary {
+  color: var(--color-text-on-primary);
+}
+
+.onPrimary .mark {
+  border: var(--field-border-width) solid var(--color-text-on-primary);
+}

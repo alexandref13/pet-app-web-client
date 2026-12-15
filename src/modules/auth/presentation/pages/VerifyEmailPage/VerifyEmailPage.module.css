@@ -1,6 +1,19 @@
+/* Coluna do formulário do design v1 (01 Entrar, .auth-form .inner) dentro da casca: até 440 px */
 .content {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-5);
+  width: 100%;
   max-width: var(--form-max-width);
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font: var(--font-lead);
+  overflow-wrap: break-word;
+}
+
+.lead strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
 }

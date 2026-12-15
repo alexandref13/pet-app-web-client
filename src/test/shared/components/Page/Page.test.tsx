@@ -38,3 +38,35 @@ describe('Page titleRef', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Produtos' })).not.toHaveAttribute('tabindex');
   });
 });
+
+describe('Page — WC-014', () => {
+  it('titleVisuallyHidden: o h1 continua o primeiro título (só para leitor de tela)', () => {
+    render(
+      <Page title="Início" titleVisuallyHidden>
+        <h2>Seção</h2>
+      </Page>,
+    );
+
+    const headings = screen.getAllByRole('heading');
+    expect(headings[0]).toHaveTextContent('Início');
+    expect(headings[0].tagName).toBe('H1');
+    expect(headings[0]).toHaveClass('visually-hidden');
+    expect(screen.getByRole('region', { name: 'Início' })).toBeInTheDocument();
+  });
+
+  it('hero fica entre o título e o conteúdo', () => {
+    render(
+      <Page title="Início" hero={<p>destaque</p>}>
+        <p>conteúdo</p>
+      </Page>,
+    );
+
+    const title = screen.getByRole('heading', { level: 1 });
+    const hero = screen.getByText('destaque');
+    const content = screen.getByText('conteúdo');
+    expect(title.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hero.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(title).not.toHaveClass('visually-hidden');
+  });
+});
+

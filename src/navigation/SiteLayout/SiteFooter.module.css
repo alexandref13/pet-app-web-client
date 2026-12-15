@@ -1,0 +1,93 @@
+/* Design v1: build.py FOOTER / base.css § rodapé (só ≥ 768) */
+.footer {
+  display: none;
+}
+
+.grid,
+.bottom {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-8);
+  padding-block: var(--space-10) var(--space-8);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.tagline {
+  max-width: var(--footer-tagline-width);
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.columnTitle {
+  font: var(--font-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Alvo de 44 px também no rodapé */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.bottom {
+  border-top: 1px solid var(--color-border);
+}
+
+.copyright {
+  padding-block: var(--space-4) var(--space-6);
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .footer {
+    display: block;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg-canvas);
+  }
+}
+
+/* 1024 (literal de breakpoints.ts) */
+@media (min-width: 1024px) {
+  .grid,
+  .bottom {
+    padding-inline: var(--space-8);
+  }
+}

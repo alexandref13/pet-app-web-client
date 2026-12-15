@@ -3,20 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
     <title>Pet App</title>
-    <!-- theme-init:start -->
-    <script>
-      (function () {
-        var root = document.documentElement, pref = 'system';
-        try { var saved = localStorage.getItem('petapp.theme'); if (saved === 'light' || saved === 'dark') pref = saved; } catch (e) {}
-        var dark = pref === 'dark' || (pref === 'system' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        root.setAttribute('data-theme', dark ? 'dark' : 'light');
-        root.style.colorScheme = dark ? 'dark' : 'light';
-      })();
-    </script>
-    <!-- theme-init:end -->
     <link rel="preload" href="/src/shared/theme/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>

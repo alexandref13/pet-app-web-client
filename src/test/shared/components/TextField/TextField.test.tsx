@@ -38,4 +38,22 @@ describe('TextField', () => {
     expect(screen.getByRole('button', { name: 'Mostrar' })).toBeInTheDocument();
     expect(ref.current).toBe(screen.getByLabelText('Senha'));
   });
+
+  it('WC-014: o erro vem com ícone decorativo e a caixa ganha o estilo de erro', () => {
+    render(<TextField label="E-mail" error="Informe o e-mail." />);
+
+    const message = screen.getByText('Informe o e-mail.');
+    expect(message.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByLabelText('E-mail').parentElement).toHaveClass('invalid');
+  });
+
+  it('WC-014: o ícone de antes do texto é decorativo e não entra no nome nem na descrição', () => {
+    render(<TextField label="E-mail" icon={<svg data-testid="mail" />} />);
+
+    const input = screen.getByLabelText('E-mail');
+    expect(screen.getByTestId('mail').parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(input).toHaveAccessibleName('E-mail');
+    expect(input).not.toHaveAttribute('aria-describedby');
+    expect(input.parentElement).not.toHaveClass('invalid');
+  });
 });

@@ -28,6 +28,7 @@ describe('LoginPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Entrar' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(document.title).toBe('Entrar · Pet App');
+    expect(screen.getByText('Ainda não tem conta?')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/criar-conta');
     expect(screen.getByLabelText('E-mail')).toHaveFocus();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

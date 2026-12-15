@@ -2,6 +2,7 @@ import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 
 import { Button } from '@/shared/components/Button/Button';
+import { MailIcon } from '@/shared/components/Icon/icons';
 import { TextField } from '@/shared/components/TextField/TextField';
 
 import type { LoginInput } from '../../../data/models/login-input';
@@ -25,6 +26,7 @@ export function LoginForm({ fields, errors, onSubmit, isSubmitting, focusPasswor
         {...fields.email}
         label="E-mail"
         type="email"
+        icon={<MailIcon />}
         autoComplete="email"
         autoCapitalize="none"
         spellCheck={false}

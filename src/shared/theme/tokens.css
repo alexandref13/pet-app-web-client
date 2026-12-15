@@ -1,111 +1,95 @@
 /*
- * Tokens do tema — única fonte de cores, espaçamentos, raios e tipografia do web.
- * Camadas: primitivos (--palette-*, só aqui) → semânticos (únicos permitidos nos módulos CSS) → medidas
- * e demais tokens independentes de tema. Os aliases dos nomes antigos (--color-background, -surface, -on-primary,
- * -danger, -success, -disabled) saíram na fase B da WEB-018 e a guarda dos estilos os proíbe.
- * O tema escuro (:root[data-theme='dark']) redefine SÓ tokens semânticos.
+ * Tokens do tema — única fonte de cores, espaçamentos, raios e tipografia do web-client.
+ * Valores do design Web-client v1 (../design/web-client-v1, THEMES["claro"] do build.py), só o tema claro (WC-014).
+ * Camadas: primitivos (--palette-*, só aqui) → semânticos (únicos permitidos nos módulos CSS) → medidas.
+ * Sem tema escuro por enquanto: um bloco :root de cores só, sem data-theme nem prefers-color-scheme. Uma task futura
+ * de modo escuro volta a redefinir SÓ os semânticos num bloco próprio (como o dashboard ../web, WEB-018).
  * CSS Modules usam só var(--…); nada de hex, rgb() ou px soltos fora deste arquivo.
  * Breakpoints (literais nos @media, com comentário): 768 / 1024 / 1200 (ver breakpoints.ts).
  */
 :root {
   /* Primitivos — nunca referenciados fora deste arquivo */
   --palette-neutral-0: #ffffff;
-  --palette-neutral-25: #f7f8f7;
-  --palette-neutral-50: #eef2f0;
-  --palette-neutral-100: #e6ebe8;
-  --palette-neutral-200: #c9d0cd;
-  --palette-neutral-300: #a7b0ac;
-  --palette-neutral-400: #7a8580;
-  --palette-neutral-500: #5b6460;
-  --palette-neutral-600: #2f3833;
-  --palette-neutral-700: #242c28;
-  --palette-neutral-800: #1d2420;
-  --palette-neutral-850: #1b1f1d;
-  --palette-neutral-900: #161c19;
-  --palette-neutral-950: #0f1412;
+  --palette-neutral-25: #fafafb;
+  --palette-neutral-50: #f5f6f8;
+  --palette-neutral-100: #eef0f3;
+  --palette-neutral-200: #e4e7ec;
+  --palette-neutral-300: #9aa1ac;
+  /* Ajuste de contraste: o #c9ced6 do design dá ≈ 1,6:1 no branco; borda de controle precisa de 3:1 */
+  --palette-neutral-400: #858b97;
+  --palette-neutral-600: #5f6673;
+  --palette-neutral-900: #14161b;
 
-  --palette-green-50: #eaf4f0;
-  --palette-green-100: #d4eae1;
-  --palette-green-200: #a8d5c3;
-  --palette-green-300: #7cc4aa;
-  --palette-green-400: #5fbf9f;
-  --palette-green-500: #2f8f76;
-  --palette-green-600: #1f6f5c;
-  --palette-green-700: #1b6454;
-  --palette-green-800: #17574a;
-  --palette-green-900: #1f3a31;
-  --palette-green-950: #0b2a23;
+  --palette-orange-50: #fff1e8;
+  --palette-orange-200: #fdc9a4;
+  --palette-orange-600: #cf4508;
+  --palette-orange-700: #c2410c;
+  --palette-orange-750: #b33c07;
+  --palette-orange-800: #9a3412;
 
-  --palette-status-green-50: #e8f4e9;
-  --palette-status-green-300: #7fd18a;
-  --palette-status-green-400: #9ccf9f;
-  --palette-status-green-700: #2a6f2e;
-  --palette-status-green-800: #3f7a48;
-  --palette-status-green-950: #15261b;
+  /* Ajuste de contraste: o #d92d20 do design dá ≈ 4,0:1 sobre o fundo de erro; #b42318 passa de 4,5 */
+  --palette-red-50: #fee4e2;
+  --palette-red-200: #fecdca;
+  --palette-red-700: #b42318;
 
-  --palette-red-50: #fdecea;
-  --palette-red-300: #f2a39c;
-  --palette-red-400: #e5a29d;
-  --palette-red-700: #b3261e;
-  --palette-red-800: #8c3a33;
-  --palette-red-950: #2b1715;
+  --palette-green-50: #dcfce7;
+  --palette-green-200: #bbf7d0;
+  --palette-green-700: #15803d;
 
-  --palette-amber-50: #fdf3e1;
-  --palette-amber-300: #f0c06a;
-  --palette-amber-400: #e0b45c;
-  --palette-amber-700: #8a5a00;
-  --palette-amber-800: #8a6a2a;
-  --palette-amber-950: #2a2110;
+  --palette-amber-50: #fef0c7;
+  --palette-amber-200: #fedf89;
+  --palette-amber-700: #b54708;
 
-  --palette-blue-50: #eaf1f8;
-  --palette-blue-300: #8ab4f8;
-  --palette-blue-400: #9dbbdb;
-  --palette-blue-700: #2d5b8a;
-  --palette-blue-800: #3d5f8f;
-  --palette-blue-950: #142033;
+  --palette-blue-50: #dbeafe;
+  --palette-blue-200: #bfdbfe;
+  --palette-blue-700: #1d4ed8;
 
   /* Semânticos (claro) — os únicos que os módulos CSS podem usar */
   color-scheme: light;
-  --color-bg-canvas: var(--palette-neutral-25);
+  --color-bg-page: var(--palette-neutral-25);
+  --color-bg-canvas: var(--palette-neutral-0);
   --color-bg-surface: var(--palette-neutral-0);
   --color-bg-surface-raised: var(--palette-neutral-0);
   --color-bg-surface-overlay: var(--palette-neutral-0);
   --color-bg-subtle: var(--palette-neutral-50);
-  --color-bg-hover: var(--palette-neutral-50);
-  --color-bg-selected: var(--palette-green-50);
-  --color-text: var(--palette-neutral-850);
-  --color-text-muted: var(--palette-neutral-500);
+  --color-bg-hover: var(--palette-neutral-100);
+  --color-bg-selected: var(--palette-orange-50);
+  --color-text: var(--palette-neutral-900);
+  --color-text-muted: var(--palette-neutral-600);
   --color-text-disabled: var(--palette-neutral-300);
   --color-text-on-primary: var(--palette-neutral-0);
   --color-text-on-solid: var(--palette-neutral-0);
+  /* border: cartões e divisórias; border-strong: bordas de controle (campo, caixa de seleção) */
   --color-border: var(--palette-neutral-200);
   --color-border-strong: var(--palette-neutral-400);
-  --color-primary: var(--palette-green-600);
-  --color-primary-hover: var(--palette-green-700);
-  --color-primary-pressed: var(--palette-green-800);
-  --color-focus-ring: var(--palette-blue-700);
-  --color-overlay: rgb(15 20 18 / 0.45);
+  /* primary: fundo das ações; primary-fg: laranja em texto, links e item ativo do menu */
+  --color-primary: var(--palette-orange-600);
+  --color-primary-hover: var(--palette-orange-750);
+  --color-primary-pressed: var(--palette-orange-800);
+  --color-primary-fg: var(--palette-orange-700);
+  --color-focus-ring: var(--palette-orange-700);
+  --color-overlay: rgb(16 18 24 / 0.64);
 
-  --color-success-fg: var(--palette-status-green-700);
-  --color-success-bg: var(--palette-status-green-50);
-  --color-success-border: var(--palette-status-green-400);
-  --color-success-solid: var(--palette-status-green-700);
+  --color-success-fg: var(--palette-green-700);
+  --color-success-bg: var(--palette-green-50);
+  --color-success-border: var(--palette-green-200);
+  --color-success-solid: var(--palette-green-700);
   --color-danger-fg: var(--palette-red-700);
   --color-danger-bg: var(--palette-red-50);
-  --color-danger-border: var(--palette-red-400);
+  --color-danger-border: var(--palette-red-200);
   --color-danger-solid: var(--palette-red-700);
   --color-warning-fg: var(--palette-amber-700);
   --color-warning-bg: var(--palette-amber-50);
-  --color-warning-border: var(--palette-amber-400);
+  --color-warning-border: var(--palette-amber-200);
   --color-warning-solid: var(--palette-amber-700);
   --color-info-fg: var(--palette-blue-700);
   --color-info-bg: var(--palette-blue-50);
-  --color-info-border: var(--palette-blue-400);
+  --color-info-border: var(--palette-blue-200);
   --color-info-solid: var(--palette-blue-700);
 
-  --shadow-sm: 0 1px 2px rgb(15 20 18 / 0.06);
-  --shadow-md: 0 4px 12px rgb(15 20 18 / 0.12);
-  --shadow-lg: 0 16px 40px rgb(15 20 18 / 0.18);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 8px 24px rgb(16 24 40 / 0.08);
+  --shadow-lg: 0 24px 48px rgb(16 24 40 / 0.16);
 
   /* Espaçamentos */
   --space-1: 4px;
@@ -126,51 +110,80 @@
   --space-xl: 32px;
 
   /* Raios */
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-btn: 14px;
   --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
-  /* Tipografia (Inter; pesos só 400/500/600/700) */
+  /* Tipografia (Inter; pesos só 400/500/600/700 — o 800 do design vira 700). Celular primeiro; ≥ 1024 no fim. */
   --font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-caption: 400 12px / 16px var(--font-family);
-  --font-body-sm: 400 14px / 20px var(--font-family);
-  --font-label: 600 14px / 20px var(--font-family);
+  --font-display: 700 28px / 34px var(--font-family);
+  --font-title: 700 24px / 32px var(--font-family);
+  --font-subtitle: 700 20px / 28px var(--font-family);
+  --font-title-sm: 700 17px / 24px var(--font-family);
+  --font-logo: 700 18px / 24px var(--font-family);
   --font-body: 400 16px / 24px var(--font-family);
-  --font-subtitle: 600 18px / 26px var(--font-family);
-  --font-title: 600 24px / 32px var(--font-family);
-  --font-display: 600 30px / 38px var(--font-family);
-  --tracking-title: -0.01em;
+  --font-lead: 400 15px / 22px var(--font-family);
+  --font-body-sm: 400 14px / 20px var(--font-family);
+  --font-button: 600 16px / 20px var(--font-family);
+  --font-nav: 600 15px / 22px var(--font-family);
+  --font-label: 600 14px / 20px var(--font-family);
+  --font-caption: 400 13px / 18px var(--font-family);
+  /* Rótulo da barra de abas: 12 px (o design usa 11 px; 12 px por legibilidade) */
+  --font-tab: 600 12px / 16px var(--font-family);
+  --font-badge: 700 12px / 16px var(--font-family);
+  --font-overline: 700 12px / 16px var(--font-family);
+  --tracking-display: -0.5px;
+  --tracking-title: -0.3px;
+  --tracking-subtitle: -0.2px;
+  --tracking-logo: -0.4px;
   --tracking-label: 0.04em;
+  --tracking-overline: 0.06em;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  --font-weight-bold: 700;
 
   /* Medidas */
   --touch-target: 44px;
-  --field-height: 44px;
+  --field-height: 48px;
+  --button-height: 48px;
+  --button-sm-height: 40px;
+  --field-border-width: 1.5px;
   --header-height: 56px;
   /* Barra de abas do celular (< 768): altura sem a área segura do aparelho */
   --tabbar-height: 64px;
+  --tab-pill-width: 52px;
+  --tab-pill-height: 28px;
   --sticky-header-offset: var(--header-height);
   --nav-item-height: 40px;
   --icon-size: 20px;
+  --icon-size-sm: 16px;
+  --icon-size-lg: 24px;
+  --logo-mark-size: 32px;
+  --empty-icon-size: 52px;
   --header-control-height: 40px;
   --content-max-width: 1200px;
   --focus-ring-width: 3px;
   --dialog-width: 420px;
-  --auth-card-width: 400px;
   --thumbnail-size: 48px;
   --photo-preview-size: 160px;
   --search-width: 360px;
   --textarea-min-height: 120px;
-  --form-max-width: 560px;
+  --form-max-width: 440px;
+  --footer-tagline-width: 260px;
+  --hero-max-width: 640px;
+  --auth-art-max-width: 460px;
   --tab-indicator-width: 3px;
   --dialog-form-width: 520px;
   --drawer-width: 480px;
+  --badge-height: 24px;
   --badge-padding-y: 2px;
-  --badge-padding-x: 8px;
+  --badge-padding-x: 10px;
   --badge-icon-size: 14px;
   --highlight-border-width: 3px;
+  --spinner-border-width: 3px;
 
   /* Camadas, opacidade e transição */
   --z-sticky: 10;
@@ -179,54 +192,20 @@
   --transition-fast: 150ms ease;
 }
 
-/* Tema escuro: redefine só tokens semânticos (nenhum primitivo, alias, medida ou espaço) */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --color-bg-canvas: var(--palette-neutral-950);
-  --color-bg-surface: var(--palette-neutral-900);
-  --color-bg-surface-raised: var(--palette-neutral-800);
-  --color-bg-surface-overlay: var(--palette-neutral-700);
-  --color-bg-subtle: var(--palette-neutral-800);
-  --color-bg-hover: var(--palette-neutral-700);
-  --color-bg-selected: var(--palette-green-900);
-  --color-text: var(--palette-neutral-100);
-  --color-text-muted: var(--palette-neutral-300);
-  --color-text-disabled: var(--palette-neutral-500);
-  --color-text-on-primary: var(--palette-green-950);
-  --color-text-on-solid: var(--palette-neutral-950);
-  --color-border: var(--palette-neutral-600);
-  --color-border-strong: var(--palette-neutral-400);
-  --color-primary: var(--palette-green-400);
-  --color-primary-hover: var(--palette-green-300);
-  --color-primary-pressed: var(--palette-green-200);
-  --color-focus-ring: var(--palette-blue-300);
-  --color-overlay: rgb(0 0 0 / 0.6);
-
-  --color-success-fg: var(--palette-status-green-300);
-  --color-success-bg: var(--palette-status-green-950);
-  --color-success-border: var(--palette-status-green-800);
-  --color-success-solid: var(--palette-status-green-300);
-  --color-danger-fg: var(--palette-red-300);
-  --color-danger-bg: var(--palette-red-950);
-  --color-danger-border: var(--palette-red-800);
-  --color-danger-solid: var(--palette-red-300);
-  --color-warning-fg: var(--palette-amber-300);
-  --color-warning-bg: var(--palette-amber-950);
-  --color-warning-border: var(--palette-amber-800);
-  --color-warning-solid: var(--palette-amber-300);
-  --color-info-fg: var(--palette-blue-300);
-  --color-info-bg: var(--palette-blue-950);
-  --color-info-border: var(--palette-blue-800);
-  --color-info-solid: var(--palette-blue-300);
-
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
-  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.55);
-  --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.6);
+/* 768 (literal de breakpoints.ts): cabeçalho mais alto; o deslocamento do foco acompanha (o cabeçalho é sticky
+   em toda largura) */
+@media (min-width: 768px) {
+  :root {
+    --header-height: 72px;
+  }
 }
 
-/* Faixa média (768–1199 px): o cabeçalho não é fixo, então nada a compensar no foco (literais: breakpoints.ts) */
-@media (min-width: 768px) and (max-width: 1199.98px) {
+/* 1024 (literal de breakpoints.ts): escala de títulos do desktop */
+@media (min-width: 1024px) {
   :root {
-    --sticky-header-offset: 0px;
+    --font-display: 700 40px / 48px var(--font-family);
+    --font-title: 700 30px / 38px var(--font-family);
+    --font-subtitle: 700 22px / 30px var(--font-family);
+    --tracking-display: -0.8px;
   }
 }

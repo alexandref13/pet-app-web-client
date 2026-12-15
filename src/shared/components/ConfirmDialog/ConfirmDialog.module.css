@@ -1,11 +1,14 @@
+/* Design v1: base.css .sheet ≥ 768 (diálogo centralizado: raio xl, respiro 24, sombra lg, fundo de sobreposição) */
 .dialog {
-  width: min(var(--dialog-width), calc(100% - 2 * var(--space-lg)));
-  padding: var(--space-lg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  width: min(var(--dialog-form-width), calc(100% - 2 * var(--space-4)));
+  max-width: 100%;
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface-overlay);
   color: var(--color-text);
   box-shadow: var(--shadow-lg);
+  overflow-wrap: break-word;
 }
 
 .dialog::backdrop {
@@ -14,16 +17,19 @@
 
 .title {
   font: var(--font-subtitle);
+  letter-spacing: var(--tracking-subtitle);
 }
 
 .description {
-  margin-top: var(--space-sm);
+  margin-top: var(--space-2);
+  font: var(--font-body);
   color: var(--color-text-muted);
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--space-sm);
-  margin-top: var(--space-lg);
+  gap: var(--space-2);
+  margin-top: var(--space-6);
 }

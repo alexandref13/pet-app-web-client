@@ -11,7 +11,7 @@ Uma linha por skill: nome · o que cobre · quando ler. Regras de leitura e limi
 ## Features
 - `ctx-feature-auth-session` · entrar, criar conta, confirmar e-mail, sessão, /me, abas
 - `ctx-feature-error-monitoring` · Sentry, scrub de PII, source maps
-- `ctx-feature-layout-theme` · casca do site (cabeçalho + abas), tema claro/escuro, tokens, ícones
+- `ctx-feature-layout-theme` · casca do site (cabeçalho, rodapé, tab bar sticky), design v1 só claro, tokens, breakpoints, Page/AuthCard, ícones
 
 ## Arquivos de apoio
 - `PENDENTES.md` · fila de aprendizados ainda não consolidados (spec lê; `/curadoria` esvazia)
