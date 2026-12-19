@@ -1,0 +1,42 @@
+/* Mobile-first: campo na largura toda, logo abaixo do h1. ≥ 1024 vira o cartão da coluna de 280 px
+   (design v1 · 03 Explorar: aside.card pad-lg) */
+.search {
+  min-width: 0;
+}
+
+/* O "x" nativo do type="search" (WebKit) duplicaria o botão Limpar busca */
+.search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* Alvo de 44 px dentro da caixa de 48 px; ícone decorativo, nome pelo aria-label */
+.clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin-inline-end: calc(var(--space-2) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text);
+}
+
+/* 1024 (literal de breakpoints.ts) */
+@media (min-width: 1024px) {
+  .search {
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-surface);
+  }
+}

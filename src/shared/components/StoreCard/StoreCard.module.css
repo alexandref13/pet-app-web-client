@@ -1,0 +1,56 @@
+/* Design v1 base.css .store-card: superfície, borda, raio lg; capa de 132 px e corpo com nome + endereço */
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.card:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-hover);
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: var(--store-cover-height);
+  object-fit: cover;
+  background: var(--color-bg-subtle);
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary-fg);
+  --icon-size: var(--store-cover-icon-size);
+}
+
+/* min-width: 0 deixa nome e endereço longos quebrarem em vez de alargar a coluna (sem rolagem lateral a 320 px) */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.name {
+  font: var(--font-title-sm);
+  overflow-wrap: break-word;
+}
+
+.address {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+}

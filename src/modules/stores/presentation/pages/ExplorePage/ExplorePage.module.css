@@ -1,0 +1,59 @@
+/* Design v1 · 03 Explorar, mobile-first: uma coluna (busca na largura toda sob o h1, depois os resultados);
+   ≥ 1024 a busca vai para a coluna de 280 px à esquerda e os resultados ficam à direita */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Cartões: 1 coluna < 768 */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid[aria-busy='true'] {
+  opacity: var(--opacity-busy);
+}
+
+.item {
+  min-width: 0;
+}
+
+.summary {
+  font: var(--font-label);
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+/* Região viva sempre montada, mas sem ocupar espaço (nem gap) quando vazia */
+.summary:empty {
+  position: absolute;
+}
+
+/* 768 (literal de breakpoints.ts): 2 colunas de cartões */
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 1024 (literal de breakpoints.ts): coluna da busca (280 px) + resultados */
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: var(--filters-width) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+}

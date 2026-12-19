@@ -56,3 +56,12 @@ Cada task anexa um bloco `## <ID> · AAAA-MM-DD · <status>` com uma linha por f
 - [impl] Link de menu sem `end` fica `aria-current` nos passos aninhados — `src/modules/account/presentation/pages/AccountLayout/AccountLayout.tsx`
 - [qa] 🟢 Usar o mapper fail-closed também em `password-repository.ts:22`; `ChangeEmailForm.module.css` duplica o `form.module.css` da conta
 - [orq] 🟢 Navegador a 320: CEP quebra no hífen ("01310- / 100") no endereço padrão da Conta — usar hífen inseparável/`white-space: nowrap` no CEP; e2e real (Mailpit) ok: troca → código → Conta com e-mail novo verificado, sessão mantida
+
+## WC-003 · 2026-12-19 · APPROVED (1 round)
+- [impl] Explorar: estado na URL (`busca` → API `q`, `pagina` → `page = n-1`), canonizado com replace pela página; o controller não importa React Router; `GET /stores` não tem filtro por tipo de serviço (o `?servico=` do design não existe na API) — `src/modules/stores/presentation/pages/ExplorePage/ExplorePage.tsx`
+- [impl] Com `keepPreviousData`, falha numa chave nova deixa `data === undefined`; manter a página anterior com erro exige cópia no controller — `src/modules/stores/controllers/use-explore.ts`
+- [impl] `StoreCard` (shared), `storesKeys`, `paths.storeProfile`/`storeProfilePath`, chunk lazy `stores-pages.ts` prontos para WC-004/WC-012 — `src/modules/stores/`
+- [impl] Busca do cabeçalho é formulário real (`HeaderSearch` → `/explorar?busca=`), oculto em `/explorar` via `useMatch`; regra `.links + .accountList` mantém a Conta à direita sem o slot — `src/navigation/SiteLayout/`
+- [impl] Teste: `LocationProbe` tem `data-testid="search"`; `requestsSince(from)` expõe configs axios (ex.: sem Authorization em rota pública) — `src/test/support/`
+- [qa] `/explorar` é a única rota de visitante com requisição (1 `GET /stores`) — `src/test/navigation/request-inventory-guest.test.tsx`
+- [orq] Navegador: 320 (1 coluna, sem rolagem lateral) e 1280 (coluna de busca 280 + 2 colunas); busca "amigo" filtra e vai para a URL. Seed atual: as 3 lojas demo têm serviços (Empório Felino incluso)

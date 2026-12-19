@@ -36,6 +36,9 @@ const PATHS = {
   pin: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   chevronRight: 'm9 18 6-6-6-6',
   edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
+  // Explorar (design v1 frame 03: store, capa sem foto do cartão de loja)
+  store:
+    'm2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7',
 } as const;
 
 export const HomeIcon = /* @__PURE__ */ makeIcon(PATHS.home);
@@ -60,3 +63,4 @@ export const CheckIcon = /* @__PURE__ */ makeIcon(PATHS.check);
 export const MapPinIcon = /* @__PURE__ */ makeIcon(PATHS.pin);
 export const ChevronRightIcon = /* @__PURE__ */ makeIcon(PATHS.chevronRight);
 export const EditIcon = /* @__PURE__ */ makeIcon(PATHS.edit);
+export const StoreIcon = /* @__PURE__ */ makeIcon(PATHS.store);

@@ -9,6 +9,8 @@ export const paths = {
   resetCode: '/esqueci-senha/codigo',
   newPassword: '/esqueci-senha/nova-senha',
   explore: '/explorar',
+  // Perfil da loja: a rota entra na WC-004 (até lá cai no "*" → Início)
+  storeProfile: '/lojas/:storeId',
   agenda: '/agenda',
   pets: '/pets',
   petNew: '/pets/novo',
@@ -33,6 +35,10 @@ export function buildPetPath(petId: string): string {
 
 export function buildPetEditPath(petId: string): string {
   return `${buildPetPath(petId)}/editar`;
+}
+
+export function storeProfilePath(storeId: string): string {
+  return `/lojas/${encodeURIComponent(storeId)}`;
 }
 
 export function buildAccountAddressEditPath(addressId: string): string {

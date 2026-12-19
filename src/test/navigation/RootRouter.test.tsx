@@ -15,6 +15,10 @@ vi.mock('@/app/use-bootstrap-session', () => ({
 vi.mock('@/modules/pets/data/datasource/pets-datasource', () => ({
   petsDatasource: { list: vi.fn(async () => []) },
 }));
+// Explorar (lazy, WC-003): nenhuma loja, sem rede
+vi.mock('@/modules/stores/data/datasource/stores-datasource', () => ({
+  storesDatasource: { list: vi.fn(async () => ({ items: [], page: 0, size: 20, total_items: 0, total_pages: 0 })) },
+}));
 
 function renderRouter(route: string | { pathname: string; state?: unknown }) {
   return renderWithProviders(
@@ -51,10 +55,11 @@ describe('RootRouter', () => {
     it.each([
       ['/', 'Início'],
       ['/explorar', 'Explorar'],
-    ])('%s abre %s dentro do layout do site, sem convite de pagina', (route, title) => {
+    ])('%s abre %s dentro do layout do site, sem convite de pagina', async (route, title) => {
       renderRouter(route);
 
-      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      // Explorar é lazy (WC-003)
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
       expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
       expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument();
       expect(within(siteHeader()).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();

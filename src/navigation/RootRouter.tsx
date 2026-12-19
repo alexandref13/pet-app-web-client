@@ -27,6 +27,11 @@ const PetCreatePage = lazyPage(loadPets, 'PetCreatePage');
 const PetDetailPage = lazyPage(loadPets, 'PetDetailPage');
 const PetEditPage = lazyPage(loadPets, 'PetEditPage');
 
+// Explorar (WC-003): chunk próprio das páginas de lojas (o perfil da loja, WC-004, entra no mesmo); mantém o JS
+// inicial longe do teto de 500 kB. A página é pública: o visitante baixa o chunk ao abrir Explorar.
+const loadStores = () => import('@/modules/stores/stores-pages');
+const ExplorePage = lazyPage(loadStores, 'ExplorePage');
+
 // Conta (WC-009): layout + páginas num chunk só, também fora do alcance do visitante
 const loadAccount = () => import('@/modules/account/account-pages');
 const AccountLayout = lazyPage(loadAccount, 'AccountLayout');
@@ -66,7 +71,7 @@ export function RootRouter() {
       <Route element={<SiteLayout />}>
         {/* Públicas */}
         <Route path={paths.home} element={<HomePage />} />
-        <Route path={paths.explore} element={<PlaceholderPage title="Explorar" icon="search" />} />
+        <Route path={paths.explore} element={<ExplorePage />} />
         {/* Da conta: o visitante vê o convite no lugar do conteúdo */}
         <Route
           path={paths.agenda}

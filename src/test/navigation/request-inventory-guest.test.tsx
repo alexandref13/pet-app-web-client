@@ -7,14 +7,14 @@ import { initialSessionState, useSessionStore } from '@/store/use-session-store'
 import { BudgetHarness } from '@/test/support/budget-harness';
 import { installFakeReporter, type FakeReporter } from '@/test/support/error-reporter';
 import { renderWithProviders } from '@/test/support/render-with-providers';
-import { installAdapter, mark, resetBudget, settle, since, uninstallAdapter } from '@/test/support/request-budget';
+import { installAdapter, mark, requestsSince, resetBudget, settle, since, uninstallAdapter } from '@/test/support/request-budget';
 import { resetSession } from '@/test/support/session';
 
-// Inventário do visitante (WC-016): boot sem refresh token e todas as páginas do site sem nenhuma requisição.
+// Inventário do visitante (WC-016): boot sem refresh token e as páginas do site sem nenhuma requisição, exceto
+// Explorar (WC-003): exatamente 1 GET /stores público, sem Authorization.
 // Sessão, http-client, layout, páginas e createQueryClient() reais; só o adapter HTTP é falso.
 const SITE_PAGES = [
   ['/', 'Início'],
-  ['/explorar', 'Explorar'],
   ['/agenda', 'Agenda'],
   ['/pets', 'Meus pets'],
   ['/pets/novo', 'Cadastrar pet'],
@@ -23,6 +23,8 @@ const SITE_PAGES = [
   ['/conta', 'Conta'],
   ['/confirmar-email', 'Confirmar e-mail'],
 ] as const;
+
+const EMPTY_STORES_PAGE = { items: [], page: 0, size: 20, total_items: 0, total_pages: 0 };
 
 describe('inventario de requisicoes do visitante', () => {
   let reporter: FakeReporter;
@@ -56,7 +58,26 @@ describe('inventario de requisicoes do visitante', () => {
     expect(reporter.captures).toEqual([]);
   });
 
-  it('boot e as 5 abas visitadas pelo visitante: 0 requisicoes', async () => {
+  it('boot frio em /explorar: 1 GET /stores?offers=services&page=0&size=20, sem Authorization', async () => {
+    installAdapter((config) =>
+      config.url === '/stores' ? { status: 200, data: EMPTY_STORES_PAGE } : { status: 500 },
+    );
+    renderWithProviders(<BudgetHarness />, { client: createQueryClient(), route: '/explorar' });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Explorar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Nenhuma loja com serviços' })).toBeInTheDocument();
+    await settle();
+
+    expect(since(0, { withParams: true })).toEqual(['GET /stores?offers=services&page=0&size=20']);
+    expect(requestsSince(0).map((config) => config.headers.Authorization)).toEqual([undefined]);
+    expect(reporter.userIds).toEqual([]);
+    expect(reporter.captures).toEqual([]);
+  });
+
+  it('boot e as 5 abas visitadas pelo visitante: só o GET /stores do Explorar', async () => {
+    installAdapter((config) =>
+      config.url === '/stores' ? { status: 200, data: EMPTY_STORES_PAGE } : { status: 500 },
+    );
     renderWithProviders(<BudgetHarness />, { client: createQueryClient(), route: '/' });
     await screen.findByRole('heading', { level: 1, name: 'Início' });
     const from = mark();
@@ -76,7 +97,7 @@ describe('inventario de requisicoes do visitante', () => {
     await settle();
 
     expect(from).toBe(0);
-    expect(since(0)).toEqual([]);
+    expect(since(0)).toEqual(['GET /stores']);
     expect(reporter.userIds).toEqual([]);
   });
 });

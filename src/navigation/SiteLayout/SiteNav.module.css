@@ -177,6 +177,11 @@
     margin-inline-start: 0;
   }
 
+  /* Sem a busca no meio (em Explorar, WC-003) a conta volta a se empurrar para a direita */
+  .links + .accountList {
+    margin-inline-start: auto;
+  }
+
   .account {
     padding-inline-end: var(--space-3);
     border-color: var(--color-border);

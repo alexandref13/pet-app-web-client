@@ -65,6 +65,9 @@ export const mark = (): number => requests.length;
 export const since = (from: number, options?: KeyOptions): string[] =>
   requests.slice(from).map((config) => keyOf(config, options));
 
+// As requisições (config completa) depois de `from`, na ordem (ex.: conferir cabeçalhos)
+export const requestsSince = (from: number): InternalAxiosRequestConfig[] => requests.slice(from);
+
 export const countOf = (keys: string[], key: string): number => keys.filter((entry) => entry === key).length;
 
 export const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 40)));

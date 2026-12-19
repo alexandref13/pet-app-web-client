@@ -64,13 +64,15 @@ describe('SiteLayout', () => {
     expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Pet App' })).toHaveAttribute('href', '/');
   });
 
-  it('a busca do cabeçalho (≥ 1024) é um link para Explorar, sem aria-current', () => {
+  it('a busca do cabeçalho (≥ 1024) é um formulário de busca rotulado, com o ícone decorativo', () => {
     renderLayout('/agenda');
-    const search = within(screen.getByRole('banner')).getByRole('link', { name: 'Buscar pet shop ou serviço' });
+    const search = within(screen.getByRole('banner')).getByRole('search', { name: 'Buscar pet shop' });
 
-    expect(search).toHaveAttribute('href', '/explorar');
-    expect(search).not.toHaveAttribute('aria-current');
-    expect(search.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(search).getByRole('searchbox', { name: 'Buscar pet shop' })).toBeInTheDocument();
+    expect(within(search).getByRole('button', { name: 'Buscar' }).querySelector('svg')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
   });
 
   it.each(['Menu principal', 'Abas'])('marca a rota atual em "%s" (Início só na própria rota)', (name) => {
