@@ -97,13 +97,17 @@ export async function mountLoggedIn() {
   return user;
 }
 
-// Recarregar a página na mesma sessão (WEB-020): o refresh token continua no armazenamento, o status volta a 'unknown' e o
-// cache é novo (createQueryClient). A porta de push e o marcador do dono sobrevivem, como no navegador.
-export async function mountReloaded(refreshToken = 'refresh-1') {
+// Recarregar a página na mesma sessão (WEB-020), em `route`: o refresh token continua no armazenamento, o status volta a
+// 'unknown' e o cache é novo (createQueryClient). A porta de push e o marcador do dono sobrevivem, como no navegador.
+export async function mountReloaded(refreshToken = 'refresh-1', route = '/') {
   await tokenStorage.saveRefreshToken(refreshToken);
   useSessionStore.setState(initialSessionState);
-  renderWithProviders(<BudgetHarness />, { client: createQueryClient() });
+  renderWithProviders(<BudgetHarness />, { client: createQueryClient(), route });
 }
+
+// Consultas do site (WC-013): a barra de abas e o h1 da página (espera a página chegar; páginas lazy e splash)
+export const tabs = () => screen.getByRole('navigation', { name: 'Abas' });
+export const findTitle = (name: string) => screen.findByRole('heading', { level: 1, name });
 
 // Índice logo depois do GET /me mais recente (a partir de `from`): "depois do /me" do inventário. Espera o /me sair.
 export async function markAfterMe(from = 0): Promise<number> {
