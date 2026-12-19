@@ -1,0 +1,85 @@
+/* Design v1 frame 10, mobile-first: uma coluna (cartão da data, linhas e o Cancelar na largura toda depois das
+   linhas, sem barra fixa). ≥ 1024: conteúdo | coluna de 320 px com o Cancelar (design .with-aside). */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+  list-style: none;
+}
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: break-word;
+  --icon-size: var(--icon-size-sm);
+}
+
+.crumbLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-text-muted);
+}
+
+.badge {
+  margin: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Cartão de destaque (design .card.hl): borda laranja à esquerda */
+.highlight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-inline-start: var(--highlight-border-width) solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.date {
+  font: var(--font-title-sm);
+  overflow-wrap: break-word;
+}
+
+.time {
+  color: var(--color-text-muted);
+  font: var(--font-body);
+}
+
+/* Cancelar e o erro dele: largura toda abaixo de 1024 (alvo ≥ 44 px: o Button tem min-height de 48) */
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* 1024 (literal de breakpoints.ts): coluna lateral com o Cancelar */
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) var(--appointment-aside-width);
+    align-items: start;
+  }
+}

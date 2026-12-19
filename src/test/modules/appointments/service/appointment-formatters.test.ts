@@ -1,13 +1,15 @@
 import type { Appointment } from '@/data/models/appointment';
+import { toAppointment } from '@/data/repository/appointments-repository';
 import type { BookingService } from '@/modules/appointments/data/models/booking-service';
 import {
   petScheduleConflictMessage,
   petSummaryValue,
-  statusLabel,
-  statusTone,
+  toAppointmentDetailView,
+  toAppointmentListItemView,
   toConfirmedAppointmentView,
   toConfirmSummaryView,
 } from '@/modules/appointments/service/appointment-formatters';
+import { APPOINTMENT_ID, appointmentDto } from '@/test/support/appointments';
 import { formatCents } from '@/shared/utils/money';
 import { formatDuration } from '@/shared/utils/duration';
 
@@ -63,20 +65,6 @@ describe('petScheduleConflictMessage', () => {
   });
 });
 
-describe('status', () => {
-  it.each([
-    ['SCHEDULED', null, 'Agendado', 'success'],
-    ['COMPLETED', null, 'Concluído', 'success'],
-    ['CANCELLED', 'CUSTOMER', 'Cancelado pelo cliente', 'danger'],
-    ['CANCELLED', 'STORE', 'Cancelado pela loja', 'danger'],
-    ['CANCELLED', null, 'Cancelado', 'danger'],
-    ['UNKNOWN', null, 'Status indisponível', 'neutral'],
-  ] as const)('%s/%s → %s (%s)', (status, cancelledBy, label, tone) => {
-    expect(statusLabel({ status, cancelledBy })).toBe(label);
-    expect(statusTone({ status })).toBe(tone);
-  });
-});
-
 describe('resumo do passo 3', () => {
   const slot = { startsAt: '2026-12-05T13:30:00Z', endsAt: '2026-12-05T14:15:00Z', localTime: '10:30' };
   const pet = { name: 'Thor', breed: 'Golden Retriever', size: 'BIG' as const };
@@ -121,5 +109,69 @@ describe('toConfirmedAppointmentView', () => {
     expect(view.subtitle).toBe('Loja Demo Pet App');
     expect(view.dateLabel).toBe('Sáb, 5 dez');
     expect(view.timeLabel).toBe('22:30');
+  });
+});
+
+describe('Agenda (WC-007)', () => {
+  const base = toAppointment(appointmentDto());
+
+  it('cartao da lista: bloco de data, titulo, linha "hora · loja", selo e o sufixo oculto da data', () => {
+    expect(toAppointmentListItemView(base)).toEqual({
+      id: APPOINTMENT_ID,
+      title: 'Banho · Thor',
+      weekdayLabel: 'SÁB',
+      dayLabel: '05/12',
+      metaLabel: '10:30 · Loja Demo Pet App',
+      accessibleDateSuffix: ', sábado, 5 de dezembro de 2026 às 10:30',
+      statusLabel: 'Agendado',
+      statusTone: 'success',
+    });
+  });
+
+  it('com profissional: " · <Profissional>" no fim da linha', () => {
+    const view = toAppointmentListItemView({ ...base, professional: { id: null, name: 'Carla' } });
+
+    expect(view.metaLabel).toBe('10:30 · Loja Demo Pet App · Carla');
+  });
+
+  it.each([
+    [{ status: 'COMPLETED', cancelledBy: null }, 'Concluído', 'success'],
+    [{ status: 'CANCELLED', cancelledBy: 'STORE' }, 'Cancelado pela loja', 'danger'],
+    [{ status: 'UNKNOWN', cancelledBy: null }, 'Status indisponível', 'neutral'],
+  ] as const)('selo por status %o', (patch, label, tone) => {
+    const view = toAppointmentListItemView({ ...base, ...patch });
+
+    expect([view.statusLabel, view.statusTone]).toEqual([label, tone]);
+  });
+
+  it('detalhe: linhas na ordem, sem Profissional e sem observacao quando nao ha', () => {
+    const view = toAppointmentDetailView(base);
+
+    expect(view).toMatchObject({
+      title: 'Banho · Thor',
+      breadcrumbLabel: 'Sáb, 5 dez',
+      dateLabel: 'Sábado, 5 de dezembro de 2026',
+      timeLabel: '10:30 às 11:15',
+      storeId: base.store.id,
+    });
+    expect(view.rows.map((row) => [row.label, row.value])).toEqual([
+      ['Serviço', 'Banho'],
+      ['Loja', 'Loja Demo Pet App'],
+      ['Pet', 'Thor'],
+      ['Duração', formatDuration(45)],
+      ['Valor', formatCents(5490)],
+    ]);
+  });
+
+  it('detalhe: Profissional depois do pet e "Sua observacao" por ultimo, com o texto como veio', () => {
+    const view = toAppointmentDetailView({
+      ...base,
+      professional: { id: null, name: 'Carla' },
+      customerNote: 'Tem medo\nde secador.',
+    });
+
+    expect(view.rows.map((row) => row.id)).toEqual(['service', 'store', 'pet', 'professional', 'duration', 'price', 'note']);
+    expect(view.rows[3]).toEqual({ id: 'professional', label: 'Profissional', value: 'Carla' });
+    expect(view.rows[6]).toEqual({ id: 'note', label: 'Sua observação', value: 'Tem medo\nde secador.' });
   });
 });

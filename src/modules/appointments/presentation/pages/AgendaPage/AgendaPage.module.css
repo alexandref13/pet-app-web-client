@@ -1,0 +1,42 @@
+/* Design v1 frame 09, mobile-first: uma coluna em toda largura (cartões até 720 px, alinhados ao início do
+   conteúdo; sem o calendário lateral, A3). Nada de largura fixa: a 320 os cartões quebram em vez de rolar de lado. */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--agenda-list-max-width);
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  min-width: 0;
+}
+
+.loadMoreError {
+  color: var(--color-danger-fg);
+  font: var(--font-body-sm);
+  overflow-wrap: break-word;
+}
+
+/* "Mostrar mais" na largura toda no celular (alvo ≥ 44 px: o Button tem min-height de 48) */
+.loadMore {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 768 (literal de breakpoints.ts): o botão volta ao tamanho do texto */
+@media (min-width: 768px) {
+  .loadMore {
+    align-items: flex-start;
+  }
+}

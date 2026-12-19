@@ -1,0 +1,24 @@
+/* Folha de confirmação (WC-007, como o convite do WC-016). Mobile-first: botões empilhados na largura toda (alvo
+   ≥ 44 px: o Button tem min-height de 48); ≥ 768 em linha, alinhados ao fim. */
+.message {
+  color: var(--color-text-muted);
+  font: var(--font-body);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* 768 (literal de breakpoints.ts): em linha, alinhados ao fim, na ordem do DOM (Tab = ordem visual) */
+@media (min-width: 768px) {
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+}

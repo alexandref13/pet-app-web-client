@@ -1,0 +1,74 @@
+/* Design v1 frame 10 (.card + .li/.ico-tile). Mobile-first: uma coluna; quadrado | rótulo e valor; textos quebram
+   (break-word) e a observação mantém as quebras de linha do tutor. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: center;
+}
+
+.tile {
+  display: flex;
+  grid-row: span 2;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-tile-size);
+  height: var(--icon-tile-size);
+  border-radius: var(--radius-md);
+}
+
+.primary {
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+}
+
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+}
+
+.info {
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
+}
+
+.success {
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+.value {
+  margin: 0;
+  font: var(--font-label);
+  overflow-wrap: break-word;
+}
+
+/* Observação do tutor: quebras de linha preservadas, palavras longas quebram */
+.note {
+  white-space: pre-line;
+}
+
+/* Nome da loja: link de texto com alvo de 44 px de altura */
+.link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--touch-target);
+  color: var(--color-primary-fg);
+}

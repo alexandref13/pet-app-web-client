@@ -25,6 +25,16 @@ vi.mock('@/modules/appointments/data/datasource/booking-datasource', () => ({
     getAvailability: vi.fn(),
   },
 }));
+// Agenda (lazy, WC-007): nenhum agendamento, sem rede
+vi.mock('@/data/datasource/appointments-datasource', () => ({
+  appointmentsDatasource: {
+    list: vi.fn(async () => ({ items: [], page: 0, size: 20, total_items: 0, total_pages: 0 })),
+    listPetUpcoming: vi.fn(async () => ({ items: [], page: 0, size: 50, total_items: 0, total_pages: 0 })),
+    get: vi.fn(),
+    create: vi.fn(),
+    cancel: vi.fn(),
+  },
+}));
 // Explorar (lazy, WC-003): nenhuma loja, sem rede
 vi.mock('@/modules/stores/data/datasource/stores-datasource', () => ({
   storesDatasource: { list: vi.fn(async () => ({ items: [], page: 0, size: 20, total_items: 0, total_pages: 0 })) },
@@ -176,12 +186,13 @@ describe('RootRouter', () => {
       expect(screen.queryByRole('heading', { name: LOGIN_PROMPT_TITLE })).not.toBeInTheDocument();
     });
 
-    it('agendamento (WC-017): /agenda/:id e o placeholder, com a aba Agenda marcada', () => {
-      renderRouter(`/agenda/${PET_ID}`);
+    it('agendamento (WC-007, lazy): /agenda/:id com id fora do formato = nao encontrado, com a aba Agenda marcada', async () => {
+      renderRouter('/agenda/abc');
       const main = screen.getByRole('main');
 
+      expect(await within(main).findByRole('heading', { level: 2, name: 'Agendamento não encontrado.' })).toBeInTheDocument();
       expect(within(main).getByRole('heading', { level: 1, name: 'Agendamento' })).toBeInTheDocument();
-      expect(within(main).getByText('Em breve')).toBeInTheDocument();
+      expect(within(main).getByRole('link', { name: 'Ver agenda' })).toHaveAttribute('href', '/agenda');
       const tabs = screen.getByRole('navigation', { name: 'Abas' });
       expect(within(tabs).getByRole('link', { name: 'Agenda' })).toHaveAttribute('aria-current', 'page');
     });

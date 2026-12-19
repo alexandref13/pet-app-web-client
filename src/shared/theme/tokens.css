@@ -188,6 +188,10 @@
   --confirmed-max-width: 480px;
   --success-mark-size: 112px;
   --success-mark-icon-size: 56px;
+  /* Agenda (WC-007, design v1 frames 09–10): coluna dos cartões, bloco de data do cartão e coluna do Cancelar ≥ 1024 */
+  --agenda-list-max-width: 720px;
+  --date-block-width: 52px;
+  --appointment-aside-width: 320px;
   --search-width: 360px;
   --textarea-min-height: 120px;
   --form-max-width: 440px;

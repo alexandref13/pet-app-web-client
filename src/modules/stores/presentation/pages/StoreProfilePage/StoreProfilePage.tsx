@@ -11,6 +11,7 @@ import { ErrorState } from '@/shared/components/ErrorState/ErrorState';
 import { MapPinIcon, StoreIcon } from '@/shared/components/Icon/icons';
 import { Loading } from '@/shared/components/Loading/Loading';
 import { Page } from '@/shared/components/Page/Page';
+import { isFocusLost } from '@/shared/helpers/is-focus-lost';
 
 import { useStoreProfile } from '../../../controllers/use-store-profile';
 import { useStoreServices } from '../../../controllers/use-store-services';
@@ -37,12 +38,6 @@ import styles from './StoreProfilePage.module.css';
 // Clique que o navegador trata sozinho (nova aba/janela, download, botão do meio): o link segue o comportamento nativo
 function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-}
-
-// O foco se perdeu (o elemento focado saiu da tela): nada focado, o <body> ou o próprio <main>
-function isFocusLost(): boolean {
-  const active = document.activeElement;
-  return active === null || active === document.body || active.tagName === 'MAIN';
 }
 
 // Perfil da loja (design v1 · 04, MOB-017/030): capa, endereço e contatos, serviços com "Agendar". Público: o

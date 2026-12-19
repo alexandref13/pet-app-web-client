@@ -22,6 +22,16 @@ export type Appointment = {
   customerNote: string | null;
 };
 
+// Uma página de GET /me/appointments (Agenda, WC-007): page 0-based, como na API
+export type AppointmentPage = {
+  items: Appointment[];
+  page: number;
+  totalItems: number;
+  totalPages: number;
+};
+
+export type AppointmentListParams = { scope: AppointmentScope; page: number; size: number };
+
 // professionalId null = sem o campo ("Sem preferência" ou loja sem a escolha)
 export type CreateAppointmentInput = {
   serviceId: string;

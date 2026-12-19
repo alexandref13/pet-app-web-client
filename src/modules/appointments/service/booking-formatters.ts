@@ -3,82 +3,37 @@ import { PET_SIZES, sortPetSizes, type PetSize } from '@/data/models/pet-size';
 import { formatDuration } from '@/shared/utils/duration';
 import { nameInitials } from '@/shared/utils/initials';
 import { PET_SIZE_LABELS } from '@/shared/utils/pet-sizes';
+import {
+  formatDayMonthLong,
+  formatDayMonthNumeric,
+  formatShortDate,
+  formatWeekdayDayMonth,
+  formatWeekdayDayMonthCapitalized,
+  formatWeekdayShort,
+} from '@/shared/utils/civil-date-labels';
 import type { ProfessionalChoice } from '@/store/use-booking-draft-store';
 
 import type { AvailabilityDay, Slot } from '../data/models/availability';
 import type { BookingService } from '../data/models/booking-service';
 
-// Datas civis "AAAA-MM-DD" de São Paulo, formatadas à mão (dia da semana pela conta UTC, nunca o fuso do navegador)
-const WEEKDAY_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
-const WEEKDAY_LONG = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'] as const;
-const MONTH_LONG = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
-] as const;
-const MONTH_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'] as const;
-const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+// Datas civis de São Paulo: as funções foram para src/shared (a Agenda e o Início também usam); os passos do
+// agendamento continuam importando daqui
+export {
+  formatDayMonthLong,
+  formatDayMonthNumeric,
+  formatShortDate,
+  formatWeekdayDayMonth,
+  formatWeekdayDayMonthCapitalized,
+  formatWeekdayShort,
+};
 
 export const NO_SLOTS_LABEL = 'Sem horários';
 
-type DateParts = { day: number; month: number; weekday: number };
-
-function parseDate(iso: string): DateParts | null {
-  const match = ISO_DATE_PATTERN.exec(iso);
-  if (!match) return null;
-  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  return { day, month, weekday };
-}
-
-// "2026-12-05" → "Sáb"
-export function formatWeekdayShort(iso: string): string {
-  const parts = parseDate(iso);
-  return parts ? WEEKDAY_SHORT[parts.weekday] : iso;
-}
-
-// "2026-12-05" → "5/12"
-export function formatDayMonthNumeric(iso: string): string {
-  const parts = parseDate(iso);
-  return parts ? `${parts.day}/${parts.month}` : iso;
-}
-
-// "2026-12-05" → "5 de dezembro"
-export function formatDayMonthLong(iso: string): string {
-  const parts = parseDate(iso);
-  return parts ? `${parts.day} de ${MONTH_LONG[parts.month - 1]}` : iso;
-}
-
-// "2026-12-05" → "sábado, 5 de dezembro"
-export function formatWeekdayDayMonth(iso: string): string {
-  const parts = parseDate(iso);
-  return parts ? `${WEEKDAY_LONG[parts.weekday]}, ${formatDayMonthLong(iso)}` : iso;
-}
-
-// "2026-12-05" → "Sábado, 5 de dezembro"
-export function formatWeekdayDayMonthCapitalized(iso: string): string {
-  const text = formatWeekdayDayMonth(iso);
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-// "2026-12-05" → "Sáb, 5 dez"
-export function formatShortDate(iso: string): string {
-  const parts = parseDate(iso);
-  return parts ? `${WEEKDAY_SHORT[parts.weekday]}, ${parts.day} ${MONTH_SHORT[parts.month - 1]}` : iso;
-}
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 // Data e hora do resumo: "Sáb, 5 dez · 10:30"
 export function formatSlotSummary(iso: string, localTime: string): string {
-  return parseDate(iso) ? `${formatShortDate(iso)} · ${localTime}` : localTime;
+  return ISO_DATE_PATTERN.test(iso) ? `${formatShortDate(iso)} · ${localTime}` : localTime;
 }
 
 export function slotCountLabel(count: number): string {

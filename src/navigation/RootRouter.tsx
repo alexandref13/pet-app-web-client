@@ -15,7 +15,6 @@ import { useSessionStore } from '@/store/use-session-store';
 import { GuestOnly } from './GuestOnly';
 import { lazyPage } from './lazy-page';
 import { paths } from './paths';
-import { PlaceholderPage } from './PlaceholderPage/PlaceholderPage';
 import { RequireAccount } from './RequireAccount';
 import { SiteLayout } from './SiteLayout/SiteLayout';
 import { useGoHomeOnSessionEnd } from './use-go-home-on-session-end';
@@ -33,10 +32,12 @@ const loadStores = () => import('@/modules/stores/stores-pages');
 const ExplorePage = lazyPage(loadStores, 'ExplorePage');
 const StoreProfilePage = lazyPage(loadStores, 'StoreProfilePage');
 
-// Agendamento (WC-005): fluxo em chunk próprio, só com sessão
+// Agendamento (WC-005) e Agenda (WC-007): chunk próprio do módulo, só com sessão
 const loadAppointments = () => import('@/modules/appointments/appointments-pages');
 const BookingPage = lazyPage(loadAppointments, 'BookingPage');
 const BookingConfirmedPage = lazyPage(loadAppointments, 'BookingConfirmedPage');
+const AgendaPage = lazyPage(loadAppointments, 'AgendaPage');
+const AppointmentDetailPage = lazyPage(loadAppointments, 'AppointmentDetailPage');
 
 // Conta (WC-009): layout + páginas num chunk só, também fora do alcance do visitante
 const loadAccount = () => import('@/modules/account/account-pages');
@@ -93,16 +94,16 @@ export function RootRouter() {
           path={paths.agenda}
           element={
             <RequireAccount title="Agenda" reason="agenda">
-              <PlaceholderPage title="Agenda" icon="calendar" />
+              <AgendaPage />
             </RequireAccount>
           }
         />
-        {/* Um agendamento: placeholder até a WC-007 (destino do "Ver agendamento" do conflito) */}
+        {/* Um agendamento (WC-007; também destino do "Ver agendamento" do conflito) */}
         <Route
           path={paths.appointmentDetail}
           element={
             <RequireAccount title="Agendamento" reason="agenda">
-              <PlaceholderPage title="Agendamento" icon="calendar" />
+              <AppointmentDetailPage />
             </RequireAccount>
           }
         />

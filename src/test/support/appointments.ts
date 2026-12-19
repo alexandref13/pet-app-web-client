@@ -1,5 +1,5 @@
 import { ApiError } from '@/data/datasource/api-error';
-import type { AppointmentDto } from '@/data/dtos/appointment-dto';
+import type { AppointmentDto, AppointmentPageDto } from '@/data/dtos/appointment-dto';
 
 import { PET_ID } from './pets';
 import { SERVICE_ID, STORE_ID } from './stores';
@@ -36,4 +36,38 @@ export function appointmentDto(patch: Partial<AppointmentDto> = {}): Appointment
 
 export function appointmentNotFoundError(): ApiError {
   return new ApiError({ status: 404, code: 'APPOINTMENT_NOT_FOUND', message: 'Agendamento não encontrado.' });
+}
+
+// Agendamento numerado (id UUID distinto) para listas da Agenda (WC-007)
+export function makeAppointmentDto(index: number, patch: Partial<AppointmentDto> = {}): AppointmentDto {
+  return appointmentDto({ id: `1a2b3c4d-0000-4000-8000-${String(index + 100).padStart(12, '0')}`, ...patch });
+}
+
+type AppointmentPageOptions = { page?: number; totalItems?: number; totalPages?: number };
+
+// Página de GET /me/appointments (size 20, como a Agenda pede)
+export function appointmentPageDto(
+  items: AppointmentDto[],
+  { page = 0, totalItems = items.length, totalPages = items.length > 0 ? 1 : 0 }: AppointmentPageOptions = {},
+): AppointmentPageDto {
+  return { items, page, size: 20, total_items: totalItems, total_pages: totalPages };
+}
+
+export function appointmentNotCancellableError(): ApiError {
+  return new ApiError({
+    status: 409,
+    code: 'APPOINTMENT_NOT_CANCELLABLE',
+    message: 'Este agendamento não pode mais ser cancelado.',
+  });
+}
+
+// Promessa resolvida por fora (requisição em andamento num teste)
+export function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((onResolve, onReject) => {
+    resolve = onResolve;
+    reject = onReject;
+  });
+  return { promise, resolve, reject };
 }

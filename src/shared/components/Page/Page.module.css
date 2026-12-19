@@ -20,6 +20,20 @@
   margin-bottom: var(--space-6);
 }
 
+/* Ações logo depois do título (não no fim da linha): em telas largas o selo fica junto do h1, não acima de uma
+   coluna lateral; sem espaço, quebra para baixo do título */
+.headerStart {
+  align-items: center;
+  justify-content: flex-start;
+  column-gap: var(--space-3);
+}
+
+/* Trilha numa linha própria acima do título (o cabeçalho é flex com quebra) */
+.breadcrumb {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
 .title {
   font: var(--font-title);
   letter-spacing: var(--tracking-title);

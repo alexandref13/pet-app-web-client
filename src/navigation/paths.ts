@@ -1,3 +1,5 @@
+import type { AppointmentScope } from '@/data/models/appointment';
+
 // Única fonte dos caminhos de rota: nunca escrever URL literal fora daqui.
 // Mapa completo previsto no design (design/web-client-v1/README.md); cada rota entra com a task do seu módulo.
 export const paths = {
@@ -13,7 +15,7 @@ export const paths = {
   storeProfile: '/lojas/:storeId',
   booking: '/lojas/:storeId/agendar',
   agenda: '/agenda',
-  // Um agendamento (WC-007; placeholder até lá) e a página de agendamento confirmado (WC-017)
+  // Um agendamento (WC-007) e a página de agendamento confirmado (WC-017)
   appointmentDetail: '/agenda/:appointmentId',
   bookingConfirmed: '/agenda/:appointmentId/confirmado',
   pets: '/pets',
@@ -63,6 +65,18 @@ export function bookingStepPath(storeId: string, serviceId: string, step: Bookin
   const search = new URLSearchParams({ [BOOKING_SERVICE_PARAM]: serviceId });
   if (step !== 1) search.set(BOOKING_STEP_PARAM, BOOKING_STEP_VALUES[step]);
   return `${storeProfilePath(storeId)}/agendar?${search.toString()}`;
+}
+
+// Aba da Agenda na busca (WC-007): Próximos = /agenda sem busca; Anteriores = ?aba=anteriores
+export const AGENDA_TAB_PARAM = 'aba';
+export const AGENDA_PAST_TAB_VALUE = 'anteriores';
+
+export function agendaSearch(tab: AppointmentScope): string {
+  return tab === 'past' ? `?${AGENDA_TAB_PARAM}=${AGENDA_PAST_TAB_VALUE}` : '';
+}
+
+export function agendaPath(tab: AppointmentScope = 'upcoming'): string {
+  return `${paths.agenda}${agendaSearch(tab)}`;
 }
 
 export function appointmentDetailPath(appointmentId: string): string {

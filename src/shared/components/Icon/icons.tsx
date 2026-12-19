@@ -51,6 +51,8 @@ const PATHS = {
   arrowRight: 'M5 12h14M12 5l7 7-7 7',
   clock: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 2',
   sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4',
+  // Detalhe do agendamento (design v1 frame 10: cash, a nota do valor)
+  cash: 'M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 12h.01M18 12h.01',
 } as const;
 
 export const HomeIcon = /* @__PURE__ */ makeIcon(PATHS.home);
@@ -84,3 +86,4 @@ export const ChevronLeftIcon = /* @__PURE__ */ makeIcon(PATHS.chevronLeft);
 export const ArrowRightIcon = /* @__PURE__ */ makeIcon(PATHS.arrowRight);
 export const ClockIcon = /* @__PURE__ */ makeIcon(PATHS.clock);
 export const SparkleIcon = /* @__PURE__ */ makeIcon(PATHS.sparkle);
+export const CashIcon = /* @__PURE__ */ makeIcon(PATHS.cash);

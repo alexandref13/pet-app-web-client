@@ -30,6 +30,21 @@ export type AppointmentDto = {
   created_at: string;
 };
 
+// GET /me/appointments?scope=&page=&size= (Agenda, WC-007): página do contrato; o repository confere a forma
+export type AppointmentPageDto = {
+  items: AppointmentDto[];
+  page: number;
+  size: number;
+  total_items: number;
+  total_pages: number;
+};
+
+export type AppointmentsQueryDto = {
+  scope: 'upcoming' | 'past';
+  page: number;
+  size: number;
+};
+
 // POST /me/appointments: professional_id só com profissional escolhido; customer_note só com texto (já aparado)
 export type CreateAppointmentRequestDto = {
   service_id: string;

@@ -53,7 +53,8 @@ describe('return-path', () => {
     // WC-004: perfil da loja e agendamento (a busca ?servico= vai junto)
     [`/lojas/${STORE_ID}`, `/lojas/${STORE_ID}`],
     [`/lojas/${STORE_ID}/agendar?servico=x`, `/lojas/${STORE_ID}/agendar?servico=x`],
-    // WC-017: um agendamento (placeholder até a WC-007) e a página de confirmado
+    // WC-007: a aba Anteriores e um agendamento; WC-017: a página de confirmado
+    ['/agenda?aba=anteriores', '/agenda?aba=anteriores'],
     [`/agenda/${PET_ID}`, `/agenda/${PET_ID}`],
     [`/agenda/${PET_ID}/confirmado`, `/agenda/${PET_ID}/confirmado`],
   ])('aceita %s → %s', (from, expected) => {

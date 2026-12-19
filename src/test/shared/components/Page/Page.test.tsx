@@ -68,5 +68,43 @@ describe('Page — WC-014', () => {
     expect(hero.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(title).not.toHaveClass('visually-hidden');
   });
-});
 
+  it('breadcrumb vem antes do h1, dentro do cabecalho; sem ele nada a mais e renderizado', () => {
+    const { rerender, container } = render(
+      <Page title="Banho · Thor" breadcrumb={<nav aria-label="Trilha">trilha</nav>}>
+        <p>x</p>
+      </Page>,
+    );
+    const trail = screen.getByRole('navigation', { name: 'Trilha' });
+    const title = screen.getByRole('heading', { level: 1, name: 'Banho · Thor' });
+
+    expect(container.querySelector('header')).toContainElement(trail);
+    expect(trail.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    rerender(
+      <Page title="Banho · Thor">
+        <p>x</p>
+      </Page>,
+    );
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(container.querySelector('header')?.firstElementChild).toBe(screen.getByRole('heading', { level: 1 }));
+  });
+
+  it('actionsPlacement="start": ações logo depois do título; padrão no fim da linha', () => {
+    const { container, rerender } = render(
+      <Page title="Banho · Thor" actions={<p>Agendado</p>} actionsPlacement="start">
+        <p>x</p>
+      </Page>,
+    );
+    const header = container.querySelector('header') as HTMLElement;
+
+    expect(header).toHaveClass('header', 'headerStart');
+    rerender(
+      <Page title="Banho · Thor" actions={<p>Agendado</p>}>
+        <p>x</p>
+      </Page>,
+    );
+    expect(header).toHaveClass('header');
+    expect(header).not.toHaveClass('headerStart');
+  });
+});

@@ -1,0 +1,58 @@
+/* Pílulas de navegação (design v1 .seg / .chip.on, mesmo visual do SegmentedField). Mobile-first: as pílulas quebram
+   linha (flex-wrap) em vez de rolar de lado a 320 px e cada uma tem no mínimo 44 × 44 px (alvo de toque). */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  max-width: 100%;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: var(--field-border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-canvas);
+  color: var(--color-text);
+  font: var(--font-label);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: break-word;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+  --icon-size: var(--icon-size-sm);
+}
+
+.check {
+  display: inline-flex;
+}
+
+.link:hover:not([aria-current='page']) {
+  background: var(--color-bg-hover);
+}
+
+/* Atual: fundo laranja claro, texto e borda laranja e o visto (o estado não depende só da cor) */
+.link[aria-current='page'] {
+  border-color: var(--color-primary);
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}

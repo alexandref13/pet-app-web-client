@@ -77,8 +77,10 @@ export const SERVICE_NOT_FOUND = 'SERVICE_NOT_FOUND';
 export const PROFESSIONAL_NOT_FOUND = 'PROFESSIONAL_NOT_FOUND';
 // Pendências da conta antes de agendar (errors.md#account-requirements-api-015): 403 com todos os itens em details
 export const ACCOUNT_REQUIREMENTS_NOT_MET = 'ACCOUNT_REQUIREMENTS_NOT_MET';
-// Agendamento (appointments.md): horário tomado, pet já ocupado, porte recusado, agendamento inexistente
+// Agendamento (appointments.md): horário tomado, pet já ocupado, porte recusado, agendamento inexistente ou que não
+// pode mais ser cancelado
 export const SLOT_UNAVAILABLE = 'SLOT_UNAVAILABLE';
 export const PET_SCHEDULE_CONFLICT = 'PET_SCHEDULE_CONFLICT';
 export const PET_SIZE_NOT_ACCEPTED = 'PET_SIZE_NOT_ACCEPTED';
 export const APPOINTMENT_NOT_FOUND = 'APPOINTMENT_NOT_FOUND';
+export const APPOINTMENT_NOT_CANCELLABLE = 'APPOINTMENT_NOT_CANCELLABLE';

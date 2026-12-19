@@ -37,4 +37,20 @@ describe('appointmentsDatasource', () => {
     expect(requests[0].method).toBe('get');
     expect(requests[0].url).toBe('/me/appointments/a%2Fb');
   });
+
+  it('list: GET /me/appointments com scope, page e size na busca', async () => {
+    await appointmentsDatasource.list({ scope: 'past', page: 2, size: 20 });
+
+    expect(requests[0].method).toBe('get');
+    expect(requests[0].url).toBe('/me/appointments');
+    expect(requests[0].params).toEqual({ scope: 'past', page: 2, size: 20 });
+  });
+
+  it('cancel: POST /me/appointments/{id}/cancel sem corpo, id codificado', async () => {
+    await appointmentsDatasource.cancel('a/b');
+
+    expect(requests[0].method).toBe('post');
+    expect(requests[0].url).toBe('/me/appointments/a%2Fb/cancel');
+    expect(requests[0].data).toBeUndefined();
+  });
 });

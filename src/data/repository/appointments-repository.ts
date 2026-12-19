@@ -5,6 +5,8 @@ import type { CreateAppointmentRequestDto, PetAppointmentPageDto } from '@/data/
 import type {
   Appointment,
   AppointmentCanceller,
+  AppointmentListParams,
+  AppointmentPage,
   AppointmentStatus,
   CreateAppointmentInput,
 } from '@/data/models/appointment';
@@ -100,6 +102,19 @@ export function toAppointment(value: unknown): Appointment {
   };
 }
 
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+// Página da Agenda (WC-007): corpo, contadores ou qualquer item fora do contrato falham fechado (a lista é a tela
+// inteira: nunca mostrar meia página como se fosse completa)
+export function toAppointmentPage(value: unknown): AppointmentPage {
+  if (!isRecord(value) || !Array.isArray(value.items)) throw invalidResponse();
+  const { page, total_items: totalItems, total_pages: totalPages } = value;
+  if (!isCount(page) || !isCount(totalItems) || !isCount(totalPages)) throw invalidResponse();
+  return { items: (value.items as unknown[]).map(toAppointment), page, totalItems, totalPages };
+}
+
 // Item ilegível sai (é só um filtro de conveniência): nunca derruba a lista
 export function toPetAppointment(value: unknown): PetAppointment | null {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.status !== 'string') return null;
@@ -123,6 +138,14 @@ export const appointmentsRepository = {
 
   async get(id: string): Promise<Appointment> {
     return toAppointment(await appointmentsDatasource.get(id));
+  },
+
+  async list({ scope, page, size }: AppointmentListParams): Promise<AppointmentPage> {
+    return toAppointmentPage(await appointmentsDatasource.list({ scope, page, size }));
+  },
+
+  async cancel(id: string): Promise<Appointment> {
+    return toAppointment(await appointmentsDatasource.cancel(id));
   },
 
   // Próximos agendamentos de um pet, em páginas lidas em sequência (até 4), sem repetir o mesmo id

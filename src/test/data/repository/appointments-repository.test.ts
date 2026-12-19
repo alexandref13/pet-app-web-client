@@ -4,6 +4,7 @@ import {
   appointmentsRepository,
   PET_SCHEDULE_MAX_PAGES,
   toAppointment,
+  toAppointmentPage,
   toCreateAppointmentRequestDto,
   toPetAppointment,
 } from '@/data/repository/appointments-repository';
@@ -192,5 +193,61 @@ describe('appointmentsRepository.create/get', () => {
 
     await expect(appointmentsRepository.get(APPOINTMENT_ID)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
     expect(appointmentsDatasource.get).toHaveBeenCalledWith(APPOINTMENT_ID);
+  });
+});
+
+describe('toAppointmentPage / list / cancel (WC-007)', () => {
+  const pageDto = (patch: Record<string, unknown> = {}) => ({
+    items: [appointmentDto],
+    page: 0,
+    size: 20,
+    total_items: 1,
+    total_pages: 1,
+    ...patch,
+  });
+
+  it('mapeia a pagina: itens pelo toAppointment, contadores em camelCase', () => {
+    expect(toAppointmentPage(pageDto({ page: 1, total_items: 21, total_pages: 2 }))).toEqual({
+      items: [toAppointment(appointmentDto)],
+      page: 1,
+      totalItems: 21,
+      totalPages: 2,
+    });
+  });
+
+  it.each([
+    ['corpo null', null],
+    ['corpo lista', []],
+    ['sem items', pageDto({ items: undefined })],
+    ['page negativo', pageDto({ page: -1 })],
+    ['total_items texto', pageDto({ total_items: '1' })],
+    ['total_pages decimal', pageDto({ total_pages: 1.5 })],
+    ['item fora do contrato', pageDto({ items: [appointmentDto, { id: 'x' }] })],
+  ])('%s → INVALID_RESPONSE', (_label, value) => {
+    expect(() => toAppointmentPage(value)).toThrow(expect.objectContaining({ code: 'INVALID_RESPONSE' }));
+  });
+
+  it('list repassa scope/page/size e mapeia; resposta ruim falha fechado', async () => {
+    vi.mocked(appointmentsDatasource.list).mockResolvedValueOnce(pageDto() as never).mockResolvedValueOnce({} as never);
+
+    const result = await appointmentsRepository.list({ scope: 'upcoming', page: 0, size: 20 });
+
+    expect(appointmentsDatasource.list).toHaveBeenCalledWith({ scope: 'upcoming', page: 0, size: 20 });
+    expect(result.items.map((item) => item.id)).toEqual([APPOINTMENT_ID]);
+    await expect(appointmentsRepository.list({ scope: 'past', page: 0, size: 20 })).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
+  });
+
+  it('cancel devolve o agendamento cancelado; corpo fora do contrato → INVALID_RESPONSE', async () => {
+    vi.mocked(appointmentsDatasource.cancel)
+      .mockResolvedValueOnce({ ...appointmentDto, status: 'CANCELLED', cancelled_by: 'CUSTOMER' })
+      .mockResolvedValueOnce('ok' as never);
+
+    const result = await appointmentsRepository.cancel(APPOINTMENT_ID);
+
+    expect(appointmentsDatasource.cancel).toHaveBeenCalledWith(APPOINTMENT_ID);
+    expect(result).toMatchObject({ status: 'CANCELLED', cancelledBy: 'CUSTOMER' });
+    await expect(appointmentsRepository.cancel(APPOINTMENT_ID)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
 });
