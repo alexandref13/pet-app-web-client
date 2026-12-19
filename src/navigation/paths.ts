@@ -17,6 +17,8 @@ export const paths = {
   account: '/conta',
   accountProfile: '/conta/perfil',
   accountPassword: '/conta/senha',
+  accountEmail: '/conta/email',
+  accountEmailCode: '/conta/email/codigo',
   accountAddresses: '/conta/enderecos',
   accountAddressNew: '/conta/enderecos/novo',
   accountAddressEdit: '/conta/enderecos/:addressId',

@@ -3,7 +3,11 @@ import { useForm } from 'react-hook-form';
 
 import { applyApiFieldErrors } from '@/shared/helpers/apply-api-field-errors';
 import { getErrorMessageWithRetry } from '@/shared/helpers/get-error-message';
-import { validateNewPassword, validateNewPasswordConfirmation } from '@/shared/validation/person-validation';
+import {
+  validateCurrentPassword,
+  validateNewPassword,
+  validateNewPasswordConfirmation,
+} from '@/shared/validation/person-validation';
 
 import { useChangePasswordMutation } from '../data/queries/use-change-password-mutation';
 import {
@@ -12,13 +16,6 @@ import {
   toPasswordChangeInput,
   type ChangePasswordFormValues,
 } from '../service/profile-form-mapper';
-
-export const CURRENT_PASSWORD_REQUIRED = 'Informe a senha atual.';
-
-function validateCurrentPassword(value: string): true | string {
-  // Nunca aparada: espaços fazem parte da senha
-  return value ? true : CURRENT_PASSWORD_REQUIRED;
-}
 
 type UseChangePasswordFormParams = {
   // Senha trocada: a sessão nova já está valendo (iniciada no repositório)

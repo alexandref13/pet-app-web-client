@@ -1,0 +1,37 @@
+/* Troca de e-mail, passo 1 (mesma coluna dos formulários da conta). Mobile-first: uma coluna na largura toda e o botão
+   na largura toda, no fluxo da página (a barra de abas sticky não o cobre) */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  min-width: 0;
+}
+
+/* "E-mail atual": endereço longo quebra em vez de causar rolagem lateral a 320 px */
+.current {
+  color: var(--color-text-muted);
+  font: var(--font-lead);
+  overflow-wrap: break-word;
+}
+
+.current strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 768 (literal de breakpoints.ts): coluna de até 640 px alinhada ao início (como o h1) e botão do tamanho do texto */
+@media (min-width: 768px) {
+  .form {
+    max-width: var(--pet-form-max-width);
+  }
+
+  .actions {
+    flex-direction: row;
+  }
+}

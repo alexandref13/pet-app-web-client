@@ -20,6 +20,8 @@ describe('return-path', () => {
       '/conta',
       '/conta/perfil',
       '/conta/senha',
+      '/conta/email',
+      '/conta/email/codigo',
       '/conta/enderecos',
       '/conta/enderecos/novo',
       '/conta/enderecos/:addressId',

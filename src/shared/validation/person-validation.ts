@@ -29,6 +29,13 @@ export function validateNewPassword(value: string): ValidationResult {
   return value.length < PASSWORD_MIN || value.length > PASSWORD_MAX ? 'A senha deve ter entre 6 e 128 caracteres.' : true;
 }
 
+export const CURRENT_PASSWORD_REQUIRED = 'Informe a senha atual.';
+
+// Senha atual (alterar senha, alterar e-mail): só exige preenchimento; nunca aparada (espaços fazem parte da senha)
+export function validateCurrentPassword(value: string): ValidationResult {
+  return value ? true : CURRENT_PASSWORD_REQUIRED;
+}
+
 export function validateNewPasswordConfirmation(value: string, newPassword: string): ValidationResult {
   if (!value) return 'Confirme a nova senha.';
   return value === newPassword ? true : 'As senhas não conferem.';

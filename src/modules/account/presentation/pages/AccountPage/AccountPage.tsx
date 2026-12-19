@@ -6,7 +6,7 @@ import { useRouteNotice } from '@/navigation/use-route-notice';
 import { Avatar } from '@/shared/components/Avatar/Avatar';
 import { Button } from '@/shared/components/Button/Button';
 import { ErrorState } from '@/shared/components/ErrorState/ErrorState';
-import { ChevronRightIcon, EditIcon, LockIcon, LogOutIcon, MapPinIcon } from '@/shared/components/Icon/icons';
+import { ChevronRightIcon, EditIcon, LockIcon, LogOutIcon, MailIcon, MapPinIcon } from '@/shared/components/Icon/icons';
 import { Loading } from '@/shared/components/Loading/Loading';
 import { Page } from '@/shared/components/Page/Page';
 import { StatusBadge } from '@/shared/components/StatusBadge/StatusBadge';
@@ -16,6 +16,7 @@ import { useAccount } from '../../../controllers/use-account';
 import {
   ACCOUNT_TITLE,
   ADDRESSES_TITLE,
+  CHANGE_EMAIL_LABEL,
   CHANGE_PASSWORD_TITLE,
   EDIT_PROFILE_TITLE,
   EMAIL_NOT_VERIFIED_LABEL,
@@ -29,10 +30,11 @@ import styles from './AccountPage.module.css';
 
 type ActionLink = { label: string; to: string; icon: ComponentType };
 
-// Lista do celular (< 1024; a partir daí o menu lateral tem os mesmos itens). "Alterar e-mail" entra na WC-010.
+// Lista do celular (< 1024; a partir daí o menu lateral tem os mesmos itens, na mesma ordem)
 const ACTION_LINKS: readonly ActionLink[] = [
   { label: EDIT_PROFILE_TITLE, to: paths.accountProfile, icon: EditIcon },
   { label: ADDRESSES_TITLE, to: paths.accountAddresses, icon: MapPinIcon },
+  { label: CHANGE_EMAIL_LABEL, to: paths.accountEmail, icon: MailIcon },
   { label: CHANGE_PASSWORD_TITLE, to: paths.accountPassword, icon: LockIcon },
 ];
 

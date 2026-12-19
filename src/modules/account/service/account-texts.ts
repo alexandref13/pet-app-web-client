@@ -20,6 +20,8 @@ export function toNoticeState(notice: string): AccountNoticeState {
 export const ACCOUNT_TITLE = 'Conta';
 export const EDIT_PROFILE_TITLE = 'Editar perfil';
 export const CHANGE_PASSWORD_TITLE = 'Alterar senha';
+// Página no módulo auth (WC-010); aqui só o rótulo do menu
+export const CHANGE_EMAIL_LABEL = 'Alterar e-mail';
 export const ADDRESSES_TITLE = 'Endereços';
 export const NEW_ADDRESS_TITLE = 'Novo endereço';
 export const EDIT_ADDRESS_TITLE = 'Editar endereço';

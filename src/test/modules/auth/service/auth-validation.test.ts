@@ -2,6 +2,7 @@ import {
   normalizeCode,
   validateBirthDate,
   validateName,
+  validateNewEmail,
   validateNewPassword,
   validateNewPasswordConfirmation,
   validatePasswordConfirmation,
@@ -125,5 +126,27 @@ describe('nova senha (redefinir)', () => {
     expect(validateNewPasswordConfirmation('', 'abc123')).toBe('Confirme a nova senha.');
     expect(validateNewPasswordConfirmation('abc123 ', 'abc123')).toBe('As senhas não conferem.');
     expect(validateNewPasswordConfirmation('abc123', 'abc123')).toBe(true);
+  });
+});
+
+describe('validateNewEmail', () => {
+  const CURRENT = 'cliente@petapp.local';
+
+  it.each([
+    ['', 'Informe o e-mail.'],
+    ['   ', 'Informe o e-mail.'],
+    ['abc', 'Informe um e-mail válido.'],
+    [`${'a'.repeat(250)}@b.com`, 'O e-mail deve ter até 255 caracteres.'],
+    [CURRENT, 'Informe um e-mail diferente do atual.'],
+    ['  Cliente@PetApp.Local  ', 'Informe um e-mail diferente do atual.'],
+  ])('deve recusar %j (mesmas regras do cadastro e diferente do atual)', (value, message) => {
+    expect(validateNewEmail(value, CURRENT)).toBe(message);
+  });
+
+  it('aceita um e-mail novo, com espacos nas pontas e ate 255 caracteres', () => {
+    expect(validateNewEmail('  nova@petapp.local  ', CURRENT)).toBe(true);
+    expect(validateNewEmail(`${'a'.repeat(249)}@b.com`, CURRENT)).toBe(true);
+    // O atual com espacos (do /me) tambem e comparado aparado
+    expect(validateNewEmail('cliente@petapp.local', ` ${CURRENT} `)).toBe('Informe um e-mail diferente do atual.');
   });
 });

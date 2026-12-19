@@ -36,6 +36,11 @@ const ChangePasswordPage = lazyPage(loadAccount, 'ChangePasswordPage');
 const AddressesPage = lazyPage(loadAccount, 'AddressesPage');
 const AddressFormPage = lazyPage(loadAccount, 'AddressFormPage');
 
+// Alterar e-mail (WC-010): páginas do auth (reusam o CodeForm) num chunk próprio, montadas no layout da Conta
+const loadChangeEmail = () => import('@/modules/auth/change-email-pages');
+const ChangeEmailPage = lazyPage(loadChangeEmail, 'ChangeEmailPage');
+const ChangeEmailCodePage = lazyPage(loadChangeEmail, 'ChangeEmailCodePage');
+
 // Uma só árvore de rotas (WC-016): sem sessão o site abre como visitante. Guardas trocam no lugar quando a sessão
 // muda (login em outra aba, saída, expiração) sem perder a URL. Módulos grandes entram com lazy() quando portados.
 export function RootRouter() {
@@ -115,6 +120,8 @@ export function RootRouter() {
           <Route index element={<AccountPage />} />
           <Route path={paths.accountProfile} element={<EditProfilePage />} />
           <Route path={paths.accountPassword} element={<ChangePasswordPage />} />
+          <Route path={paths.accountEmail} element={<ChangeEmailPage />} />
+          <Route path={paths.accountEmailCode} element={<ChangeEmailCodePage />} />
           <Route path={paths.accountAddresses} element={<AddressesPage />} />
           <Route path={paths.accountAddressNew} element={<AddressFormPage />} />
           <Route path={paths.accountAddressEdit} element={<AddressFormPage />} />

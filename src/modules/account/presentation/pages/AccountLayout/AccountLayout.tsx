@@ -3,7 +3,7 @@ import { Link, Outlet, useMatch } from 'react-router';
 
 import { paths } from '@/navigation/paths';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/ConfirmDialog';
-import { EditIcon, LockIcon, MapPinIcon, UserIcon } from '@/shared/components/Icon/icons';
+import { EditIcon, LockIcon, MailIcon, MapPinIcon, UserIcon } from '@/shared/components/Icon/icons';
 import { Loading } from '@/shared/components/Loading/Loading';
 import { SIGN_OUT_DESCRIPTION, SIGN_OUT_LABEL, SIGN_OUT_TITLE } from '@/shared/helpers/sign-out-copy';
 
@@ -14,6 +14,7 @@ import {
   ACCOUNT_SUMMARY_LABEL,
   ADDRESSES_TITLE,
   BACK_TO_ACCOUNT_LABEL,
+  CHANGE_EMAIL_LABEL,
   CHANGE_PASSWORD_TITLE,
   EDIT_PROFILE_TITLE,
 } from '../../../service/account-texts';
@@ -29,6 +30,8 @@ const MENU_LINKS: readonly AccountMenuLink[] = [
   { label: ACCOUNT_SUMMARY_LABEL, to: paths.account, icon: UserIcon, end: true },
   { label: EDIT_PROFILE_TITLE, to: paths.accountProfile, icon: EditIcon },
   { label: ADDRESSES_TITLE, to: paths.accountAddresses, icon: MapPinIcon },
+  // Sem `end`: fica ativo também no passo do código (/conta/email/codigo)
+  { label: CHANGE_EMAIL_LABEL, to: paths.accountEmail, icon: MailIcon },
   { label: CHANGE_PASSWORD_TITLE, to: paths.accountPassword, icon: LockIcon },
 ];
 

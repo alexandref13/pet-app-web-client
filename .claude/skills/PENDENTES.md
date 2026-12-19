@@ -47,3 +47,12 @@ Cada task anexa um bloco `## <ID> · AAAA-MM-DD · <status>` com uma linha por f
 - [impl] Regra `react-hooks/refs` barra `handleSubmit(...)` montado no render cujo callback toca refs: montar dentro do handler — `src/modules/account/controllers/use-change-password-form.ts`
 - [qa] "Não encontrado" em edição só depois de fetch bem-sucedido pós-montagem (`isFetchedAfterMount && !isError`; o 1º é true também após erro); id ausente em cache antigo → refaz 1× (`hasRefetchedRef`) — `src/modules/account/controllers/use-address-form.ts`
 - [orq] `setUser` do Sentry agora em `src/app/use-report-signed-in-user.ts` (busca `/me` 1× no login mesmo fora do Início); formulários da conta alinhados ao início da coluna (sem `margin-inline: auto`) — `src/modules/account/presentation/components/form.module.css`
+
+## WC-010 · 2026-12-19 · APPROVED (1 round, QA opus)
+- [impl] Confirmar troca de e-mail valida o corpo dos tokens (`toConfirmedSessionTokens`, datasource devolve `unknown`) antes do `startSession`: rotas que revogam sessões antigas precisam de mapper fail-closed — `src/modules/auth/data/repository/email-change-repository.ts`
+- [impl] Devolver a promise do `invalidateQueries` no `onSuccess` faz o `mutateAsync` esperar o refetch do `/me`; só refaz se houver observer com `queryFn` (no teste, montar `useMeQuery({ isReader: true })`) — `src/modules/auth/data/queries/use-confirm-email-change-mutation.ts`
+- [impl] `validateCurrentPassword`/`CURRENT_PASSWORD_REQUIRED` em `src/shared/validation/person-validation.ts` (reexportados por `auth-validation.ts`), usados por Alterar senha e Alterar e-mail
+- [impl] Teste de duplo envio: `user.dblClick` passa mesmo sem a trava (botão já ocupado); provar com dois `fireEvent.submit(form)` no mesmo `act`. jsdom em `type="email"` corta espaços finais e ignora `maxLength` — `src/test/modules/auth/controllers/use-change-email-form.test.tsx`
+- [impl] Link de menu sem `end` fica `aria-current` nos passos aninhados — `src/modules/account/presentation/pages/AccountLayout/AccountLayout.tsx`
+- [qa] 🟢 Usar o mapper fail-closed também em `password-repository.ts:22`; `ChangeEmailForm.module.css` duplica o `form.module.css` da conta
+- [orq] 🟢 Navegador a 320: CEP quebra no hífen ("01310- / 100") no endereço padrão da Conta — usar hífen inseparável/`white-space: nowrap` no CEP; e2e real (Mailpit) ok: troca → código → Conta com e-mail novo verificado, sessão mantida

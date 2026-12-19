@@ -445,6 +445,102 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     await expectNoSecretsInMutationCache(client);
   });
 
+  it.each([
+    ['/conta/email', /^\/conta\/email$/],
+    // O passo do código volta sem o estado de navegação: cai no passo 1
+    ['/conta/email/codigo', /^\/conta\/email$/],
+  ])('visitante em %s ve o convite sem requisicoes; entrar volta para Alterar e-mail', async (path, expected) => {
+    const requests = installAdapter(route(customerMeDto));
+    renderSite(path);
+    expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Conta' })).toBeInTheDocument();
+    expect(requests).toHaveLength(0);
+
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }));
+    await login();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Alterar e-mail' })).toBeInTheDocument();
+    expect(screen.getByTestId('pathname')).toHaveTextContent(expected);
+    expect(requests.filter((request) => request.url?.startsWith('/me/email-change'))).toHaveLength(0);
+  });
+
+  it('alterar e-mail: Conta → novo e-mail + senha → codigo → sessao nova e Conta com o e-mail novo verificado', async () => {
+    const NEW_EMAIL = 'nova@petapp.local';
+    const CURRENT = 'senha-123';
+    const CODE = '084213';
+    const NEW_TOKENS = {
+      ...tokenResponseDto,
+      access_token: 'eyJhbGciOiJIUzI1NiJ9.troca.assinatura',
+      refresh_token: 'kq9Zt0J3m2v6l8YbQe1wR4xTn7cPsHa5UuGdFiOjK2M',
+    };
+    const SENT = 'Se o e-mail estiver disponível, enviaremos um código para ele.';
+    let isChanged = false;
+    const requests = installAdapter((config) => {
+      if (config.url === '/me/email-change') return { status: 202, data: { message: SENT } };
+      if (config.url === '/me/email-change/confirm') {
+        isChanged = true;
+        return { status: 200, data: NEW_TOKENS };
+      }
+      if (config.url === '/me' && isChanged) return { status: 200, data: { ...customerMeDto, email: NEW_EMAIL, email_verified: true } };
+      return route({ ...customerMeDto, email_verified: false })(config);
+    });
+    window.history.replaceState(null, '', '/entrar');
+    const client = createQueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <BrowserRouter>
+          <RootRouter />
+        </BrowserRouter>
+      </QueryClientProvider>,
+    );
+    await login();
+    await screen.findByRole('heading', { level: 1, name: 'Início' });
+    const statuses: string[] = [];
+    const unsubscribe = useSessionStore.subscribe((state) => statuses.push(state.status));
+    act(() => window.history.pushState(null, '', '/conta'));
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    const user = userEvent.setup();
+
+    await user.click(within(await screen.findByRole('navigation', { name: 'Conta' })).getByRole('link', { name: 'Alterar e-mail' }));
+    expect(await screen.findByText('E-mail atual:')).toHaveTextContent('cliente@petapp.local');
+    await user.type(screen.getByLabelText('Novo e-mail'), NEW_EMAIL);
+    await user.type(screen.getByLabelText('Senha atual'), CURRENT);
+    await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Confirme o novo e-mail' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(SENT);
+    await user.keyboard(CODE);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Conta' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/conta');
+    expect(within(screen.getByRole('region', { name: 'Conta' })).getByText(NEW_EMAIL)).toBeInTheDocument();
+    expect(screen.getByText('E-mail verificado')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getAllByRole('status').some((element) => element.textContent === 'E-mail alterado.')).toBe(true),
+    );
+    unsubscribe();
+    expect(statuses).not.toContain('unauthenticated');
+    expect(useSessionStore.getState().accessToken).toBe(NEW_TOKENS.access_token);
+    expect(await tokenStorage.getRefreshToken()).toBe(NEW_TOKENS.refresh_token);
+    expect(requests.filter((request) => request.url === '/auth/logout')).toHaveLength(0);
+    // O /me depois da troca já vai com o token novo
+    const lastMe = requests.filter((request) => request.url === '/me').at(-1);
+    expect(lastMe?.headers.get('Authorization')).toBe(`Bearer ${NEW_TOKENS.access_token}`);
+    const emailChange = requests.find((request) => request.url === '/me/email-change');
+    expect(JSON.parse(String(emailChange?.data))).toEqual({ new_email: NEW_EMAIL, current_password: CURRENT });
+    const traces = [
+      window.location.href,
+      JSON.stringify(window.history.state),
+      JSON.stringify({ ...localStorage }),
+      JSON.stringify({ ...sessionStorage }),
+    ].join(' ');
+    for (const secret of [CURRENT, CODE, NEW_TOKENS.access_token]) expect(traces).not.toContain(secret);
+    await expectNoSecretsInMutationCache(client);
+
+    // Voltar não reabre o passo do código
+    act(() => window.history.back());
+    await waitFor(() => expect(window.location.pathname).toBe('/conta/email'));
+  });
+
   it('sair pela Conta: Inicio de visitante com o foco no conteudo principal', async () => {
     installAdapter(route(customerMeDto));
     renderSite('/conta');

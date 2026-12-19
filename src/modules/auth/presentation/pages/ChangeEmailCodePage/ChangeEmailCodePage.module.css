@@ -1,0 +1,28 @@
+/* Coluna do código (como Confirmar e-mail): até 440 px a partir de 768. Mobile-first: na largura toda, botões na
+   largura toda (as 6 caixas do OtpField encolhem juntas e cabem a 320 px) */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  min-width: 0;
+}
+
+/* E-mail longo quebra em vez de causar rolagem lateral a 320 px */
+.lead {
+  color: var(--color-text-muted);
+  font: var(--font-lead);
+  overflow-wrap: break-word;
+}
+
+.lead strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .content {
+    max-width: var(--form-max-width);
+  }
+}

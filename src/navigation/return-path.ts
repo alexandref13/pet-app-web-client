@@ -7,7 +7,8 @@ export type ReturnPathState = { from?: string };
 
 // Páginas para onde se pode voltar depois de entrar (as do SiteLayout). Rotas de auth, /confirmar-email e caminhos
 // desconhecidos ficam de fora. WC-003/004 acrescentam loja e serviço aqui. "/pets/novo" casa também com ":petId"
-// (e "/conta/enderecos/novo" com ":addressId"): as duas são páginas válidas de volta.
+// (e "/conta/enderecos/novo" com ":addressId"): as duas são páginas válidas de volta. O código da troca de e-mail
+// volta sem estado de navegação, então a própria página cai no passo 1 (/conta/email).
 export const RETURNABLE_PATTERNS: readonly string[] = [
   paths.home,
   paths.explore,
@@ -19,6 +20,8 @@ export const RETURNABLE_PATTERNS: readonly string[] = [
   paths.account,
   paths.accountProfile,
   paths.accountPassword,
+  paths.accountEmail,
+  paths.accountEmailCode,
   paths.accountAddresses,
   paths.accountAddressNew,
   paths.accountAddressEdit,

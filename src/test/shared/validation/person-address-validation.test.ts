@@ -10,6 +10,7 @@ import {
 } from '@/shared/validation/address-validation';
 import {
   validateBirthDate,
+  validateCurrentPassword,
   validateName,
   validateNewPassword,
   validateNewPasswordConfirmation,
@@ -37,6 +38,12 @@ describe('person-validation', () => {
     expect(validateNewPasswordConfirmation('', 'abcdef')).toBe('Confirme a nova senha.');
     expect(validateNewPasswordConfirmation('abcdef ', 'abcdef')).toBe('As senhas não conferem.');
     expect(validateNewPasswordConfirmation('abcdef', 'abcdef')).toBe(true);
+  });
+
+  it('senha atual: so exige preenchimento e nunca e aparada (espacos contam)', () => {
+    expect(validateCurrentPassword('')).toBe('Informe a senha atual.');
+    expect(validateCurrentPassword(' ')).toBe(true);
+    expect(validateCurrentPassword('x')).toBe(true);
   });
 });
 

@@ -3,9 +3,11 @@ import { PASSWORD_MAX, PASSWORD_MIN, type ValidationResult } from '@/shared/vali
 export { validateRequiredPhone as validatePhone } from '@/shared/validation/phone';
 // Regras de pessoa e de senha nova ficam em shared (também usadas pela conta, WC-009); reexportadas para o auth
 export {
+  CURRENT_PASSWORD_REQUIRED,
   PASSWORD_MAX,
   PASSWORD_MIN,
   validateBirthDate,
+  validateCurrentPassword,
   validateName,
   validateNewPassword,
   validateNewPasswordConfirmation,
@@ -15,7 +17,7 @@ export {
 // Regras portadas do app mobile (mobile/src/modules/auth/service/auth-validation.ts e shared/validation),
 // iguais às do backend (../backend/docs/api/auth.md e users.md)
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const EMAIL_MAX = 255;
+export const EMAIL_MAX = 255;
 const VERIFICATION_CODE_PATTERN = /^[0-9]{6}$/;
 
 export function validateEmail(value: string): ValidationResult {
@@ -33,6 +35,15 @@ export function validateRegisterEmail(value: string): ValidationResult {
   const result = validateEmail(value);
   if (result !== true) return result;
   return value.trim().length > EMAIL_MAX ? 'O e-mail deve ter até 255 caracteres.' : true;
+}
+
+export const SAME_EMAIL_MESSAGE = 'Informe um e-mail diferente do atual.';
+
+// Troca de e-mail: mesmas regras do cadastro e diferente do atual (aparado, sem diferenciar maiúsculas)
+export function validateNewEmail(value: string, currentEmail: string): ValidationResult {
+  const result = validateRegisterEmail(value);
+  if (result !== true) return result;
+  return value.trim().toLowerCase() === currentEmail.trim().toLowerCase() ? SAME_EMAIL_MESSAGE : true;
 }
 
 // Comprimento bruto (nunca aparada)

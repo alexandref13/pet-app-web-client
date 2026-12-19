@@ -22,6 +22,8 @@ function renderAccount(route: string | { pathname: string; state?: unknown } = '
         <Route path="/conta" element={<AccountLayout />}>
           <Route index element={<AccountPage />} />
           <Route path="/conta/perfil" element={<h1>Editar perfil</h1>} />
+          <Route path="/conta/email" element={<h1>Alterar e-mail</h1>} />
+          <Route path="/conta/email/codigo" element={<h1>Confirme o novo e-mail</h1>} />
           <Route path="/conta/enderecos/novo" element={<h1>Novo endereço</h1>} />
         </Route>
         <Route path="/confirmar-email" element={<h1>Confirmar e-mail</h1>} />
@@ -40,7 +42,7 @@ function detail(label: string): string | null {
 }
 
 describe('AccountPage', () => {
-  it('mostra o /me: nome, e-mail verificado, celular, nascimento, endereco padrao e pets; sem "Alterar e-mail"', async () => {
+  it('mostra o /me: nome, e-mail verificado, celular, nascimento, endereco padrao e pets', async () => {
     renderAccount();
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Conta' })).toBeInTheDocument();
@@ -52,7 +54,6 @@ describe('AccountPage', () => {
     expect(detail('Data de nascimento')).toBe('Não informada');
     expect(detail('Endereço padrão')).toBe('Nenhum endereço');
     expect(detail('Pets')).toBe('Nenhum pet');
-    expect(screen.queryByText(/Alterar e-mail/)).not.toBeInTheDocument();
   });
 
   it('dados preenchidos: data dd/mm/aaaa, endereco numa linha e contagem de pets', async () => {
@@ -79,13 +80,20 @@ describe('AccountPage', () => {
     expect(screen.getByTestId('location-state')).toHaveTextContent('null');
   });
 
-  it('acoes do celular: Editar perfil, Enderecos e Alterar senha (links) e Sair', async () => {
+  it('acoes do celular: Editar perfil, Enderecos, Alterar e-mail e Alterar senha (links, nessa ordem) e Sair', async () => {
     renderAccount();
     await screen.findByRole('heading', { level: 2, name: 'Ana Souza' });
     const main = screen.getByRole('region', { name: 'Conta' });
 
+    expect(within(main).getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Editar perfil',
+      'Endereços',
+      'Alterar e-mail',
+      'Alterar senha',
+    ]);
     expect(within(main).getByRole('link', { name: 'Editar perfil' })).toHaveAttribute('href', '/conta/perfil');
     expect(within(main).getByRole('link', { name: 'Endereços' })).toHaveAttribute('href', '/conta/enderecos');
+    expect(within(main).getByRole('link', { name: 'Alterar e-mail' })).toHaveAttribute('href', '/conta/email');
     expect(within(main).getByRole('link', { name: 'Alterar senha' })).toHaveAttribute('href', '/conta/senha');
     expect(within(main).getByRole('button', { name: 'Sair' })).toHaveAttribute('aria-haspopup', 'dialog');
   });
@@ -128,7 +136,15 @@ describe('AccountLayout', () => {
     const menu = accountMenu();
     expect(within(menu).getByRole('link', { name: 'Resumo' })).toHaveAttribute('aria-current', 'page');
     expect(within(menu).getByRole('link', { name: 'Editar perfil' })).not.toHaveAttribute('aria-current');
+    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Resumo',
+      'Editar perfil',
+      'Endereços',
+      'Alterar e-mail',
+      'Alterar senha',
+    ]);
     expect(within(menu).getByRole('link', { name: 'Endereços' })).toHaveAttribute('href', '/conta/enderecos');
+    expect(within(menu).getByRole('link', { name: 'Alterar e-mail' })).toHaveAttribute('href', '/conta/email');
     expect(within(menu).getByRole('link', { name: 'Alterar senha' })).toHaveAttribute('href', '/conta/senha');
     expect(within(menu).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
     // created_at 2026-01-01T00:00Z = 31/12/2025 em São Paulo
@@ -141,6 +157,15 @@ describe('AccountLayout', () => {
 
     expect(await screen.findByRole('link', { name: 'Voltar para Conta' })).toHaveAttribute('href', '/conta');
     expect(within(accountMenu()).getByRole('link', { name: 'Resumo' })).not.toHaveAttribute('aria-current');
+  });
+
+  it.each(['/conta/email', '/conta/email/codigo'])('%s: "Alterar e-mail" marcado no menu e "Voltar para Conta"', async (route) => {
+    renderAccount(route);
+
+    expect(await screen.findByRole('link', { name: 'Voltar para Conta' })).toHaveAttribute('href', '/conta');
+    expect(within(accountMenu()).getByRole('link', { name: 'Alterar e-mail' })).toHaveAttribute('aria-current', 'page');
+    expect(within(accountMenu()).getByRole('link', { name: 'Resumo' })).not.toHaveAttribute('aria-current');
+    expect(within(accountMenu()).getByRole('link', { name: 'Alterar senha' })).not.toHaveAttribute('aria-current');
   });
 
   it('Sair pelo menu: mesma confirmacao do cabecalho; cancelar devolve o foco ao botao', async () => {
