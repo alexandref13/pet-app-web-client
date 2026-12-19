@@ -132,10 +132,11 @@ describe('RootRouter', () => {
       // Sem o e-mail da etapa 1 (URL direta) e sem a concessão em memória (recarregou): recomeça pela etapa 1
       ['/esqueci-senha/codigo', 'Recuperar senha'],
       ['/esqueci-senha/nova-senha', 'Recuperar senha'],
-    ])('%s mostra a pagina %s (fora do layout do site)', (route, title) => {
+    ])('%s mostra a pagina %s (fora do layout do site)', async (route, title) => {
       renderRouter(route);
 
-      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      // Criar conta é lazy (WC-011)
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
       expect(screen.queryByRole('navigation', { name: 'Abas' })).not.toBeInTheDocument();
     });
 

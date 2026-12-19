@@ -25,6 +25,7 @@ function mockController(returnState: { from?: string } = {}) {
     isSubmitting: false,
     formError: null,
     maxBirthDate: '2026-12-15',
+    hasAddress: false,
     returnState,
   });
 }

@@ -71,7 +71,7 @@ function renderSite(route: string) {
 
 async function fillRegister() {
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText('Nome'), 'Ana Souza');
+  await user.type(await screen.findByLabelText('Nome'), 'Ana Souza');
   await user.type(screen.getByLabelText('E-mail'), 'cliente@petapp.local');
   await user.type(screen.getByLabelText('Celular'), '11987654321');
   await user.type(screen.getAllByLabelText('Senha')[0], 'senha-123');
@@ -118,7 +118,8 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     renderWithProviders(<RootRouter />, { client: createQueryClient(), route: '/criar-conta' });
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('Nome'), 'Ana Souza');
+    // Página lazy (WC-011)
+    await user.type(await screen.findByLabelText('Nome'), 'Ana Souza');
     await user.type(screen.getByLabelText('E-mail'), 'cliente@petapp.local');
     await user.type(screen.getByLabelText('Celular'), '11987654321');
     await user.type(screen.getAllByLabelText('Senha')[0], 'senha-123');
@@ -136,6 +137,46 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
       password: 'senha-123',
       birth_date: null,
       address: null,
+    });
+  });
+
+  // WC-011: endereço opcional no corpo do POST /users (snake_case, CEP só dígitos, complemento em branco = null)
+  it('deve criar a conta com endereco e seguir para Confirmar e-mail', async () => {
+    const requests = installAdapter(route({ ...customerMeDto, email_verified: false }));
+    renderWithProviders(<RootRouter />, { client: createQueryClient(), route: '/criar-conta' });
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText('Nome'), 'Ana Souza');
+    await user.type(screen.getByLabelText('E-mail'), 'cliente@petapp.local');
+    await user.type(screen.getByLabelText('Celular'), '11987654321');
+    await user.type(screen.getAllByLabelText('Senha')[0], 'senha-123');
+    await user.type(screen.getByLabelText('Confirmar senha'), 'senha-123');
+    await user.click(screen.getByRole('checkbox', { name: 'Adicionar endereço' }));
+    await user.type(screen.getByLabelText('CEP'), '01310100');
+    await user.type(screen.getByLabelText('Rua'), 'Avenida Paulista');
+    await user.type(screen.getByLabelText('Número'), '1000');
+    await user.type(screen.getByLabelText('Bairro'), 'Bela Vista');
+    await user.type(screen.getByLabelText('Cidade'), 'São Paulo');
+    await user.selectOptions(screen.getByLabelText('Estado'), 'SP');
+    await user.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Confirmar e-mail' })).toBeInTheDocument();
+    const signUp = requests.find((request) => request.url === '/users');
+    expect(JSON.parse(String(signUp?.data))).toEqual({
+      name: 'Ana Souza',
+      email: 'cliente@petapp.local',
+      phone: '11987654321',
+      password: 'senha-123',
+      birth_date: null,
+      address: {
+        zip_code: '01310100',
+        street: 'Avenida Paulista',
+        number: '1000',
+        complement: null,
+        neighborhood: 'Bela Vista',
+        city: 'São Paulo',
+        state: 'SP',
+      },
     });
   });
 

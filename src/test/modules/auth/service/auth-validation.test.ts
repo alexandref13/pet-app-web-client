@@ -11,7 +11,12 @@ import {
   validateRegisterPassword,
   validateVerificationCode,
 } from '@/modules/auth/service/auth-validation';
-import { validateEmail, validateLoginPassword } from '@/modules/auth/service/auth-validation';
+import {
+  validateEmail,
+  validateLoginPassword,
+  validateWhenHasAddress,
+} from '@/modules/auth/service/auth-validation';
+import { validateZipCode } from '@/shared/validation/address-validation';
 
 describe('validateEmail', () => {
   it.each([
@@ -148,5 +153,16 @@ describe('validateNewEmail', () => {
     expect(validateNewEmail(`${'a'.repeat(249)}@b.com`, CURRENT)).toBe(true);
     // O atual com espacos (do /me) tambem e comparado aparado
     expect(validateNewEmail('cliente@petapp.local', ` ${CURRENT} `)).toBe('Informe um e-mail diferente do atual.');
+  });
+});
+
+// WC-011: campos do endereço do cadastro só valem com "Adicionar endereço" ligado
+describe('validateWhenHasAddress', () => {
+  it('desligado: sempre valido; ligado: aplica a regra do campo', () => {
+    const validate = validateWhenHasAddress(validateZipCode);
+
+    expect(validate('', { hasAddress: false })).toBe(true);
+    expect(validate('', { hasAddress: true })).toBe('Informe o CEP.');
+    expect(validate('01310-100', { hasAddress: true })).toBe(true);
   });
 });

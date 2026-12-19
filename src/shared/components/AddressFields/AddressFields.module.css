@@ -10,25 +10,6 @@
   min-width: 0;
 }
 
-/* Caixa e rótulo formam um alvo de 44 px */
-.checkbox {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  font: var(--font-body);
-  cursor: pointer;
-}
-
-.checkboxInput {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  margin: 0;
-  accent-color: var(--color-primary);
-  cursor: pointer;
-}
-
 /* 768 (literal de breakpoints.ts) */
 @media (min-width: 768px) {
   .grid {

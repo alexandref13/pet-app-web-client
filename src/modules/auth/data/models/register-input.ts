@@ -1,12 +1,4 @@
-export type AddressInput = {
-  zipCode: string;
-  street: string;
-  number: string;
-  complement: string | null;
-  neighborhood: string;
-  city: string;
-  state: string;
-};
+import type { Address } from '@/data/models/user';
 
 export type RegisterInput = {
   name: string;
@@ -16,5 +8,6 @@ export type RegisterInput = {
   password: string;
   // AAAA-MM-DD ou null quando não informada
   birthDate: string | null;
-  address: AddressInput | null;
+  // Endereço opcional do cadastro (WC-011): null quando "Adicionar endereço" está desligado
+  address: Address | null;
 };

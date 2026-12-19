@@ -5,16 +5,7 @@ import { useForm } from 'react-hook-form';
 import { applyApiFieldErrors } from '@/shared/helpers/apply-api-field-errors';
 import { getErrorMessage, getErrorMessageWithRetry } from '@/shared/helpers/get-error-message';
 import { ADDRESS_NOT_FOUND, hasApiErrorCode } from '@/shared/helpers/has-api-error-code';
-import {
-  validateAddressLabel,
-  validateAddressNumber,
-  validateCity,
-  validateComplement,
-  validateNeighborhood,
-  validateState,
-  validateStreet,
-  validateZipCode,
-} from '@/shared/validation/address-validation';
+import { ADDRESS_FIELD_VALIDATORS, validateAddressLabel } from '@/shared/validation/address-validation';
 
 import type { UserAddress } from '../data/models/address';
 import { addressesKeys } from '../data/queries/addresses-keys';
@@ -85,16 +76,7 @@ type UseAddressFormParams = {
   onNotFound: () => void;
 };
 
-const rules = {
-  label: validateAddressLabel,
-  zipCode: validateZipCode,
-  street: validateStreet,
-  number: validateAddressNumber,
-  complement: validateComplement,
-  neighborhood: validateNeighborhood,
-  city: validateCity,
-  state: validateState,
-};
+const rules = { label: validateAddressLabel, ...ADDRESS_FIELD_VALIDATORS };
 
 export function useAddressForm({ address, canChooseDefault, onSaved, onNotFound }: UseAddressFormParams) {
   const mode = address ? 'edit' : 'create';

@@ -1,0 +1,8 @@
+/* Enquanto a página lazy chega: tela inteira com o fundo das páginas de visitante (AuthCard) */
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  min-height: 100dvh;
+  background: var(--color-bg-page);
+}

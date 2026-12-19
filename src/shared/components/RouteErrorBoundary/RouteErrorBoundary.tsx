@@ -9,6 +9,8 @@ type RouteErrorBoundaryProps = {
   // Muda a cada navegação: limpa o erro para a próxima página tentar carregar
   resetKey: string;
   onReload?: () => void;
+  // Fora do SiteLayout (rotas de visitante) não há <main> em volta: quem usa embrulha o erro num landmark
+  wrapFallback?: (fallback: ReactNode) => ReactNode;
   children: ReactNode;
 };
 
@@ -37,7 +39,7 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
 
   render(): ReactNode {
     if (!this.state.hasError) return this.props.children;
-    return (
+    const fallback = (
       <>
         {/* A página não carregou, então não há h1: este mantém a estrutura de títulos */}
         <h1 className="visually-hidden">Erro ao carregar a página</h1>
@@ -47,5 +49,6 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
         />
       </>
     );
+    return this.props.wrapFallback ? this.props.wrapFallback(fallback) : fallback;
   }
 }

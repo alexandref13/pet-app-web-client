@@ -1,0 +1,31 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Caixa e rótulo formam um alvo de 44 px */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  font: var(--font-body);
+  cursor: pointer;
+}
+
+.input {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* Alinhado ao texto do rótulo, não à caixa */
+.hint {
+  padding-inline-start: calc(var(--icon-size) + var(--space-3));
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}

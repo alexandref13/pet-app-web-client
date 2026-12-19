@@ -57,6 +57,11 @@ export function validatePasswordConfirmation(value: string, password: string): V
   return value === password ? true : 'As senhas não conferem.';
 }
 
+// Endereço do cadastro (WC-011): os campos só valem com "Adicionar endereço" ligado (como o mobile)
+export function validateWhenHasAddress(validate: (value: string) => ValidationResult) {
+  return (value: string, form: { hasAddress: boolean }): ValidationResult => (form.hasAddress ? validate(value) : true);
+}
+
 // Remove qualquer espaço (código colado do e-mail como " 123 456"); zeros à esquerda ficam
 export function normalizeCode(value: string): string {
   return value.replace(/\s/g, '');

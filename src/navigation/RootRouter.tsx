@@ -6,7 +6,6 @@ import { ForgotPasswordPage } from '@/modules/auth/presentation/pages/ForgotPass
 import { LoginPage } from '@/modules/auth/presentation/pages/LoginPage/LoginPage';
 import { NewPasswordPage } from '@/modules/auth/presentation/pages/NewPasswordPage/NewPasswordPage';
 import { PasswordResetFlow } from '@/modules/auth/presentation/pages/PasswordResetFlow/PasswordResetFlow';
-import { RegisterPage } from '@/modules/auth/presentation/pages/RegisterPage/RegisterPage';
 import { ResetCodePage } from '@/modules/auth/presentation/pages/ResetCodePage/ResetCodePage';
 import { VerifyEmailPage } from '@/modules/auth/presentation/pages/VerifyEmailPage/VerifyEmailPage';
 import { HomePage } from '@/modules/home/presentation/pages/HomePage/HomePage';
@@ -47,6 +46,10 @@ const EditProfilePage = lazyPage(loadAccount, 'EditProfilePage');
 const ChangePasswordPage = lazyPage(loadAccount, 'ChangePasswordPage');
 const AddressesPage = lazyPage(loadAccount, 'AddressesPage');
 const AddressFormPage = lazyPage(loadAccount, 'AddressFormPage');
+
+// Criar conta (WC-011): chunk próprio; o GuestOnly tem o Suspense e o boundary
+const loadRegister = () => import('@/modules/auth/register-pages');
+const RegisterPage = lazyPage(loadRegister, 'RegisterPage');
 
 // Alterar e-mail (WC-010): páginas do auth (reusam o CodeForm) num chunk próprio, montadas no layout da Conta
 const loadChangeEmail = () => import('@/modules/auth/change-email-pages');

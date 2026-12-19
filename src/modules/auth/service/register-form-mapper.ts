@@ -1,9 +1,16 @@
+import type { UseFormRegisterReturn } from 'react-hook-form';
+
+import {
+  EMPTY_ADDRESS_FIELDS_VALUES,
+  toAddress,
+  type AddressFieldName,
+  type AddressFieldsValues,
+} from '@/shared/utils/address-fields';
 import { onlyDigits } from '@/shared/utils/phone';
 
 import type { RegisterInput } from '../data/models/register-input';
 
-// Nomes seguem snakeToCamel dos `field` do backend (birth_date → birthDate). Endereço opcional do cadastro
-// fica para a task de conta/endereços (ver tasks/BACKLOG.md): aqui sempre vai null.
+// Nomes seguem snakeToCamelPath dos `field` do backend (birth_date → birthDate, address.zip_code → address.zipCode)
 export type RegisterFormValues = {
   name: string;
   email: string;
@@ -13,6 +20,15 @@ export type RegisterFormValues = {
   passwordConfirmation: string;
   // "AAAA-MM-DD" ou vazio
   birthDate: string;
+  // "Adicionar endereço" (WC-011, switch hasAddress do mobile)
+  hasAddress: boolean;
+  // Mantido ao desligar (religar mostra o que foi digitado), mas só vai com hasAddress
+  address: AddressFieldsValues;
+};
+
+// Campos registrados no RHF, como o formulário os recebe (o endereço agrupado, como nos valores)
+export type RegisterFormFields = Record<Exclude<keyof RegisterFormValues, 'address'>, UseFormRegisterReturn> & {
+  address: Record<AddressFieldName, UseFormRegisterReturn>;
 };
 
 export const emptyRegisterValues: RegisterFormValues = {
@@ -22,9 +38,11 @@ export const emptyRegisterValues: RegisterFormValues = {
   password: '',
   passwordConfirmation: '',
   birthDate: '',
+  hasAddress: false,
+  address: EMPTY_ADDRESS_FIELDS_VALUES,
 };
 
-// A senha vai exatamente como digitada (sem trim)
+// A senha vai exatamente como digitada (sem trim); sem "Adicionar endereço", address: null (como o mobile)
 export function toRegisterInput(values: RegisterFormValues): RegisterInput {
   const birthDate = values.birthDate.trim();
   return {
@@ -33,6 +51,6 @@ export function toRegisterInput(values: RegisterFormValues): RegisterInput {
     phone: onlyDigits(values.phone),
     password: values.password,
     birthDate: birthDate || null,
-    address: null,
+    address: values.hasAddress ? toAddress(values.address) : null,
   };
 }

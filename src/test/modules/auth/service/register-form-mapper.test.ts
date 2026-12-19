@@ -25,4 +25,31 @@ describe('toRegisterInput', () => {
   it('data de nascimento vazia vira null', () => {
     expect(toRegisterInput({ ...emptyRegisterValues, birthDate: ' ' }).birthDate).toBeNull();
   });
+
+  // WC-011
+  const address = {
+    zipCode: '01310-100',
+    street: ' Avenida Paulista ',
+    number: ' 1000 ',
+    complement: ' Apto 12 ',
+    neighborhood: ' Bela Vista ',
+    city: ' São Paulo ',
+    state: 'SP',
+  };
+
+  it('com "Adicionar endereco": CEP so digitos, textos aparados', () => {
+    expect(toRegisterInput({ ...emptyRegisterValues, hasAddress: true, address }).address).toEqual({
+      zipCode: '01310100',
+      street: 'Avenida Paulista',
+      number: '1000',
+      complement: 'Apto 12',
+      neighborhood: 'Bela Vista',
+      city: 'São Paulo',
+      state: 'SP',
+    });
+  });
+
+  it('desligado: address null mesmo com campos preenchidos', () => {
+    expect(toRegisterInput({ ...emptyRegisterValues, hasAddress: false, address }).address).toBeNull();
+  });
 });

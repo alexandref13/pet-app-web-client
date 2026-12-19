@@ -1,3 +1,4 @@
+import type { AddressFieldName } from '@/shared/utils/address-fields';
 import { isBrazilianState } from '@/shared/utils/brazilian-states';
 import { onlyDigits } from '@/shared/utils/phone';
 import { ZIP_CODE_DIGITS } from '@/shared/utils/zip-code';
@@ -52,3 +53,14 @@ export function validateState(value: string): ValidationResult {
 export function validateAddressLabel(value: string): ValidationResult {
   return value.trim().length > ADDRESS_LABEL_MAX ? 'O apelido deve ter até 40 caracteres.' : true;
 }
+
+// Regra de cada um dos 7 campos comuns (cadastro e Conta), pelo nome do campo
+export const ADDRESS_FIELD_VALIDATORS: Record<AddressFieldName, (value: string) => ValidationResult> = {
+  zipCode: validateZipCode,
+  street: validateStreet,
+  number: validateAddressNumber,
+  complement: validateComplement,
+  neighborhood: validateNeighborhood,
+  city: validateCity,
+  state: validateState,
+};

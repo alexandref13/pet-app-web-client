@@ -70,6 +70,28 @@ describe('RouteErrorBoundary', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('wrapFallback embrulha só o erro (filhos saudáveis renderizam sem o embrulho)', () => {
+    function Bomb({ explode }: { explode: boolean }) {
+      if (explode) throw new Error('falhou');
+      return <p>página ok</p>;
+    }
+    const wrap = (fallback: React.ReactNode) => <main>{fallback}</main>;
+    const { rerender } = render(
+      <RouteErrorBoundary resetKey="a" wrapFallback={wrap}>
+        <Bomb explode={false} />
+      </RouteErrorBoundary>,
+    );
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
+
+    rerender(
+      <RouteErrorBoundary resetKey="b" wrapFallback={wrap}>
+        <Bomb explode />
+      </RouteErrorBoundary>,
+    );
+
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('alert'));
+  });
+
   it('AC6: chunk que falha gera um unico report route-boundary com componentStack', async () => {
     render(
       <MemoryRouter initialEntries={['/quebrada']}>

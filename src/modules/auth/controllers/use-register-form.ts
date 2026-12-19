@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { useForm } from 'react-hook-form';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router';
 
 import { paths } from '@/navigation/paths';
@@ -7,7 +7,9 @@ import { readReturnPath, toReturnPathState } from '@/navigation/return-path';
 import { applyApiFieldErrors } from '@/shared/helpers/apply-api-field-errors';
 import { getErrorMessageWithRetry } from '@/shared/helpers/get-error-message';
 import { hasApiErrorCode, INVALID_CREDENTIALS } from '@/shared/helpers/has-api-error-code';
+import type { AddressFieldName } from '@/shared/utils/address-fields';
 import { localIsoToday } from '@/shared/utils/iso-date';
+import { ADDRESS_FIELD_VALIDATORS } from '@/shared/validation/address-validation';
 import { useEmailVerificationPromptStore } from '@/store/use-email-verification-prompt-store';
 
 import { useLoginMutation } from '../data/queries/use-login-mutation';
@@ -19,8 +21,14 @@ import {
   validatePhone,
   validateRegisterEmail,
   validateRegisterPassword,
+  validateWhenHasAddress,
 } from '../service/auth-validation';
-import { emptyRegisterValues, toRegisterInput, type RegisterFormValues } from '../service/register-form-mapper';
+import {
+  emptyRegisterValues,
+  toRegisterInput,
+  type RegisterFormFields,
+  type RegisterFormValues,
+} from '../service/register-form-mapper';
 
 import type { LoginLocationState } from './use-login-form';
 
@@ -29,9 +37,19 @@ export const EXISTING_ACCOUNT_NOTICE =
   'Não foi possível entrar com esses dados. Se você já tem conta, faça login ou recupere sua senha.';
 export const REGISTERED_NOTICE = 'Cadastro recebido. Faça login para continuar.';
 
+// Endereço opcional (WC-011), na ordem do mobile; o 422 vem como "address.zip_code" → "address.zipCode"
+const ADDRESS_FIELDS = [
+  'address.zipCode',
+  'address.street',
+  'address.number',
+  'address.complement',
+  'address.neighborhood',
+  'address.city',
+  'address.state',
+] as const;
 // Campos que o backend pode apontar no 422 (snake_case → camelCase), na ordem da tela
-const SERVER_FIELDS = ['name', 'email', 'phone', 'password', 'birthDate'] as const;
-const FOCUS_ORDER = ['name', 'email', 'phone', 'password', 'passwordConfirmation', 'birthDate'] as const;
+const SERVER_FIELDS = ['name', 'email', 'phone', 'password', 'birthDate', ...ADDRESS_FIELDS] as const;
+const FOCUS_ORDER = ['name', 'email', 'phone', 'password', 'passwordConfirmation', 'birthDate', ...ADDRESS_FIELDS] as const;
 
 type UseRegisterFormParams = {
   // "Hoje" (AAAA-MM-DD, horário local) para validar a data de nascimento; parâmetro só para os testes
@@ -45,15 +63,20 @@ export function useRegisterForm({ today = localIsoToday }: UseRegisterFormParams
   const location = useLocation();
   // Página de origem do visitante (WC-016): vai para Entrar se o login automático falhar
   const [returnState] = useState(() => toReturnPathState(readReturnPath(location.state)));
-  const { register, handleSubmit, setError, setFocus, getFieldState, formState } = useForm<RegisterFormValues>({
-    defaultValues: emptyRegisterValues,
-  });
+  const { register, handleSubmit, setError, setFocus, getFieldState, clearErrors, control, formState } =
+    useForm<RegisterFormValues>({ defaultValues: emptyRegisterValues });
+  const hasAddress = useWatch({ control, name: 'hasAddress' });
   const registerMutation = useRegisterMutation();
   const login = useLoginMutation();
   const [formError, setFormError] = useState<string | null>(null);
   const isSubmittingRef = useRef(false);
 
-  const fields = {
+  // Campos do endereço só validam com o "Adicionar endereço" ligado; desligado, os valores ficam (religar mostra o
+  // que foi digitado) e o envio leva address: null
+  const registerAddress = (name: AddressFieldName) =>
+    register(`address.${name}`, { validate: validateWhenHasAddress(ADDRESS_FIELD_VALIDATORS[name]) });
+
+  const fields: RegisterFormFields = {
     name: register('name', { validate: validateName }),
     email: register('email', { validate: validateRegisterEmail }),
     phone: register('phone', { validate: validatePhone }),
@@ -62,6 +85,21 @@ export function useRegisterForm({ today = localIsoToday }: UseRegisterFormParams
       validate: (value, form) => validatePasswordConfirmation(value, form.password),
     }),
     birthDate: register('birthDate', { validate: (value) => validateBirthDate(value, today()) }),
+    hasAddress: register('hasAddress', {
+      // Desligar apaga os erros dos campos que somem
+      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+        if (!event.target.checked) clearErrors('address');
+      },
+    }),
+    address: {
+      zipCode: registerAddress('zipCode'),
+      street: registerAddress('street'),
+      number: registerAddress('number'),
+      complement: registerAddress('complement'),
+      neighborhood: registerAddress('neighborhood'),
+      city: registerAddress('city'),
+      state: registerAddress('state'),
+    },
   };
 
   const focusFirstInvalid = () => {
@@ -112,6 +150,7 @@ export function useRegisterForm({ today = localIsoToday }: UseRegisterFormParams
     isSubmitting: formState.isSubmitting,
     formError,
     maxBirthDate: today(),
+    hasAddress,
     // Origem repassada ao link "Entrar"
     returnState,
   };
