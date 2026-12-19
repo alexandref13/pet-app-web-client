@@ -1,0 +1,129 @@
+/* Design v1 frame 07 (.card + .store-row + .li/.ico-tile). Mobile-first: uma coluna; o texto quebra (break-word) e o
+   "Alterar" quebra para a linha de baixo quando falta espaço, com alvo de 44 px. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.service {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.serviceTile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--thumbnail-size);
+  height: var(--thumbnail-size);
+  border-radius: var(--radius-md);
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
+}
+
+.serviceText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.serviceName {
+  font: var(--font-title-sm);
+  overflow-wrap: break-word;
+}
+
+.serviceDetail {
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+  overflow-wrap: break-word;
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  color: var(--color-primary-fg);
+  font: var(--font-label);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+/* Quadrado | rótulo em cima, valor embaixo */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: center;
+}
+
+.tile {
+  display: flex;
+  grid-row: span 2;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-tile-size);
+  height: var(--icon-tile-size);
+  border-radius: var(--radius-md);
+}
+
+.primary {
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+}
+
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+}
+
+.info {
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+.value {
+  margin: 0;
+  font: var(--font-label);
+  overflow-wrap: break-word;
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font: var(--font-label);
+}
+
+.total dd {
+  margin: 0;
+}
+
+.price {
+  font: var(--font-title-sm);
+}

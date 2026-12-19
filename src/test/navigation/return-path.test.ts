@@ -16,6 +16,8 @@ describe('return-path', () => {
       '/lojas/:storeId',
       '/lojas/:storeId/agendar',
       '/agenda',
+      '/agenda/:appointmentId',
+      '/agenda/:appointmentId/confirmado',
       '/pets',
       '/pets/novo',
       '/pets/:petId',
@@ -51,6 +53,9 @@ describe('return-path', () => {
     // WC-004: perfil da loja e agendamento (a busca ?servico= vai junto)
     [`/lojas/${STORE_ID}`, `/lojas/${STORE_ID}`],
     [`/lojas/${STORE_ID}/agendar?servico=x`, `/lojas/${STORE_ID}/agendar?servico=x`],
+    // WC-017: um agendamento (placeholder até a WC-007) e a página de confirmado
+    [`/agenda/${PET_ID}`, `/agenda/${PET_ID}`],
+    [`/agenda/${PET_ID}/confirmado`, `/agenda/${PET_ID}/confirmado`],
   ])('aceita %s → %s', (from, expected) => {
     expect(readReturnPath({ from })).toBe(expected);
   });

@@ -36,6 +36,7 @@ const StoreProfilePage = lazyPage(loadStores, 'StoreProfilePage');
 // Agendamento (WC-005): fluxo em chunk próprio, só com sessão
 const loadAppointments = () => import('@/modules/appointments/appointments-pages');
 const BookingPage = lazyPage(loadAppointments, 'BookingPage');
+const BookingConfirmedPage = lazyPage(loadAppointments, 'BookingConfirmedPage');
 
 // Conta (WC-009): layout + páginas num chunk só, também fora do alcance do visitante
 const loadAccount = () => import('@/modules/account/account-pages');
@@ -93,6 +94,24 @@ export function RootRouter() {
           element={
             <RequireAccount title="Agenda" reason="agenda">
               <PlaceholderPage title="Agenda" icon="calendar" />
+            </RequireAccount>
+          }
+        />
+        {/* Um agendamento: placeholder até a WC-007 (destino do "Ver agendamento" do conflito) */}
+        <Route
+          path={paths.appointmentDetail}
+          element={
+            <RequireAccount title="Agendamento" reason="agenda">
+              <PlaceholderPage title="Agendamento" icon="calendar" />
+            </RequireAccount>
+          }
+        />
+        {/* Agendamento confirmado (WC-017): lê o detalhe que o confirmar gravou no cache */}
+        <Route
+          path={paths.bookingConfirmed}
+          element={
+            <RequireAccount title="Agendamento confirmado" reason="agenda">
+              <BookingConfirmedPage />
             </RequireAccount>
           }
         />

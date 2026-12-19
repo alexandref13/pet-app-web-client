@@ -13,6 +13,9 @@ export const paths = {
   storeProfile: '/lojas/:storeId',
   booking: '/lojas/:storeId/agendar',
   agenda: '/agenda',
+  // Um agendamento (WC-007; placeholder até lá) e a página de agendamento confirmado (WC-017)
+  appointmentDetail: '/agenda/:appointmentId',
+  bookingConfirmed: '/agenda/:appointmentId/confirmado',
   pets: '/pets',
   petNew: '/pets/novo',
   petDetail: '/pets/:petId',
@@ -60,6 +63,14 @@ export function bookingStepPath(storeId: string, serviceId: string, step: Bookin
   const search = new URLSearchParams({ [BOOKING_SERVICE_PARAM]: serviceId });
   if (step !== 1) search.set(BOOKING_STEP_PARAM, BOOKING_STEP_VALUES[step]);
   return `${storeProfilePath(storeId)}/agendar?${search.toString()}`;
+}
+
+export function appointmentDetailPath(appointmentId: string): string {
+  return `/agenda/${encodeURIComponent(appointmentId)}`;
+}
+
+export function bookingConfirmedPath(appointmentId: string): string {
+  return `${appointmentDetailPath(appointmentId)}/confirmado`;
 }
 
 export function buildAccountAddressEditPath(addressId: string): string {

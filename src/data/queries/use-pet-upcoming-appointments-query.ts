@@ -1,10 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { appointmentsKeys } from '@/data/queries/appointments-keys';
 import { FRESHNESS } from '@/data/queries/query-freshness';
-
-import { appointmentsRepository } from '../repository/appointments-repository';
-
-import { appointmentsKeys } from './appointments-keys';
+import { appointmentsRepository } from '@/data/repository/appointments-repository';
 
 // Agenda do pet para esconder horários em que ele já está ocupado (em qualquer loja). Sem retry: é só um filtro,
 // então a falha vira "sem filtro" na hora em vez de segurar os horários em carregamento

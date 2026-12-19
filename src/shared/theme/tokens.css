@@ -184,6 +184,10 @@
   --slot-chip-min-width: 80px;
   --step-marker-size: 24px;
   --step-dot-height: 4px;
+  /* Agendamento confirmado (WC-017, design v1 frame 08): coluna central e o círculo de sucesso */
+  --confirmed-max-width: 480px;
+  --success-mark-size: 112px;
+  --success-mark-icon-size: 56px;
   --search-width: 360px;
   --textarea-min-height: 120px;
   --form-max-width: 440px;

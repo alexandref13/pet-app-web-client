@@ -1,4 +1,4 @@
-import type { PetAppointment } from '@/modules/appointments/data/models/pet-appointment';
+import type { PetAppointment } from '@/data/models/pet-appointment';
 import {
   hidePetConflicts,
   hidePetConflictsInDays,

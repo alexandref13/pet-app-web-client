@@ -235,6 +235,20 @@ describe('useAccountRequirementsChecklist', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
+    it('403 sem itens (details vazio): devolve false, nao abre nada e ainda refaz o /me', async () => {
+      serverMe = readyDto;
+      renderBooking({ cached: readyDto });
+      await waitFor(() => expect(gate()).toBe('ready'));
+      getMe.mockClear();
+      confirmError = notMet([]);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }));
+
+      expect(openFromApiErrorResult).toBe(false);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await waitFor(() => expect(getMe).toHaveBeenCalledTimes(1));
+    });
+
     it('outro erro devolve false e nao abre nada', async () => {
       serverMe = readyDto;
       renderBooking({ cached: readyDto });

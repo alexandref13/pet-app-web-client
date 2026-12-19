@@ -3,8 +3,10 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 
 import { AccountRequirementsDialog } from '@/navigation/AccountRequirementsDialog';
 import {
+  appointmentDetailPath,
   BOOKING_SERVICE_PARAM,
   BOOKING_STEP_PARAM,
+  bookingConfirmedPath,
   bookingStepPath,
   paths,
   storeProfilePath,
@@ -23,6 +25,7 @@ import { Loading } from '@/shared/components/Loading/Loading';
 import { useDocumentTitle } from '@/shared/components/Page/use-document-title';
 import { Stepper } from '@/shared/components/Stepper/Stepper';
 
+import { useBookingConfirmStep } from '../../../controllers/use-booking-confirm-step';
 import { useBookingDateStep } from '../../../controllers/use-booking-date-step';
 import { readBookingSelection, useBookingFlow, type BookingNavigator } from '../../../controllers/use-booking-flow';
 import { useBookingPetStep } from '../../../controllers/use-booking-pet-step';
@@ -50,6 +53,7 @@ import {
   TOP_BAR_CLOSE_LABEL,
   TOTAL_LABEL,
 } from '../../../service/booking-copy';
+import { CONFIRM_BOOKING_LABEL, CONFIRM_LABEL, CONFIRM_LABEL_SUFFIX } from '../../../service/booking-confirm-copy';
 import {
   BOOKING_STEP_COUNT,
   BOOKING_STEP_LABELS,
@@ -59,13 +63,14 @@ import {
 } from '../../../service/booking-steps';
 import { BookingSummary, type BookingSummaryRow } from '../../components/BookingSummary/BookingSummary';
 import { BookingTopBar } from '../../components/BookingTopBar/BookingTopBar';
-import { ConfirmPlaceholder } from '../../components/ConfirmPlaceholder/ConfirmPlaceholder';
+import { ConfirmStep } from '../../components/ConfirmStep/ConfirmStep';
 import { DateStep } from '../../components/DateStep/DateStep';
 import { PetStep } from '../../components/PetStep/PetStep';
 
 import styles from './BookingPage.module.css';
 
 const TITLE_ID = 'booking-title';
+const CONFIRM_FORM_ID = 'booking-confirm-form';
 
 function noop(): void {}
 
@@ -86,6 +91,8 @@ function BookingScreen({ storeId, serviceId }: BookingScreenProps) {
   const navigate = useNavigate();
   const step = parseBookingStep(searchParams.get(BOOKING_STEP_PARAM));
   const titleRef = useRef<HTMLHeadingElement>(null);
+  // "Confirmar" usado no envio (barra ou coluna): o checklist aberto pelo 403 devolve o foco a ele, sem reenviar
+  const confirmFocusRef = useRef<HTMLElement | null>(null);
   useDocumentTitle(BOOKING_PAGE_TITLE);
 
   // Pendências da conta antes dos passos (WC-006): a seleção atual viaja com as linhas e volta em resumedSelection
@@ -93,7 +100,7 @@ function BookingScreen({ storeId, serviceId }: BookingScreenProps) {
     action: 'booking',
     getSelection: readBookingSelection,
     onContinue: noop,
-    focusAfterCloseRef: titleRef,
+    focusAfterCloseRef: step === 3 ? confirmFocusRef : titleRef,
   });
 
   const serviceParam = serviceId ?? '';
@@ -115,6 +122,13 @@ function BookingScreen({ storeId, serviceId }: BookingScreenProps) {
   });
   const petStep = useBookingPetStep(flow);
   const dateStep = useBookingDateStep(flow);
+  const confirmStep = useBookingConfirmStep({
+    flow,
+    openRequirements: checklist.openFromApiError,
+    confirmFocusRef,
+    // O passo 3 sai do histórico (A3): o Voltar da página de confirmado cai no passo 2, já sem rascunho
+    onBooked: (appointmentId) => void navigate(bookingConfirmedPath(appointmentId), { replace: true }),
+  });
 
   // Foco no h1 a cada troca de passo (não na abertura)
   const shownStepRef = useRef(step);
@@ -163,6 +177,13 @@ function BookingScreen({ storeId, serviceId }: BookingScreenProps) {
   const continueButton = (
     <Button label={CONTINUE_LABEL} trailingIcon={<ArrowRightIcon />} onClick={flow.continueFlow} />
   );
+  // Envio ocupado mas focável (aria-busy + aria-disabled): o foco fica no Confirmar durante e depois do erro
+  const confirmBusyProps = {
+    type: 'submit' as const,
+    form: CONFIRM_FORM_ID,
+    'aria-busy': confirmStep.isSubmitting || undefined,
+    'aria-disabled': confirmStep.isSubmitting || undefined,
+  };
   const addPetState = toReturnOnlyLinkState(toReturnPath(location));
 
   let stepContent;
@@ -215,7 +236,25 @@ function BookingScreen({ storeId, serviceId }: BookingScreenProps) {
       />
     );
   } else {
-    stepContent = <ConfirmPlaceholder rows={summaryRows} onBack={flow.goBack} />;
+    const conflictId = confirmStep.error?.conflictAppointmentId ?? null;
+    stepContent = (
+      <ConfirmStep
+        formId={CONFIRM_FORM_ID}
+        view={confirmStep.view}
+        changeTo={bookingStepPath(storeId, serviceParam, 1)}
+        note={confirmStep.note}
+        onSubmit={confirmStep.submit}
+        limitAnnouncement={confirmStep.limitAnnouncement}
+        statusMessage={confirmStep.statusMessage}
+        error={confirmStep.error}
+        conflictTo={conflictId ? appointmentDetailPath(conflictId) : null}
+        storeTo={storeProfilePath(storeId)}
+        agendaTo={paths.agenda}
+        onChooseTime={confirmStep.chooseOtherTime}
+        onChoosePet={confirmStep.choosePet}
+        onBackToStore={confirmStep.backToStore}
+      />
+    );
   }
 
   return (
@@ -254,12 +293,10 @@ function BookingScreen({ storeId, serviceId }: BookingScreenProps) {
                 totalLabel={TOTAL_LABEL}
                 priceLabel={summary.priceLabel}
                 actions={
-                  step === 3 ? null : (
-                    <>
-                      {continueButton}
-                      {step === 2 ? <Button variant="quiet" label={BACK_LABEL} onClick={flow.goBack} /> : null}
-                    </>
-                  )
+                  <>
+                    {step === 3 ? <Button {...confirmBusyProps} label={CONFIRM_BOOKING_LABEL} /> : continueButton}
+                    {step !== 1 ? <Button variant="quiet" label={BACK_LABEL} onClick={flow.goBack} /> : null}
+                  </>
                 }
               />
             </div>
@@ -267,7 +304,7 @@ function BookingScreen({ storeId, serviceId }: BookingScreenProps) {
             statusContent
           )}
         </div>
-        {isReady && step !== 3 ? (
+        {isReady ? (
           <ActionBar
             hideFromDesktop
             summary={
@@ -276,7 +313,13 @@ function BookingScreen({ storeId, serviceId }: BookingScreenProps) {
                 <span className={styles.barPrice}>{summary.priceLabel}</span>
               </>
             }
-            action={continueButton}
+            action={
+              step === 3 ? (
+                <Button {...confirmBusyProps} label={CONFIRM_LABEL} labelSuffix={CONFIRM_LABEL_SUFFIX} />
+              ) : (
+                continueButton
+              )
+            }
           />
         ) : null}
       </section>

@@ -1,7 +1,7 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 import { httpClient } from '@/data/datasource/http-client';
-import { appointmentsDatasource } from '@/modules/appointments/data/datasource/appointments-datasource';
+import { appointmentsDatasource } from '@/data/datasource/appointments-datasource';
 import { bookingDatasource } from '@/modules/appointments/data/datasource/booking-datasource';
 
 const STORE_ID = '5e110000-0000-4000-8000-000000000001';

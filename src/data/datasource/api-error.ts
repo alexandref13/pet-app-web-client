@@ -17,6 +17,8 @@ type ApiErrorParams = {
   code: string;
   message: string;
   details?: ApiErrorDetail[];
+  // `details` do corpo como veio (itens com campos além de field/message, ex.: o `conflict` do 409)
+  rawDetails?: unknown;
   traceId?: string;
   retryAfterSeconds?: number;
 };
@@ -26,15 +28,17 @@ export class ApiError extends Error {
   readonly status: number | null;
   readonly code: string;
   readonly details: ApiErrorDetail[];
+  readonly rawDetails: unknown;
   readonly traceId?: string;
   readonly retryAfterSeconds?: number;
 
-  constructor({ status, code, message, details = [], traceId, retryAfterSeconds }: ApiErrorParams) {
+  constructor({ status, code, message, details = [], rawDetails, traceId, retryAfterSeconds }: ApiErrorParams) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.details = details;
+    this.rawDetails = rawDetails;
     this.traceId = traceId;
     this.retryAfterSeconds = retryAfterSeconds;
   }
@@ -73,3 +77,8 @@ export const SERVICE_NOT_FOUND = 'SERVICE_NOT_FOUND';
 export const PROFESSIONAL_NOT_FOUND = 'PROFESSIONAL_NOT_FOUND';
 // Pendências da conta antes de agendar (errors.md#account-requirements-api-015): 403 com todos os itens em details
 export const ACCOUNT_REQUIREMENTS_NOT_MET = 'ACCOUNT_REQUIREMENTS_NOT_MET';
+// Agendamento (appointments.md): horário tomado, pet já ocupado, porte recusado, agendamento inexistente
+export const SLOT_UNAVAILABLE = 'SLOT_UNAVAILABLE';
+export const PET_SCHEDULE_CONFLICT = 'PET_SCHEDULE_CONFLICT';
+export const PET_SIZE_NOT_ACCEPTED = 'PET_SIZE_NOT_ACCEPTED';
+export const APPOINTMENT_NOT_FOUND = 'APPOINTMENT_NOT_FOUND';

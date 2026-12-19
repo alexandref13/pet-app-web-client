@@ -15,6 +15,8 @@ export const RETURNABLE_PATTERNS: readonly string[] = [
   paths.storeProfile,
   paths.booking,
   paths.agenda,
+  paths.appointmentDetail,
+  paths.bookingConfirmed,
   paths.pets,
   paths.petNew,
   paths.petDetail,

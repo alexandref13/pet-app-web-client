@@ -87,6 +87,9 @@ describe('RootRouter', () => {
       [`/pets/${PET_ID}/editar`, 'Editar pet', LOGIN_PROMPT_COPY.pets],
       // WC-004: agendamento aberto direto (nova aba, link colado) pelo visitante
       [`/lojas/${STORE_ID}/agendar?servico=${PET_ID}`, 'Agendar', LOGIN_PROMPT_COPY.booking],
+      // WC-017: um agendamento (placeholder até a WC-007) e a página de confirmado
+      [`/agenda/${PET_ID}`, 'Agendamento', LOGIN_PROMPT_COPY.agenda],
+      [`/agenda/${PET_ID}/confirmado`, 'Agendamento confirmado', LOGIN_PROMPT_COPY.agenda],
     ])('%s mantem o h1 %s e mostra o convite com o motivo', (route, title, message) => {
       renderRouter(route);
       const main = screen.getByRole('main');
@@ -171,6 +174,26 @@ describe('RootRouter', () => {
       expect(await within(main).findByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
       expect(await within(main).findByText('Este serviço não está mais disponível.')).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: LOGIN_PROMPT_TITLE })).not.toBeInTheDocument();
+    });
+
+    it('agendamento (WC-017): /agenda/:id e o placeholder, com a aba Agenda marcada', () => {
+      renderRouter(`/agenda/${PET_ID}`);
+      const main = screen.getByRole('main');
+
+      expect(within(main).getByRole('heading', { level: 1, name: 'Agendamento' })).toBeInTheDocument();
+      expect(within(main).getByText('Em breve')).toBeInTheDocument();
+      const tabs = screen.getByRole('navigation', { name: 'Abas' });
+      expect(within(tabs).getByRole('link', { name: 'Agenda' })).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('confirmado (WC-017, lazy): id fora do formato = nao encontrado, com a aba Agenda marcada', async () => {
+      renderRouter('/agenda/abc/confirmado');
+      const main = screen.getByRole('main');
+
+      expect(await within(main).findByText('Agendamento não encontrado.')).toBeInTheDocument();
+      expect(within(main).getByRole('link', { name: 'Ver agenda' })).toHaveAttribute('href', '/agenda');
+      const tabs = screen.getByRole('navigation', { name: 'Abas' });
+      expect(within(tabs).getByRole('link', { name: 'Agenda' })).toHaveAttribute('aria-current', 'page');
     });
 
     it.each(['/entrar', '/criar-conta', '/qualquer', '/esqueci-senha', '/esqueci-senha/codigo', '/esqueci-senha/nova-senha'])(

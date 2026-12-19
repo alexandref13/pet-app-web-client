@@ -36,4 +36,16 @@ describe('TextAreaField', () => {
 
     expect(screen.getByText('1001 de 1000')).not.toHaveClass('hintError');
   });
+
+  it('WC-017: contador ligado depois da dica (e antes do erro) por aria-describedby', () => {
+    render(<TextAreaField label="Obs" hint="A loja lê." counter="12/500" error="Muito longo." />);
+
+    expect(screen.getByRole('textbox', { name: 'Obs' })).toHaveAccessibleDescription('A loja lê. 12/500 Muito longo.');
+  });
+
+  it('WC-017: sem contador, a dica fica sozinha (nada a mais na descricao)', () => {
+    render(<TextAreaField label="Obs" hint="A loja lê." />);
+
+    expect(screen.getByRole('textbox', { name: 'Obs' })).toHaveAccessibleDescription('A loja lê.');
+  });
 });

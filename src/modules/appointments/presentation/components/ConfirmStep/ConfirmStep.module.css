@@ -1,0 +1,13 @@
+/* Mobile-first: cartão, observação e o erro em uma coluna; a barra de ação vem depois, no fim da página (sticky,
+   nunca cobre o que vem antes) */
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}

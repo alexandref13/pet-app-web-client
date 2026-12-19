@@ -99,4 +99,12 @@ describe('Button', () => {
 
     expect(screen.getByRole('button', { name: 'Mais' })).not.toHaveAttribute('aria-busy');
   });
+
+  it('WC-017: labelSuffix so para o leitor de tela; o nome contem o texto visivel com o espaco', () => {
+    render(<Button label="Confirmar" labelSuffix="agendamento" />);
+
+    const button = screen.getByRole('button', { name: 'Confirmar agendamento' });
+    expect(screen.getByText('agendamento')).toHaveClass('visually-hidden');
+    expect(button).toHaveTextContent('Confirmar agendamento');
+  });
 });

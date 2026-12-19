@@ -54,6 +54,7 @@ export function toApiError(error: unknown): ApiError {
     code: typeof body?.code === 'string' ? body.code : `HTTP_${status}`,
     message: typeof body?.message === 'string' ? body.message : UNKNOWN_ERROR_MESSAGE,
     details: parseDetails(body?.details),
+    rawDetails: body?.details,
     traceId: typeof body?.trace_id === 'string' ? body.trace_id : undefined,
     retryAfterSeconds: parseRetryAfter(headers?.['retry-after']),
   });

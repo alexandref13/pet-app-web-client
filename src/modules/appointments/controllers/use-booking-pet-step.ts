@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { getErrorMessage } from '@/shared/helpers/get-error-message';
 
-import { acceptedSizesHint, toPetOptionView, type PetOptionView } from '../service/booking-formatters';
+import { acceptedSizesHint, petSizeRejection, toPetOptionView, type PetOptionView } from '../service/booking-formatters';
 import {
   professionalOptionValue,
   toProfessionalOptions,
@@ -26,11 +26,17 @@ export function useBookingPetStep(flow: BookingFlow) {
   const { pets, professionalsQuery, professionalStep, service, draft } = flow;
   const acceptedSizes = service?.acceptedSizes;
   const petItems = pets.data?.items;
+  const { rejectedPetId } = flow;
 
-  const petOptions = useMemo(
-    () => (petItems && acceptedSizes ? petItems.map((pet) => toPetOptionView(pet, acceptedSizes)) : NO_PET_OPTIONS),
-    [petItems, acceptedSizes],
-  );
+  // O pet recusado pelo servidor (422 PET_SIZE_NOT_ACCEPTED) fica desabilitado com o motivo enquanto o aviso aparece,
+  // mesmo que o serviço em cache ainda aceite o porte dele
+  const petOptions = useMemo(() => {
+    if (!petItems || !acceptedSizes) return NO_PET_OPTIONS;
+    return petItems.map((pet) => {
+      const option = toPetOptionView(pet, acceptedSizes);
+      return pet.id === rejectedPetId ? { ...option, isDisabled: true, reason: petSizeRejection(pet.size) } : option;
+    });
+  }, [petItems, acceptedSizes, rejectedPetId]);
   const professionalOptions = useMemo(() => toProfessionalOptions(professionalsQuery.data), [professionalsQuery.data]);
 
   let professional: ProfessionalSectionView = { kind: 'hidden' };

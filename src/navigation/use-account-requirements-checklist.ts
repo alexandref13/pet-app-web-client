@@ -216,11 +216,13 @@ export function useAccountRequirementsChecklist({
       void revalidate();
     },
     // 403 ACCOUNT_REQUIREMENTS_NOT_MET do confirmar: abre com os itens do servidor e força o /me. false para outro erro
+    // e para o 403 sem itens (details vazio: nada para listar, a página mostra a mensagem do servidor)
     openFromApiError: (error: unknown): boolean => {
       const reported = requirementsFromApiError(error, action);
       if (reported === null) return false;
-      openWith({ items: reported.items, others: reported.others, reportedAt: Date.now() });
       refresh();
+      if (reported.items.length + reported.others.length === 0) return false;
+      openWith({ items: reported.items, others: reported.others, reportedAt: Date.now() });
       return true;
     },
     // Seleção devolvida pela volta de uma linha (null quando a página abriu sem resume)

@@ -37,6 +37,18 @@ describe('toApiError', () => {
     expect(error.traceId).toBe('abc12345');
   });
 
+  it('guarda o details cru em rawDetails (campos alem de field/message, ex.: conflict do 409)', () => {
+    const rawDetails = [
+      { field: 'starts_at', message: 'Ocupado.', conflict: { appointment_id: 'a1', store: { name: 'Loja' } } },
+      'sem formato',
+    ];
+    const error = toApiError(responseError(409, { error: { code: 'PET_SCHEDULE_CONFLICT', message: 'Ocupado.', details: rawDetails } }));
+
+    expect(error.rawDetails).toEqual(rawDetails);
+    expect(error.details).toEqual([{ field: 'starts_at', message: 'Ocupado.' }]);
+    expect(toApiError(responseError(500, { error: { code: 'X', message: 'Falhou.' } })).rawDetails).toBeUndefined();
+  });
+
   it('deve converter 401 sem details', () => {
     const error = toApiError(
       responseError(401, {

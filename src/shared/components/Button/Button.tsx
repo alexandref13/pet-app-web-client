@@ -14,6 +14,9 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'childre
   trailingIcon?: ReactNode;
   // Classe do <span> do texto (ex.: a global visually-hidden, ou o balão de dica do menu recolhido)
   labelClassName?: string;
+  // Complemento só para o leitor de tela (ex.: "Confirmar" + "agendamento"): o nome acessível contém o texto visível
+  // (WCAG 2.5.3). O espaço fica fora do span (o visually-hidden apara o espaço inicial)
+  labelSuffix?: string;
   ref?: Ref<HTMLButtonElement>;
 };
 
@@ -24,6 +27,7 @@ export function Button({
   icon,
   trailingIcon,
   labelClassName,
+  labelSuffix,
   disabled,
   type = 'button',
   'aria-busy': ariaBusy,
@@ -45,7 +49,15 @@ export function Button({
           {icon}
         </span>
       ) : null}
-      <span className={labelClassName}>{label}</span>
+      <span className={labelClassName}>
+        {label}
+        {labelSuffix ? (
+          <>
+            {' '}
+            <span className="visually-hidden">{labelSuffix}</span>
+          </>
+        ) : null}
+      </span>
       {trailingIcon ? (
         <span className={styles.icon} aria-hidden="true">
           {trailingIcon}

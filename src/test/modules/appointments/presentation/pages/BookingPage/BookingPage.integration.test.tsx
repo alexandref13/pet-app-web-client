@@ -8,7 +8,7 @@ import { petsDatasource } from '@/data/datasource/pets-datasource';
 import type { MeDto } from '@/data/dtos/me-dto';
 import { meKeys } from '@/data/queries/me-keys';
 import { toUser } from '@/data/repository/me-repository';
-import { appointmentsDatasource } from '@/modules/appointments/data/datasource/appointments-datasource';
+import { appointmentsDatasource } from '@/data/datasource/appointments-datasource';
 import { bookingDatasource } from '@/modules/appointments/data/datasource/booking-datasource';
 import type { SlotDto } from '@/modules/appointments/data/dtos/availability-dto';
 import type { ProfessionalDto } from '@/modules/appointments/data/dtos/professional-dto';
@@ -28,7 +28,7 @@ import { SERVICE_ID, serviceDto, STORE_ID } from '@/test/support/stores';
 vi.mock('@/data/datasource/me-datasource');
 vi.mock('@/data/datasource/pets-datasource');
 vi.mock('@/modules/appointments/data/datasource/booking-datasource');
-vi.mock('@/modules/appointments/data/datasource/appointments-datasource');
+vi.mock('@/data/datasource/appointments-datasource');
 
 const getMe = vi.mocked(meDatasource.get);
 const listPets = vi.mocked(petsDatasource.list);
@@ -488,7 +488,7 @@ describe('BookingPage (integração)', () => {
 
       expect(fullPath()).toBe(STEP3);
       expect(await title('Confira e confirme')).toHaveFocus();
-      expect(screen.getByText('Em breve')).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Observações para a loja (opcional)' })).toBeInTheDocument();
     });
   });
 
@@ -555,13 +555,14 @@ describe('BookingPage (integração)', () => {
       expect((thor() as HTMLInputElement).checked).toBe(withDraft);
     });
 
-    it('passo=confirmar com rascunho completo: placeholder com o resumo', async () => {
+    it('passo=confirmar com rascunho completo: resumo do passo 3, sem aviso', async () => {
       hydrate();
       renderBooking(STEP3);
 
       expect(await title('Confira e confirme')).toBeInTheDocument();
-      expect(screen.getByText('Em breve')).toBeInTheDocument();
+      expect(screen.getByText('Sábado, 5 de dezembro · 10:30 às 11:15')).toBeInTheDocument();
       expect(screen.getAllByText('Sáb, 5 dez · 10:30').length).toBeGreaterThan(0);
+      expect(status('Algumas escolhas mudaram. Confira e continue.')).toBeUndefined();
     });
 
     it('Voltar do navegador entre passos mantem as escolhas; Voltar do topo vira history back', async () => {

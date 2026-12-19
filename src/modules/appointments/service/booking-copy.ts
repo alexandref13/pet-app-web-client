@@ -47,10 +47,6 @@ export const SUMMARY_PET_LABEL = 'Pet';
 export const SUMMARY_PROFESSIONAL_LABEL = 'Profissional';
 export const SUMMARY_DATE_LABEL = 'Data';
 
-export const CONFIRM_SOON_TITLE = 'Em breve';
-export const CONFIRM_SOON_DESCRIPTION = 'A confirmação do agendamento ainda está sendo construída.';
-export const BACK_TO_TIME_LABEL = 'Voltar para o horário';
-
 // Avisos do topo do passo (região status sempre montada)
 export const DRAFT_CHANGED_NOTICE = 'Algumas escolhas mudaram. Confira e continue.';
 export const PROFESSIONAL_GONE_NOTICE = 'O profissional escolhido não está mais disponível. Escolha outro.';

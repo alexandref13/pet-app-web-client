@@ -64,11 +64,21 @@ export function formatWeekdayDayMonth(iso: string): string {
   return parts ? `${WEEKDAY_LONG[parts.weekday]}, ${formatDayMonthLong(iso)}` : iso;
 }
 
+// "2026-12-05" → "Sábado, 5 de dezembro"
+export function formatWeekdayDayMonthCapitalized(iso: string): string {
+  const text = formatWeekdayDayMonth(iso);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// "2026-12-05" → "Sáb, 5 dez"
+export function formatShortDate(iso: string): string {
+  const parts = parseDate(iso);
+  return parts ? `${WEEKDAY_SHORT[parts.weekday]}, ${parts.day} ${MONTH_SHORT[parts.month - 1]}` : iso;
+}
+
 // Data e hora do resumo: "Sáb, 5 dez · 10:30"
 export function formatSlotSummary(iso: string, localTime: string): string {
-  const parts = parseDate(iso);
-  if (!parts) return localTime;
-  return `${WEEKDAY_SHORT[parts.weekday]}, ${parts.day} ${MONTH_SHORT[parts.month - 1]} · ${localTime}`;
+  return parseDate(iso) ? `${formatShortDate(iso)} · ${localTime}` : localTime;
 }
 
 export function slotCountLabel(count: number): string {

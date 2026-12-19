@@ -50,4 +50,34 @@ describe('BookingPage: layout por largura', () => {
     expect(base).toMatch(/\.page \{[^}]*flex: 1;/);
     expect(bar).toMatch(/\.bar \{[^}]*position: sticky;[^}]*bottom: 0;[^}]*margin-top: auto;/);
   });
+
+  it('passo 3 (WC-017): base em uma coluna sem largura fixa; acoes do erro empilhadas na largura toda ate 768', () => {
+    const step = read('components/ConfirmStep/ConfirmStep.module.css');
+    const card = read('components/ConfirmSummaryCard/ConfirmSummaryCard.module.css');
+    const [errorBase, errorMd] = split(read('components/BookingErrorBlock/BookingErrorBlock.module.css'), 768);
+
+    expect(step).toMatch(/\.step \{[^}]*flex-direction: column;[^}]*min-width: 0;/);
+    expect(`${step}${card}`).not.toMatch(/(?<!-)width: \d+px/);
+    expect(card).toMatch(/\.change \{[^}]*min-height: var\(--touch-target\);/);
+    expect(errorBase).toMatch(/\.actions > \* \{\s*width: 100%;/);
+    expect(errorMd).toMatch(/\.actions \{[^}]*flex-direction: row;/);
+  });
+
+  it('barra de acao do passo 3 some a partir de 1024 (o envio fica na coluna)', () => {
+    const [, lg] = split(readFileSync('src/shared/components/ActionBar/ActionBar.module.css', 'utf8'), 1024);
+
+    expect(lg).toMatch(/\.hideFromDesktop \{\s*display: none;/);
+    expect(readFileSync('src/shared/components/ActionBar/ActionBar.module.css', 'utf8')).toMatch(
+      /padding-bottom: calc\(var\(--space-3\) \+ env\(safe-area-inset-bottom\)\);/,
+    );
+  });
+
+  it('confirmado (WC-017): coluna central de ate 480 px (largura toda a 320) e botoes na largura toda', () => {
+    const css = read('pages/BookingConfirmedPage/BookingConfirmedPage.module.css');
+
+    expect(css).toMatch(/\.column \{[^}]*width: 100%;[^}]*max-width: var\(--confirmed-max-width\);[^}]*margin-inline: auto;/);
+    expect(readFileSync('src/shared/theme/tokens.css', 'utf8')).toMatch(/--confirmed-max-width:\s*480px/);
+    expect(css).toMatch(/\.actions > \* \{\s*width: 100%;/);
+    expect(css).toMatch(/\.card \{[^}]*width: 100%;/);
+  });
 });

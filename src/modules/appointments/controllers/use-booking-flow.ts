@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { usePetUpcomingAppointmentsQuery } from '@/data/queries/use-pet-upcoming-appointments-query';
 import { usePetsQuery } from '@/data/queries/use-pets-query';
 import type { BookingStep } from '@/navigation/paths';
 import type { RequirementsSelection } from '@/navigation/requirements-return';
@@ -28,7 +29,6 @@ import type { AvailabilityDay } from '../data/models/availability';
 import type { Professional } from '../data/models/professional';
 import { useAvailabilityInfiniteQuery } from '../data/queries/use-availability-infinite-query';
 import { useBookingServiceQuery } from '../data/queries/use-booking-service-query';
-import { usePetUpcomingAppointmentsQuery } from '../data/queries/use-pet-upcoming-appointments-query';
 import { useServiceProfessionalsQuery } from '../data/queries/use-service-professionals-query';
 import {
   DRAFT_CHANGED_NOTICE,
@@ -37,6 +37,7 @@ import {
   PROFESSIONAL_REQUIRED_MESSAGE,
   SLOT_REQUIRED_MESSAGE,
 } from '../service/booking-copy';
+import { PET_GONE_NOTICE } from '../service/booking-confirm-copy';
 import {
   firstIncompleteStep,
   fromSelectionRecord,
@@ -66,6 +67,13 @@ export type BookingNavigator = {
 export type BookingFlowStatus = 'checking' | 'blocked' | 'gateUnavailable' | 'loading' | 'unavailable' | 'error' | 'ready';
 
 export type BookingStepErrors = { pet?: string; professional?: string; slot?: string };
+
+// Aviso do topo do passo. changed/professional: WC-005. slot/size/pet: erros do confirmar (WC-017) que voltam a um
+// passo; esses o guarda não troca por "Algumas escolhas mudaram" (a escolha velha já foi apagada)
+export type BookingNoticeKind = 'changed' | 'professional' | 'slot' | 'size' | 'pet';
+type BookingNotice = { kind: BookingNoticeKind; text: string; rejectedPetId?: string };
+
+const CONFIRM_NOTICE_KINDS: ReadonlySet<BookingNoticeKind> = new Set(['slot', 'size', 'pet']);
 
 type UseBookingFlowParams = {
   storeId: string;
@@ -147,7 +155,9 @@ export function useBookingFlow({
   // Disponibilidade e agenda do pet: só do passo 2 em diante, com pet e profissional escolhidos
   const petId = draft?.petId ?? null;
   const professional = draft?.professional ?? null;
-  const wantsAvailability = canRun && step >= 2 && petId !== null && professional !== null;
+  // Saindo do fluxo (agendado, serviço que sumiu): nada mais é buscado nem conferido; a navegação de saída vence
+  const [isLeaving, setIsLeaving] = useState(false);
+  const wantsAvailability = canRun && !isLeaving && step >= 2 && petId !== null && professional !== null;
   const availabilityQuery = useAvailabilityInfiniteQuery({
     storeId,
     serviceId: safeServiceId,
@@ -187,7 +197,7 @@ export function useBookingFlow({
   const isAvailabilityReady = wantsAvailability && hasAvailabilityData && !isFetching && isAgendaSettled && !needsCover;
 
   // Avisos no topo do passo; a próxima escolha limpa
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<BookingNotice | null>(null);
   const [errors, setErrors] = useState<BookingStepErrors>({});
 
   // Guarda: só com dados assentados remonta o rascunho (puro, no render) e o efeito grava e manda ao primeiro passo
@@ -203,7 +213,9 @@ export function useBookingFlow({
     !professionalsQuery.isFetching;
   const petItems = petsQuery.data?.items;
   const guard = useMemo(() => {
-    if (!isSettled || !draft || !service) return null;
+    // Saindo: o guarda não remonta o rascunho nem troca a URL (o horário recém-agendado já conflita com a agenda do
+    // pet buscada de novo, e o replace para o passo 2 venceria a navegação para o confirmado)
+    if (isLeaving || !isSettled || !draft || !service) return null;
     if (!petItems) return { draft, dropped: false, target: 1 as const };
     const result = reconcileDraft({
       draft,
@@ -220,19 +232,24 @@ export function useBookingFlow({
       if (firstFree) next = { ...next, date: firstFree.date, slot: null };
     }
     return { draft: next, dropped: result.dropped, target: firstIncompleteStep(next) };
-  }, [isSettled, draft, service, petItems, professionalStep, professionals, isAvailabilityReady, days, step]);
+  }, [isLeaving, isSettled, draft, service, petItems, professionalStep, professionals, isAvailabilityReady, days, step]);
 
   // Escolha guardada que saiu: aviso uma vez por rascunho conferido
   const [droppedFor, setDroppedFor] = useState<BookingDraft | null>(null);
   if (guard?.dropped && droppedFor !== draft) {
     setDroppedFor(draft);
-    setNotice(DRAFT_CHANGED_NOTICE);
+    if (!notice || !CONFIRM_NOTICE_KINDS.has(notice.kind)) setNotice({ kind: 'changed', text: DRAFT_CHANGED_NOTICE });
   }
+
+  // Passo de onde uma troca pedida pelo fluxo saiu (Voltar, erro do confirmar). Até a URL mudar, o guarda não navega:
+  // o history back é assíncrono e um replace no meio trocaria a entrada errada
+  const [leavingFrom, setLeavingFrom] = useState<BookingStep | null>(null);
+  if (leavingFrom !== null && leavingFrom !== step) setLeavingFrom(null);
 
   const applyGuard = useEffectEvent(() => {
     if (!guard) return;
     if (!isSameDraft(guard.draft, draft)) actions.hydrate(guard.draft);
-    if (step > guard.target) navigator.replaceStep(guard.target);
+    if (step > guard.target && leavingFrom === null) navigator.replaceStep(guard.target);
   });
   useEffect(() => {
     if (guard) applyGuard();
@@ -245,16 +262,33 @@ export function useBookingFlow({
   const [handledGoneError, setHandledGoneError] = useState<unknown>(null);
   if (goneError !== null && handledGoneError !== goneError) {
     setHandledGoneError(goneError);
-    setNotice(PROFESSIONAL_GONE_NOTICE);
+    setNotice({ kind: 'professional', text: PROFESSIONAL_GONE_NOTICE });
   }
-  const handleProfessionalGone = useEffectEvent(() => {
+  // Profissional que saiu (passo 2 ou 404 do confirmar): apaga a escolha, busca a lista de novo e volta ao passo 1
+  const leaveForProfessionalGone = () => {
     actions.clearFrom('professional');
     void professionalsQuery.refetch();
     navigator.replaceStep(1);
-  });
+  };
+  const handleProfessionalGone = useEffectEvent(leaveForProfessionalGone);
   useEffect(() => {
     if (isProfessionalGone) handleProfessionalGone();
   }, [isProfessionalGone]);
+
+  // Saída que apaga o rascunho (agendado, "Voltar para a loja" do serviço que sumiu): o reset roda só quando a página
+  // desmonta, depois da navegação; antes disso o guarda veria um rascunho vazio e voltaria ao passo 1
+  // Se a saída chega com a página já desmontada (201 depois de o usuário sair), o reset é na hora
+  const discardOnLeaveRef = useRef(false);
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    const discardOnLeave = discardOnLeaveRef;
+    const isMounted = isMountedRef;
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+      if (discardOnLeave.current) useBookingDraftStore.getState().reset();
+    };
+  }, []);
 
   // Alvos de foco do Continuar
   const petGroupRef = useRef<ChoiceGroupHandle>(null);
@@ -290,8 +324,16 @@ export function useBookingFlow({
   };
 
   const goToStep = (target: BookingStep) => {
+    setLeavingFrom(step);
     if (cameFrom === target && target === previousStep(step)) navigator.historyBack();
     else navigator.replaceStep(target);
+  };
+
+  // Erro do confirmar que volta a um passo: o aviso entra antes da troca (o h1 do passo recebe o foco)
+  const returnWithNotice = (target: BookingStep, next: BookingNotice) => {
+    setErrors({});
+    setNotice(next);
+    goToStep(target);
   };
 
   const goBack = () => {
@@ -337,7 +379,9 @@ export function useBookingFlow({
     retryService: () => void serviceQuery.refetch(),
     service: service ?? null,
     draft,
-    notice,
+    notice: notice?.text ?? null,
+    // Pet recusado pelo porte (422 do confirmar): fica desabilitado enquanto o aviso aparece
+    rejectedPetId: notice?.rejectedPetId ?? null,
     errors,
     from,
     // Resumo (coluna ≥ 1024 e barra de ação)
@@ -370,6 +414,40 @@ export function useBookingFlow({
     selectProfessional: choose<ProfessionalChoice>((choice) => actions.selectProfessional(choice), 'professional'),
     selectDate: choose<string>((date) => actions.selectDate(date), 'slot'),
     selectSlot: choose<BookingSlot>((value) => actions.selectSlot(value), 'slot'),
+    // Saída que apaga o rascunho: trava o guarda na hora (antes de qualquer refetch) e apaga ao desmontar
+    leave: () => {
+      if (!isMountedRef.current) {
+        useBookingDraftStore.getState().reset();
+        return;
+      }
+      discardOnLeaveRef.current = true;
+      setIsLeaving(true);
+    },
+    // Passo 3: o texto digitado vai cru para o rascunho (Voltar/Avançar, recarga e a volta do checklist o mantêm)
+    setNote: (note: string) => actions.setNote(note),
+    // Erros do confirmar (WC-017)
+    chooseOtherTime: () => {
+      actions.clearFrom('slot');
+      goToStep(2);
+    },
+    slotTaken: (message: string) => {
+      actions.clearFrom('slot');
+      returnWithNotice(2, { kind: 'slot', text: message });
+    },
+    petSizeRejected: (petId: string, message: string) => {
+      actions.clearFrom('pet');
+      returnWithNotice(1, { kind: 'size', text: message, rejectedPetId: petId });
+    },
+    petGone: () => {
+      actions.clearFrom('pet');
+      returnWithNotice(1, { kind: 'pet', text: PET_GONE_NOTICE });
+    },
+    professionalGone: () => {
+      setLeavingFrom(step);
+      setErrors({});
+      setNotice({ kind: 'professional', text: PROFESSIONAL_GONE_NOTICE });
+      leaveForProfessionalGone();
+    },
     continueFlow,
     goBack,
     goToStep,

@@ -1,4 +1,4 @@
-import type { PetAppointment } from '../data/models/pet-appointment';
+import type { PetAppointment } from '@/data/models/pet-appointment';
 
 export type Interval = { startsAt: string; endsAt: string };
 
