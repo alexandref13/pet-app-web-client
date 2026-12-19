@@ -1,4 +1,4 @@
-import type { StoreListParams } from '../models/store';
+import type { StoreListParams } from '@/data/models/store';
 
 // Listas por oferta/termo/página; detalhe por id (perfil da loja, WC-004) e os serviços dela debaixo do detalhe
 export const storesKeys = {

@@ -5,8 +5,8 @@ import userEvent from '@testing-library/user-event';
 
 import { createQueryClient } from '@/app/query-client';
 import { ApiError } from '@/data/datasource/api-error';
-import { storesDatasource } from '@/modules/stores/data/datasource/stores-datasource';
-import type { StoreListParams } from '@/modules/stores/data/models/store';
+import { storesDatasource } from '@/data/datasource/stores-datasource';
+import type { StoreListParams } from '@/data/models/store';
 import { RootRouter } from '@/navigation/RootRouter';
 import { initialSessionState, useSessionStore } from '@/store/use-session-store';
 import { BACK_LABEL, LocationProbe } from '@/test/support/location-probe';
@@ -18,7 +18,7 @@ vi.mock('@/app/use-bootstrap-session', () => ({
   useBootstrapSession: () => ({ isError: false, errorMessage: '', retry: vi.fn() }),
 }));
 // Só o datasource é falso: página lazy, controller, cache (createQueryClient) e rotas reais
-vi.mock('@/modules/stores/data/datasource/stores-datasource');
+vi.mock('@/data/datasource/stores-datasource');
 
 const list = vi.mocked(storesDatasource.list);
 const TOTAL = 45; // 3 páginas de 20

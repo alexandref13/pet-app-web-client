@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
+import type { StorePage } from '@/data/models/store';
+import { useStoresQuery } from '@/data/queries/use-stores-query';
 import { getErrorMessage } from '@/shared/helpers/get-error-message';
+import { toStoreCardView } from '@/shared/utils/store-card-view';
 
-import type { StorePage } from '../data/models/store';
-import { useStoresQuery } from '../data/queries/use-stores-query';
 import { MAX_SEARCH_LENGTH, type ExploreUrlParams } from '../service/explore-params';
-import { resultsSummary, toStoreCardView } from '../service/store-formatters';
+import { resultsSummary } from '../service/store-formatters';
 
 export const SEARCH_DEBOUNCE_MS = 300;
 export const LOADING_STORES_LABEL = 'Carregando lojas';

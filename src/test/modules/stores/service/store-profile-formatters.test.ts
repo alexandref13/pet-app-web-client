@@ -1,5 +1,5 @@
-import { toStoreProfile } from '@/modules/stores/data/repository/stores-repository';
-import { ADDRESS_NOT_INFORMED } from '@/modules/stores/service/store-formatters';
+import { toStoreProfile } from '@/data/repository/stores-repository';
+import { ADDRESS_NOT_INFORMED } from '@/shared/utils/store-card-view';
 import { displayUrl, toStoreProfileView } from '@/modules/stores/service/store-profile-formatters';
 import { bareStoreProfileDto, STORE_PHOTO_SRC, storeProfileDto } from '@/test/support/stores';
 

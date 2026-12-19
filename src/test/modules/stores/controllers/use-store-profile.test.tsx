@@ -2,13 +2,13 @@ import { renderHook, waitFor } from '@testing-library/react';
 
 import { ApiError } from '@/data/datasource/api-error';
 import { useStoreProfile } from '@/modules/stores/controllers/use-store-profile';
-import { storesDatasource } from '@/modules/stores/data/datasource/stores-datasource';
-import { storesKeys } from '@/modules/stores/data/queries/stores-keys';
-import { toStoreProfile } from '@/modules/stores/data/repository/stores-repository';
+import { storesDatasource } from '@/data/datasource/stores-datasource';
+import { storesKeys } from '@/data/queries/stores-keys';
+import { toStoreProfile } from '@/data/repository/stores-repository';
 import { createTestClient, makeWrapper } from '@/test/support/query-client';
 import { STORE_ID, storeProfileDto } from '@/test/support/stores';
 
-vi.mock('@/modules/stores/data/datasource/stores-datasource');
+vi.mock('@/data/datasource/stores-datasource');
 
 const get = vi.mocked(storesDatasource.get);
 const STALE_MS = 6 * 60_000;

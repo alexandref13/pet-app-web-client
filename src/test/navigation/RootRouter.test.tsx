@@ -36,7 +36,7 @@ vi.mock('@/data/datasource/appointments-datasource', () => ({
   },
 }));
 // Explorar (lazy, WC-003): nenhuma loja, sem rede
-vi.mock('@/modules/stores/data/datasource/stores-datasource', () => ({
+vi.mock('@/data/datasource/stores-datasource', () => ({
   storesDatasource: { list: vi.fn(async () => ({ items: [], page: 0, size: 20, total_items: 0, total_pages: 0 })) },
 }));
 

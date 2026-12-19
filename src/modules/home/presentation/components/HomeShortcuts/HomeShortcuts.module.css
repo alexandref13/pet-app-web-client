@@ -1,0 +1,83 @@
+/* Atalhos (MOB-007): cartões com quadrado de ícone, rótulo e descrição. Mobile-first: 2 colunas que encolhem
+   (minmax(0, 1fr)) e o texto quebra; 4 colunas a partir de 768 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  min-width: 0;
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.link:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-hover);
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-tile-size);
+  height: var(--icon-tile-size);
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+}
+
+.label {
+  max-width: 100%;
+  font: var(--font-label);
+  overflow-wrap: break-word;
+}
+
+.description {
+  max-width: 100%;
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+  overflow-wrap: break-word;
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .link {
+    padding: var(--space-4);
+  }
+}

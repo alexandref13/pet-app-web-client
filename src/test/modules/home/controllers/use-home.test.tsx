@@ -18,7 +18,7 @@ describe('useHome', () => {
     vi.restoreAllMocks();
   });
 
-  it('visitante: nenhum GET /me, sem carregando nem erro, isGuest', () => {
+  it('visitante: nenhum GET /me, "Olá!" sem foto, sem erro, isGuest', () => {
     useSessionStore.setState({ ...initialSessionState, status: 'unauthenticated' });
     const get = vi.spyOn(meRepository, 'get');
 
@@ -27,24 +27,42 @@ describe('useHome', () => {
     expect(get).not.toHaveBeenCalled();
     expect(result.current).toMatchObject({
       isGuest: true,
-      isLoading: false,
       isError: false,
-      greetingName: '',
+      greeting: 'Olá!',
+      avatar: null,
       isEmailVerified: true,
       sessionEndNotice: null,
     });
   });
 
-  it('com sessao busca o /me e cumprimenta', async () => {
+  it('com sessao: "Olá!" sem foto enquanto o /me chega (nao bloqueia), depois o primeiro nome e as iniciais', async () => {
     useSessionStore.getState().setSession('access-1');
-    const get = vi.spyOn(meRepository, 'get').mockResolvedValue(customerUser);
+    const get = vi.spyOn(meRepository, 'get').mockResolvedValue({ ...customerUser, name: 'Ana Souza' });
 
     const { result } = renderHook(() => useHome(), { wrapper: makeWrapper(clientWithoutMe()) });
 
-    expect(result.current.isLoading).toBe(true);
-    await vi.waitFor(() => expect(result.current.greetingName).toBe('Ana'));
+    expect(result.current).toMatchObject({ greeting: 'Olá!', avatar: null, isError: false });
+    await vi.waitFor(() => expect(result.current.greeting).toBe('Olá, Ana!'));
+    expect(result.current.avatar).toEqual({ photoUrl: customerUser.photoUrl, initials: 'AS' });
     expect(result.current.isGuest).toBe(false);
     expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it('falha do /me sem dados: erro; retry refaz so o /me', async () => {
+    useSessionStore.getState().setSession('access-1');
+    const get = vi
+      .spyOn(meRepository, 'get')
+      .mockRejectedValueOnce(new Error('falhou'))
+      .mockResolvedValueOnce(customerUser);
+
+    const { result } = renderHook(() => useHome(), { wrapper: makeWrapper(clientWithoutMe()) });
+    await vi.waitFor(() => expect(result.current.isError).toBe(true));
+
+    act(() => result.current.retry());
+
+    await vi.waitFor(() => expect(result.current.greeting).toBe('Olá, Ana!'));
+    expect(result.current.isError).toBe(false);
+    expect(get).toHaveBeenCalledTimes(2);
   });
 
   it('sair com o Inicio montado: o /me nao e pedido de novo', async () => {
@@ -52,14 +70,14 @@ describe('useHome', () => {
     const get = vi.spyOn(meRepository, 'get').mockResolvedValue(customerUser);
     const client = clientWithoutMe();
     const { result } = renderHook(() => useHome(), { wrapper: makeWrapper(client) });
-    await vi.waitFor(() => expect(result.current.greetingName).toBe('Ana'));
+    await vi.waitFor(() => expect(result.current.greeting).toBe('Olá, Ana!'));
 
     act(() => {
       useSessionStore.getState().clearSession();
       client.clear();
     });
 
-    expect(result.current).toMatchObject({ isGuest: true, isLoading: false, greetingName: '' });
+    expect(result.current).toMatchObject({ isGuest: true, greeting: 'Olá!', avatar: null });
     expect(get).toHaveBeenCalledTimes(1);
   });
 });

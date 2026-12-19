@@ -69,17 +69,17 @@ describe('SiteHeader — busca', () => {
     expect(screen.getByTestId('search')).toBeEmptyDOMElement();
   });
 
-  it('em Explorar a busca do cabeçalho não é renderizada (um só campo na tela)', () => {
-    renderAt('/explorar');
+  it.each(['/explorar', '/'])('em %s a busca do cabeçalho não é renderizada (um só campo na tela)', (route) => {
+    renderAt(route);
 
     expect(within(screen.getByRole('banner')).queryByRole('search')).not.toBeInTheDocument();
     expect(within(screen.getByRole('banner')).queryByRole('searchbox')).not.toBeInTheDocument();
   });
 
   it('nas outras páginas a busca existe (o CSS a mostra só ≥ 1024)', () => {
-    renderAt('/');
+    renderAt('/agenda');
 
-    expect(headerSearch()).toHaveClass('search');
+    expect(headerSearch()).toHaveClass('inHeader');
     expect(within(headerSearch()).getByRole('searchbox')).toHaveAttribute('maxlength', '120');
   });
 

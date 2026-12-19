@@ -11,11 +11,10 @@ import { installAdapter, mark, requestsSince, resetBudget, settle, since, uninst
 import { resetSession } from '@/test/support/session';
 
 // Inventário do visitante (WC-016): boot sem refresh token e as páginas do site sem nenhuma requisição, exceto
-// Explorar (WC-003): exatamente 1 GET /stores público, sem Authorization; e o perfil da loja (WC-004): o perfil e a
-// 1ª página de serviços, também sem Authorization.
+// Explorar (WC-003) e o Início (vitrine, WC-012): exatamente 1 GET /stores público (a mesma 1ª página), sem
+// Authorization; e o perfil da loja (WC-004): o perfil e a 1ª página de serviços, também sem Authorization.
 // Sessão, http-client, layout, páginas e createQueryClient() reais; só o adapter HTTP é falso.
 const SITE_PAGES = [
-  ['/', 'Início'],
   ['/agenda', 'Agenda'],
   ['/pets', 'Meus pets'],
   ['/pets/novo', 'Cadastrar pet'],
@@ -72,6 +71,29 @@ describe('inventario de requisicoes do visitante', () => {
     expect(reporter.captures).toEqual([]);
   });
 
+  it('boot frio em /: 1 GET /stores?offers=services&page=0&size=20 (vitrine), sem Authorization; Explorar depois: 0', async () => {
+    installAdapter((config) =>
+      config.url === '/stores' ? { status: 200, data: EMPTY_STORES_PAGE } : { status: 500 },
+    );
+    renderWithProviders(<BudgetHarness />, { client: createQueryClient(), route: '/' });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    expect(await screen.findByText('Nenhuma loja com serviços por enquanto.')).toBeInTheDocument();
+    await settle();
+
+    expect(since(0, { withParams: true })).toEqual(['GET /stores?offers=services&page=0&size=20']);
+    expect(requestsSince(0).map((config) => config.headers.Authorization)).toEqual([undefined]);
+    const afterBoot = mark();
+
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Abas' })).getByRole('link', { name: 'Explorar' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Explorar' })).toBeInTheDocument();
+    await settle();
+
+    expect(since(afterBoot)).toEqual([]);
+    expect(reporter.userIds).toEqual([]);
+    expect(reporter.captures).toEqual([]);
+  });
+
   it('boot frio em /explorar: 1 GET /stores?offers=services&page=0&size=20, sem Authorization', async () => {
     installAdapter((config) =>
       config.url === '/stores' ? { status: 200, data: EMPTY_STORES_PAGE } : { status: 500 },
@@ -108,12 +130,13 @@ describe('inventario de requisicoes do visitante', () => {
     expect(reporter.captures).toEqual([]);
   });
 
-  it('boot e as 5 abas visitadas pelo visitante: só o GET /stores do Explorar', async () => {
+  it('boot e as 5 abas visitadas pelo visitante: só o GET /stores (do Início, reaproveitado por Explorar)', async () => {
     installAdapter((config) =>
       config.url === '/stores' ? { status: 200, data: EMPTY_STORES_PAGE } : { status: 500 },
     );
     renderWithProviders(<BudgetHarness />, { client: createQueryClient(), route: '/' });
     await screen.findByRole('heading', { level: 1, name: 'Início' });
+    await settle();
     const from = mark();
     const user = userEvent.setup();
     const tabs = screen.getByRole('navigation', { name: 'Abas' });
@@ -130,7 +153,8 @@ describe('inventario de requisicoes do visitante', () => {
     }
     await settle();
 
-    expect(from).toBe(0);
+    expect(from).toBe(1);
+    expect(since(from)).toEqual([]);
     expect(since(0)).toEqual(['GET /stores']);
     expect(reporter.userIds).toEqual([]);
   });

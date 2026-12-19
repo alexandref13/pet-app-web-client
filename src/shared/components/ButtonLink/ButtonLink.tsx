@@ -15,11 +15,22 @@ export type ButtonLinkProps = Omit<LinkProps, 'children' | 'className' | 'ref'> 
   // inativo da árvore de acessibilidade (display: none).
   shortLabel?: string;
   shortLabelSuffix?: string;
+  // Complemento só para o leitor de tela em todas as larguras (ex.: "Ver detalhes" + "do agendamento"); o espaço fica
+  // fora do span (o visually-hidden apara o espaço inicial). Mesmo contrato do Button.labelSuffix
+  labelSuffix?: string;
   ref?: Ref<HTMLAnchorElement>;
 };
 
 // Navegação com cara de botão: continua sendo um link (<a href>), nunca button + navigate()
-export function ButtonLink({ label, variant = 'primary', icon, shortLabel, shortLabelSuffix, ...rest }: ButtonLinkProps) {
+export function ButtonLink({
+  label,
+  variant = 'primary',
+  icon,
+  shortLabel,
+  shortLabelSuffix,
+  labelSuffix,
+  ...rest
+}: ButtonLinkProps) {
   return (
     <Link {...rest} className={`${styles.link} ${styles[variant]}`}>
       {icon ? (
@@ -38,6 +49,12 @@ export function ButtonLink({ label, variant = 'primary', icon, shortLabel, short
       ) : (
         label
       )}
+      {labelSuffix ? (
+        <>
+          {' '}
+          <span className="visually-hidden">{labelSuffix}</span>
+        </>
+      ) : null}
     </Link>
   );
 }

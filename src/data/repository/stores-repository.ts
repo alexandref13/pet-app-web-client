@@ -3,8 +3,8 @@ import { UNKNOWN_ERROR_MESSAGE } from '@/data/datasource/to-api-error';
 import { isPetSize, PET_SIZES, sortPetSizes, type PetSize } from '@/data/models/pet-size';
 import { toImageUrl } from '@/data/repository/image-url';
 
-import { storesDatasource } from '../datasource/stores-datasource';
-import type { StoreDto, StorePageDto, StoreProfileDto, StoreServiceDto, StoreServicePageDto } from '../dtos/store-dto';
+import { storesDatasource } from '@/data/datasource/stores-datasource';
+import type { StoreDto, StorePageDto, StoreProfileDto, StoreServiceDto, StoreServicePageDto } from '@/data/dtos/store-dto';
 import type {
   Store,
   StoreAddress,
@@ -18,7 +18,7 @@ import type {
   StoreServicePage,
   StoreSocial,
   StoreUrlLink,
-} from '../models/store';
+} from '@/data/models/store';
 
 // Telefone da loja: só dígitos, DDD + 8/9 dígitos (mesma regra do telefone do usuário)
 const PHONE_PATTERN = /^\d{10,11}$/;

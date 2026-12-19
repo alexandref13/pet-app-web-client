@@ -4,7 +4,7 @@ import type {
   StoreProfileDto,
   StoreServiceDto,
   StoreServicePageDto,
-} from '@/modules/stores/data/dtos/store-dto';
+} from '@/data/dtos/store-dto';
 
 // Lojas fictícias no formato do contrato (../backend/docs/api/stores.md#get-stores)
 export const STORE_ID = '5e110000-0000-4000-8000-000000000001';

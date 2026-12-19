@@ -2,11 +2,11 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { ApiError } from '@/data/datasource/api-error';
 import { SEARCH_DEBOUNCE_MS, useExplore } from '@/modules/stores/controllers/use-explore';
-import { storesDatasource } from '@/modules/stores/data/datasource/stores-datasource';
+import { storesDatasource } from '@/data/datasource/stores-datasource';
 import { createTestClient, makeWrapper } from '@/test/support/query-client';
 import { makeStoreDto, otherStoreDto, storeDto, storePageDto } from '@/test/support/stores';
 
-vi.mock('@/modules/stores/data/datasource/stores-datasource');
+vi.mock('@/data/datasource/stores-datasource');
 
 const list = vi.mocked(storesDatasource.list);
 const serverError = () => new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'Erro do servidor.' });

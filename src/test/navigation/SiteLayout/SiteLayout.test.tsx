@@ -257,9 +257,10 @@ describe('SiteLayout — regras de CSS por largura', () => {
   it('≥ 1024 a busca aparece e os textos de Conta e Sair deixam de ser só para leitor de tela', () => {
     const header = read('SiteHeader.module.css');
     const nav = read('SiteNav.module.css');
+    const search = readFileSync('src/navigation/ExploreSearchForm/ExploreSearchForm.module.css', 'utf8');
 
-    expect(header).toMatch(/\.search \{\s*display: none;/);
-    expect(afterMedia(header, 1024)).toMatch(/\.search \{\s*display: flex;/);
+    expect(search).toMatch(/\.inHeader \{\s*display: none;/);
+    expect(afterMedia(search, 1024)).toMatch(/\.inHeader \{\s*display: flex;/);
     expect(header).toMatch(/\.signOutLabel \{\s*position: absolute;/);
     expect(afterMedia(header, 1024)).toMatch(/\.signOutLabel \{\s*position: static;/);
     expect(nav).toMatch(/\.accountLabel \{\s*position: absolute;/);

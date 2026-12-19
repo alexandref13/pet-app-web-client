@@ -57,4 +57,12 @@ describe('ButtonLink', () => {
     expect(within(link).getByText('pet')).toHaveClass('shortLabelSuffix');
     expect(within(link).getByText('Cadastrar pet')).toHaveClass('longLabel');
   });
+
+  it('WC-012: labelSuffix so para o leitor de tela; o nome comeca pelo texto visivel', () => {
+    renderWithProviders(<ButtonLink to="/agenda/1" label="Ver detalhes" labelSuffix="do agendamento" />);
+
+    const link = screen.getByRole('link', { name: 'Ver detalhes do agendamento' });
+    expect(within(link).getByText('do agendamento')).toHaveClass('visually-hidden');
+    expect(link).toHaveTextContent('Ver detalhes do agendamento');
+  });
 });

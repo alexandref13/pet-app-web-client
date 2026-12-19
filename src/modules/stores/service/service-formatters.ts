@@ -2,7 +2,7 @@ import { formatDuration } from '@/shared/utils/duration';
 import { formatCents } from '@/shared/utils/money';
 import { acceptedSizesLabel } from '@/shared/utils/pet-sizes';
 
-import type { StoreService } from '../data/models/store';
+import type { StoreService } from '@/data/models/store';
 
 export const SERVICES_TITLE = 'Serviços';
 export const LOADING_SERVICES_LABEL = 'Carregando serviços';

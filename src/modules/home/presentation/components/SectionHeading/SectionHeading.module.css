@@ -1,0 +1,35 @@
+/* Design v1 .sec-h + .h2 + .link: título e link na mesma linha; com texto ampliado o link quebra para baixo.
+   A linha tem sempre a altura do alvo do link (44 px), com ou sem link: lado a lado (≥ 768) "Próximo agendamento"
+   (sem link) e "Meus pets" (com "Gerenciar") ficam com o título na mesma altura */
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  min-width: 0;
+  min-height: var(--touch-target);
+}
+
+.title {
+  min-width: 0;
+  font: var(--font-subtitle);
+  letter-spacing: var(--tracking-subtitle);
+  overflow-wrap: break-word;
+}
+
+/* Alvo de 44 px (o texto tem 20) sem mudar o alinhamento visual */
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary-fg);
+  font: var(--font-label);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

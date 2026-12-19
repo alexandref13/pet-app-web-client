@@ -6,9 +6,9 @@ import userEvent from '@testing-library/user-event';
 import { createQueryClient } from '@/app/query-client';
 import { ApiError } from '@/data/datasource/api-error';
 import { meRepository } from '@/data/repository/me-repository';
-import { storesDatasource } from '@/modules/stores/data/datasource/stores-datasource';
-import type { StoreProfileDto } from '@/modules/stores/data/dtos/store-dto';
-import { storesKeys } from '@/modules/stores/data/queries/stores-keys';
+import { storesDatasource } from '@/data/datasource/stores-datasource';
+import type { StoreProfileDto } from '@/data/dtos/store-dto';
+import { storesKeys } from '@/data/queries/stores-keys';
 import { RootRouter } from '@/navigation/RootRouter';
 import { LOGIN_PROMPT_COPY, LOGIN_PROMPT_TITLE } from '@/shared/helpers/login-prompt';
 import { initialSessionState, useSessionStore } from '@/store/use-session-store';
@@ -30,7 +30,7 @@ vi.mock('@/app/use-bootstrap-session', () => ({
   useBootstrapSession: () => ({ isError: false, errorMessage: '', retry: vi.fn() }),
 }));
 // Só o datasource é falso: página lazy, controllers, cache (createQueryClient), portão de conta e rotas reais
-vi.mock('@/modules/stores/data/datasource/stores-datasource');
+vi.mock('@/data/datasource/stores-datasource');
 // Agendamento (WC-005): serviço achado na lista da loja, loja sem escolha de profissional e um pet
 vi.mock('@/modules/appointments/data/datasource/booking-datasource', () => ({
   bookingDatasource: {

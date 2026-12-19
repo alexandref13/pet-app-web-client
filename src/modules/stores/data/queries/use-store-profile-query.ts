@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import { FRESHNESS } from '@/data/queries/query-freshness';
 
-import { storesRepository } from '../repository/stores-repository';
+import { storesRepository } from '@/data/repository/stores-repository';
 
-import { storesKeys } from './stores-keys';
+import { storesKeys } from '@/data/queries/stores-keys';
 
 // Perfil público da loja (catálogo, 5 min): voltar à mesma loja dentro do prazo não pede de novo
 export function useStoreProfileQuery(storeId: string) {

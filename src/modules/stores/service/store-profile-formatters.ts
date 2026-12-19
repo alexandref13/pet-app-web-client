@@ -1,9 +1,7 @@
+import type { StoreProfile } from '@/data/models/store';
 import { addressFullLine } from '@/shared/helpers/address-lines';
 import { formatPhone } from '@/shared/utils/phone';
-
-import type { StoreProfile } from '../data/models/store';
-
-import { ADDRESS_NOT_INFORMED } from './store-formatters';
+import { ADDRESS_NOT_INFORMED } from '@/shared/utils/store-card-view';
 
 export const STORE_PAGE_LOADING_TITLE = 'Loja';
 export const STORE_NOT_FOUND_TITLE = 'Loja indisponível';

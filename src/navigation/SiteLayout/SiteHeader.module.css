@@ -28,64 +28,6 @@
   text-decoration: none;
 }
 
-/* Busca (≥ 1024): pílula com o campo e o botão "Buscar"; abaixo disso fica fora da tela (Explorar tem o campo) */
-.search {
-  display: none;
-}
-
-.searchInput {
-  flex: 1;
-  align-self: stretch;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: var(--font-body-sm);
-}
-
-.searchInput::placeholder {
-  color: var(--color-text-muted);
-}
-
-/* O "x" nativo do type="search" (WebKit) não cabe na pílula */
-.searchInput::-webkit-search-cancel-button {
-  appearance: none;
-}
-
-/* O anel de foco vai para a pílula inteira (onde há :has) */
-.search:has(.searchInput:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-@supports selector(:has(*)) {
-  .searchInput:focus-visible {
-    outline: none;
-  }
-}
-
-.searchSubmit {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--header-control-height);
-  height: var(--header-control-height);
-  margin-inline-end: calc(var(--space-3) * -1);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.searchSubmit:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text);
-}
-
 /* Sair (com sessão) ou Entrar (visitante, WC-016): sempre visível, sem encolher; < 768 empurrado para a direita.
    A 320 px cabem a marca e o Entrar (o menu do cabeçalho só aparece ≥ 768). */
 .sessionAction {
@@ -129,24 +71,6 @@
 @media (min-width: 1024px) {
   .inner {
     padding-inline: var(--space-8);
-  }
-
-  .search {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-    max-width: var(--search-width);
-    min-height: var(--button-sm-height);
-    margin-inline-start: auto;
-    padding-inline: var(--space-4) var(--space-3);
-    border-radius: var(--radius-pill);
-    background: var(--color-bg-subtle);
-  }
-
-  .search:hover {
-    background: var(--color-bg-hover);
   }
 
   .signOutLabel {

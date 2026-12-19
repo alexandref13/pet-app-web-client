@@ -12,6 +12,7 @@ import { MapPinIcon, StoreIcon } from '@/shared/components/Icon/icons';
 import { Loading } from '@/shared/components/Loading/Loading';
 import { Page } from '@/shared/components/Page/Page';
 import { isFocusLost } from '@/shared/helpers/is-focus-lost';
+import { isPlainLeftClick } from '@/shared/helpers/is-plain-left-click';
 
 import { useStoreProfile } from '../../../controllers/use-store-profile';
 import { useStoreServices } from '../../../controllers/use-store-services';
@@ -34,11 +35,6 @@ import { StoreContacts } from '../../components/StoreContacts/StoreContacts';
 import { StoreCover } from '../../components/StoreCover/StoreCover';
 
 import styles from './StoreProfilePage.module.css';
-
-// Clique que o navegador trata sozinho (nova aba/janela, download, botão do meio): o link segue o comportamento nativo
-function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
-  return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-}
 
 // Perfil da loja (design v1 · 04, MOB-017/030): capa, endereço e contatos, serviços com "Agendar". Público: o
 // visitante que agenda recebe o convite de login e volta para esta página depois de entrar (MOB-033 A2).
@@ -72,7 +68,7 @@ export function StoreProfilePage() {
   }, [rowCount, hasMore]);
 
   const onBook = (event: MouseEvent<HTMLAnchorElement>, to: string): void => {
-    if (event.defaultPrevented || isModifiedClick(event)) return;
+    if (event.defaultPrevented || !isPlainLeftClick(event)) return;
     event.preventDefault();
     // Safari não foca o link no clique: o convite devolve o foco a quem o abriu
     event.currentTarget.focus();

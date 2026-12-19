@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
-import { toStoreProfile } from '@/modules/stores/data/repository/stores-repository';
+import { toStoreProfile } from '@/data/repository/stores-repository';
 import { StoreContacts } from '@/modules/stores/presentation/components/StoreContacts/StoreContacts';
 import { NEW_TAB_HINT, toStoreProfileView } from '@/modules/stores/service/store-profile-formatters';
 import { storeProfileDto } from '@/test/support/stores';

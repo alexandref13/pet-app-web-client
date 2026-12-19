@@ -1,0 +1,7 @@
+/* Mesmo esqueleto das seções do Início (título + conteúdo) */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}

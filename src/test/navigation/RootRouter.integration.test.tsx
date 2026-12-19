@@ -139,7 +139,7 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     });
   });
 
-  it('outra aba remove o refresh token: vira visitante no Inicio, sem requisicoes', async () => {
+  it('outra aba remove o refresh token: vira visitante no Inicio, sem requisicoes da conta', async () => {
     const requests = installAdapter(route(customerMeDto));
     renderSite('/entrar');
     await login();
@@ -166,7 +166,8 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     expect(screen.queryByText('Olá, Ana!')).not.toBeInTheDocument();
     // Sem motivo (não expirou): nenhum aviso
     expect(screen.queryByText(SESSION_EXPIRED_NOTICE)).not.toBeInTheDocument();
-    expect(requests).toHaveLength(before);
+    // Só a vitrine pública do Início (WC-012): o fim da sessão limpa o cache inteiro, nenhum /me* depois
+    await waitFor(() => expect(requests.slice(before).map((request) => request.url)).toEqual(['/stores']));
   });
 
   // WC-016: modo visitante e volta à página de origem
@@ -247,6 +248,7 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }));
     await login();
     await screen.findByRole('heading', { level: 1, name: 'Meus pets' });
+    const beforeSignOut = requests.length;
 
     await userEvent.click(within(siteHeader()).getByRole('button', { name: 'Sair' }));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sair' }));
@@ -255,9 +257,15 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/$/);
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
     await waitFor(() => expect(requests.map((request) => request.url)).toContain('/auth/logout'));
-    // Visitante no Início: nenhum /me depois de sair
-    const afterLogout = requests.slice(requests.findIndex((request) => request.url === '/auth/logout'));
-    expect(afterLogout.map((request) => request.url)).toEqual(['/auth/logout']);
+    // Visitante no Início: nenhum /me depois de sair; só a vitrine pública (WC-012; o cache foi limpo ao sair)
+    await waitFor(() =>
+      expect(
+        requests
+          .slice(beforeSignOut)
+          .map((request) => request.url)
+          .sort(),
+      ).toEqual(['/auth/logout', '/stores']),
+    );
   });
 
   it('refresh recusado: Inicio de visitante com "Sessao expirada" uma vez', async () => {
@@ -280,7 +288,13 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/$/);
     expect(within(siteHeader()).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
     expect(useSessionStore.getState().endReason).toBeNull();
-    expect(requests.map((request) => request.url)).toEqual(['/auth/login', '/me', '/auth/refresh']);
+    // Mais só a vitrine pública do Início (WC-012), 1 vez; a ordem dela em relação ao refresh varia com a carga
+    await waitFor(() => expect(requests.filter((request) => request.url === '/stores')).toHaveLength(1));
+    expect(requests.map((request) => request.url).filter((url) => url !== '/stores')).toEqual([
+      '/auth/login',
+      '/me',
+      '/auth/refresh',
+    ]);
 
     // Uma vez: sair do Início e voltar não repete o aviso
     const tabs = screen.getByRole('navigation', { name: 'Abas' });

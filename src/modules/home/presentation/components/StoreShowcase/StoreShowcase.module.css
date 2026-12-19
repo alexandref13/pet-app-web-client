@@ -1,0 +1,46 @@
+/* Vitrine (design v1 · 02 "Pet shops"): fileira horizontal que rola dentro da lista, com encaixe por cartão. A seção
+   tem min-width: 0 e a lista overflow-x: auto, então a 320 px e com zoom de 200% só a lista rola, nunca a página */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* O respiro interno deixa o anel de foco dos cartões das pontas à vista (sem margem negativa: ela alargaria a página) */
+.row {
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-1);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex: 0 0 min(80%, var(--showcase-card-width));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.item > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font: var(--font-body);
+}
+
+/* 768 (literal de breakpoints.ts): mais respiro entre os cartões */
+@media (min-width: 768px) {
+  .row {
+    gap: var(--space-4);
+  }
+}

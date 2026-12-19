@@ -1,4 +1,4 @@
-import { toStoreService } from '@/modules/stores/data/repository/stores-repository';
+import { toStoreService } from '@/data/repository/stores-repository';
 import {
   bookLabel,
   OTHER_TYPE_LABEL,

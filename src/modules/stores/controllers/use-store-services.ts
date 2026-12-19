@@ -4,7 +4,7 @@ import { bookingPath } from '@/navigation/paths';
 import { getErrorMessage } from '@/shared/helpers/get-error-message';
 import { hasApiErrorCode, STORE_NOT_FOUND } from '@/shared/helpers/has-api-error-code';
 
-import type { StoreService } from '../data/models/store';
+import type { StoreService } from '@/data/models/store';
 import { useStoreServicesQuery } from '../data/queries/use-store-services-query';
 import { servicesSummary, toServiceRowView } from '../service/service-formatters';
 

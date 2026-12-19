@@ -4,14 +4,14 @@ import {
   STORE_SERVICES_PAGE_SIZE,
   STORES_PAGE_SIZE,
   storesDatasource,
-} from '@/modules/stores/data/datasource/stores-datasource';
+} from '@/data/datasource/stores-datasource';
 import type {
   StoreDto,
   StorePageDto,
   StoreProfileDto,
   StoreServiceDto,
   StoreServicePageDto,
-} from '@/modules/stores/data/dtos/store-dto';
+} from '@/data/dtos/store-dto';
 import {
   storesRepository,
   toStore,
@@ -19,7 +19,7 @@ import {
   toStoreProfile,
   toStoreService,
   toStoreServicePage,
-} from '@/modules/stores/data/repository/stores-repository';
+} from '@/data/repository/stores-repository';
 import {
   bareStoreProfileDto,
   otherStoreDto,

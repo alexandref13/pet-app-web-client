@@ -10,6 +10,7 @@ import {
 } from '@/shared/helpers/account-requirements';
 import { toRequirementsChecklistView } from '@/shared/helpers/account-requirements-view';
 import { getErrorMessage } from '@/shared/helpers/get-error-message';
+import { isPlainLeftClick } from '@/shared/helpers/is-plain-left-click';
 
 import type { AccountRequirementsDialogProps, RequirementRowLink } from './AccountRequirementsDialog';
 import { paths } from './paths';
@@ -54,10 +55,6 @@ const ITEM_PATHS: Record<AccountRequirement, string> = {
 
 const NO_ITEMS: readonly AccountRequirement[] = [];
 const NO_OTHERS: readonly ServerRequirement[] = [];
-
-function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
-  return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
 
 // Checklist "Antes de continuar" (WC-006; MOB-014/025): mostra todas as pendências juntas (e-mail, pet e as que só o
 // servidor conhece). A página renderiza <AccountRequirementsDialog {...dialogProps} /> e só começa os passos com
@@ -157,7 +154,7 @@ export function useAccountRequirementsChecklist({
 
   const leaveTo = (target: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     // Ctrl/⌘/Shift/Alt/meio: o navegador segue o href (nova aba, sem estado)
-    if (!isPlainLeftClick(event)) return;
+    if (event.defaultPrevented || !isPlainLeftClick(event)) return;
     event.preventDefault();
     const nextResume: RequirementsResume = {
       action,

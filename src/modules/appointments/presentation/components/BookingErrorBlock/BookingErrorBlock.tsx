@@ -1,8 +1,9 @@
-import { useEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Button } from '@/shared/components/Button/Button';
 import { ButtonLink } from '@/shared/components/ButtonLink/ButtonLink';
 import { FormAlert } from '@/shared/components/FormAlert/FormAlert';
+import { isPlainLeftClick } from '@/shared/helpers/is-plain-left-click';
 
 import { BACK_TO_STORE_LABEL } from '../../../service/booking-copy';
 import {
@@ -26,10 +27,6 @@ type BookingErrorBlockProps = {
   onChoosePet: () => void;
   onBackToStore: () => void;
 };
-
-function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
 
 // Erro do confirmar num bloco só, no fim do conteúdo (acima da barra de ação): o FormAlert anuncia e o bloco rola
 // para a vista; as ações levam ao que resolve

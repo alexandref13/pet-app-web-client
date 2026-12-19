@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { getErrorMessage } from '@/shared/helpers/get-error-message';
 import { hasApiErrorCode, MALFORMED_REQUEST, STORE_NOT_FOUND } from '@/shared/helpers/has-api-error-code';
 
-import { storesKeys } from '../data/queries/stores-keys';
+import { storesKeys } from '@/data/queries/stores-keys';
 import { useStoreProfileQuery } from '../data/queries/use-store-profile-query';
 import {
   STORE_NOT_FOUND_TITLE,

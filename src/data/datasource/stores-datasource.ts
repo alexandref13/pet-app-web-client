@@ -6,8 +6,8 @@ import type {
   StoreProfileDto,
   StoreServiceListQueryDto,
   StoreServicePageDto,
-} from '../dtos/store-dto';
-import type { StoreListParams } from '../models/store';
+} from '@/data/dtos/store-dto';
+import type { StoreListParams } from '@/data/models/store';
 
 const STORES_PATH = '/stores';
 export const STORES_PAGE_SIZE = 20;

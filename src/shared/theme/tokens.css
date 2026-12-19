@@ -193,6 +193,8 @@
   --date-block-width: 52px;
   --appointment-aside-width: 320px;
   --search-width: 360px;
+  /* Cartão da vitrine do Início (WC-012): até 280 px, 80% da fileira no celular para o próximo aparecer */
+  --showcase-card-width: 280px;
   --textarea-min-height: 120px;
   --form-max-width: 440px;
   --pet-form-max-width: 640px;

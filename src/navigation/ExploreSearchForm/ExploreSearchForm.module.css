@@ -1,0 +1,162 @@
+/* Busca de pet shop (design v1 .search): pílula com o campo e o botão. Variantes: .inHeader (cabeçalho, só ≥ 1024)
+   e .inHero (Início, design 02 .search.big, todas as larguras) */
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  border-radius: var(--radius-pill);
+}
+
+.input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: var(--font-body-sm);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* O "x" nativo do type="search" (WebKit) não cabe na pílula */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* O anel de foco vai para a pílula inteira (onde há :has) */
+.search:has(.input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@supports selector(:has(*)) {
+  .input:focus-visible {
+    outline: none;
+  }
+}
+
+.submit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text);
+}
+
+.submitIcon,
+.leadingIcon {
+  display: inline-flex;
+}
+
+/* O nome do botão é sempre o texto "Buscar"; só para o leitor de tela no cabeçalho e no Início < 768 */
+.submitLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Cabeçalho: fora da tela < 1024 (Explorar e o Início têm o próprio campo) */
+.inHeader {
+  display: none;
+}
+
+.inHeader .submit {
+  width: var(--header-control-height);
+  height: var(--header-control-height);
+  margin-inline-end: calc(var(--space-3) * -1);
+}
+
+/* Início: campo grande (48 px) sobre a faixa; o botão só com o ícone e alvo de 44 px no celular */
+.inHero {
+  width: 100%;
+  min-height: var(--field-height);
+  padding-inline: var(--space-4) var(--space-1);
+  border: var(--field-border-width) solid var(--color-border);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.inHero .input {
+  font: var(--font-body);
+}
+
+.inHero .submit {
+  width: var(--touch-target);
+  height: var(--touch-target);
+}
+
+.inHero .leadingIcon {
+  display: none;
+  color: var(--color-text-muted);
+}
+
+/* 768 (literal de breakpoints.ts): no Início o ícone vai para a frente do campo e o botão vira "Buscar" (primário) */
+@media (min-width: 768px) {
+  .inHero .leadingIcon {
+    display: inline-flex;
+  }
+
+  .inHero .submit {
+    width: auto;
+    height: var(--button-sm-height);
+    padding-inline: var(--space-4);
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+  }
+
+  .inHero .submit:hover {
+    background: var(--color-primary-hover);
+    color: var(--color-text-on-primary);
+  }
+
+  .inHero .submitIcon {
+    display: none;
+  }
+
+  .inHero .submitLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+/* 1024 (literal de breakpoints.ts): a pílula do cabeçalho aparece entre os links e a Conta */
+@media (min-width: 1024px) {
+  .inHeader {
+    display: flex;
+    flex: 1;
+    max-width: var(--search-width);
+    min-height: var(--button-sm-height);
+    margin-inline-start: auto;
+    padding-inline: var(--space-4) var(--space-3);
+    background: var(--color-bg-subtle);
+  }
+
+  .inHeader:hover {
+    background: var(--color-bg-hover);
+  }
+}

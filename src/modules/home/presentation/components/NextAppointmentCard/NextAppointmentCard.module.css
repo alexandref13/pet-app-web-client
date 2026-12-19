@@ -1,0 +1,98 @@
+/* Design v1 · 02 .card.hl: cartão em laranja claro, sem borda. Mobile-first: quadrado | texto e o selo quebra para
+   baixo quando falta espaço; "Ver detalhes" na largura toda < 768 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-selected);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--thumbnail-size);
+  height: var(--thumbnail-size);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-primary-fg);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  font: var(--font-title-sm);
+  overflow-wrap: break-word;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+  overflow-wrap: break-word;
+}
+
+.badge {
+  display: flex;
+  max-width: 100%;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--font-label);
+}
+
+.fact {
+  --icon-size: var(--icon-size-sm);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
+
+.fact svg {
+  color: var(--color-primary-fg);
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 768 (literal de breakpoints.ts): o botão volta ao tamanho do texto */
+@media (min-width: 768px) {
+  .action {
+    align-items: flex-start;
+  }
+}
