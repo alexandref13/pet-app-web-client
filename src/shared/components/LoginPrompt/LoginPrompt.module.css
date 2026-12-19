@@ -1,0 +1,37 @@
+/* Convite do visitante (WC-016) sobre o cartão tracejado do EmptyState. Mobile-first: botões empilhados na largura
+   toda (alvo ≥ 44 px: o Button tem min-height de 48); ≥ 768 lado a lado e o cartão para de crescer, centralizado. */
+.prompt,
+.compact {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Página inteira (Agenda, Pets, Conta): respiro abaixo do título */
+.prompt {
+  padding-top: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .prompt,
+  .compact {
+    max-width: var(--dialog-form-width);
+    margin-inline: auto;
+  }
+
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+}

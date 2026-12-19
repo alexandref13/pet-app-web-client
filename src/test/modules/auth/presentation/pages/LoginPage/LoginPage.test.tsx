@@ -1,7 +1,10 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Route, Routes } from 'react-router';
 
 import { useLoginForm } from '@/modules/auth/controllers/use-login-form';
 import { LoginPage } from '@/modules/auth/presentation/pages/LoginPage/LoginPage';
+import { LocationProbe } from '@/test/support/location-probe';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 
 vi.mock('@/modules/auth/controllers/use-login-form');
@@ -16,6 +19,7 @@ function mockController(overrides: Partial<ReturnType<typeof useLoginForm>> = {}
     formError: null,
     notice: null,
     focusPassword: false,
+    returnState: {},
     ...overrides,
   });
 }
@@ -49,5 +53,28 @@ describe('LoginPage', () => {
     renderWithProviders(<LoginPage />);
 
     expect(screen.getByLabelText('Senha')).toHaveFocus();
+  });
+
+  it('a marca leva ao Inicio (o visitante sai sem o Voltar do navegador)', () => {
+    mockController();
+    renderWithProviders(<LoginPage />);
+
+    expect(screen.getByRole('link', { name: 'Pet App' })).toHaveAttribute('href', '/');
+  });
+
+  it('Criar conta repassa a pagina de origem no estado de navegacao (WC-016)', async () => {
+    mockController({ returnState: { from: '/pets?aba=2' } });
+    renderWithProviders(
+      <Routes>
+        <Route path="/entrar" element={<LoginPage />} />
+        <Route path="/criar-conta" element={<LocationProbe />} />
+      </Routes>,
+      { route: '/entrar' },
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'Criar conta' }));
+
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/criar-conta');
+    expect(JSON.parse(screen.getByTestId('location-state').textContent ?? '')).toEqual({ from: '/pets?aba=2' });
   });
 });

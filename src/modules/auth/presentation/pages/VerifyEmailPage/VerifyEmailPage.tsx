@@ -9,9 +9,12 @@ import { CodeForm } from '../../components/CodeForm/CodeForm';
 
 import styles from './VerifyEmailPage.module.css';
 
+// Depois de confirmar: segue para a página de origem do cadastro (ou o Início)
+export const VERIFY_EMAIL_CONTINUE_LABEL = 'Continuar';
+
 // Área logada (dentro do layout do site): aberta logo após o cadastro ou pelo atalho do Início
 export function VerifyEmailPage() {
-  const { email, isLoading, isLoadError, loadErrorMessage, retry, isConfirmed, goHome, formError, notice, submit, resend, ...form } =
+  const { email, isLoading, isLoadError, loadErrorMessage, retry, isConfirmed, leave, formError, notice, submit, resend, ...form } =
     useVerifyEmailForm();
 
   return (
@@ -22,7 +25,7 @@ export function VerifyEmailPage() {
         {!isLoading && !isLoadError && isConfirmed ? (
           <>
             <FormAlert tone="info" message={EMAIL_CONFIRMED_MESSAGE} />
-            <Button label="Ir para o início" onClick={goHome} />
+            <Button label={VERIFY_EMAIL_CONTINUE_LABEL} onClick={leave} />
           </>
         ) : null}
         {!isLoading && !isLoadError && !isConfirmed ? (
@@ -33,7 +36,7 @@ export function VerifyEmailPage() {
             {notice ? <FormAlert tone="info" message={notice} /> : null}
             {formError ? <FormAlert tone="error" message={formError} /> : null}
             <CodeForm {...form} onSubmit={submit} onResend={resend} submitLabel="Confirmar" />
-            <Button label="Agora não" variant="quiet" onClick={goHome} />
+            <Button label="Agora não" variant="quiet" onClick={leave} />
           </>
         ) : null}
       </div>

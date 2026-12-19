@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useMeQuery } from '@/data/queries/use-me-query';
 import { paths } from '@/navigation/paths';
 import type { VerifyEmailLocationState } from '@/navigation/AfterSignInRedirect';
+import { toSafeReturnPath } from '@/navigation/return-path';
 import { getErrorMessage } from '@/shared/helpers/get-error-message';
 
 import { useConfirmEmailMutation } from '../data/queries/use-confirm-email-mutation';
@@ -13,8 +14,10 @@ import { useCodeForm } from './use-code-form';
 
 export const EMAIL_CONFIRMED_MESSAGE = 'E-mail confirmado.';
 
-function readCodeJustSent(state: unknown): boolean {
-  return typeof state === 'object' && state !== null && (state as VerifyEmailLocationState).codeJustSent === true;
+function readVerifyEmailState(state: unknown): { codeJustSent: boolean; returnTo: string | null } {
+  if (typeof state !== 'object' || state === null) return { codeJustSent: false, returnTo: null };
+  const { codeJustSent, returnTo } = state as VerifyEmailLocationState;
+  return { codeJustSent: codeJustSent === true, returnTo: toSafeReturnPath(returnTo) };
 }
 
 type UseVerifyEmailFormParams = {
@@ -26,8 +29,8 @@ type UseVerifyEmailFormParams = {
 export function useVerifyEmailForm({ now }: UseVerifyEmailFormParams = {}) {
   const navigate = useNavigate();
   const location = useLocation();
-  // Lido uma vez, ao abrir (a espera não reinicia a cada render)
-  const [codeJustSent] = useState(() => readCodeJustSent(location.state));
+  // Lido uma vez, ao abrir (a espera não reinicia a cada render); returnTo = página de origem do cadastro (WC-016)
+  const [{ codeJustSent, returnTo }] = useState(() => readVerifyEmailState(location.state));
   const me = useMeQuery();
   const confirm = useConfirmEmailMutation();
   const resend = useResendVerificationMutation();
@@ -58,6 +61,7 @@ export function useVerifyEmailForm({ now }: UseVerifyEmailFormParams = {}) {
     retry: () => void me.refetch(),
     // Já confirmado antes de abrir (ou acabou de confirmar): mostra o sucesso, sem formulário
     isConfirmed: isConfirmed || me.data?.isEmailVerified === true,
-    goHome: () => void navigate(paths.home, { replace: true }),
+    // "Agora não" e "Continuar": volta à página de origem do cadastro ou ao Início
+    leave: () => void navigate(returnTo ?? paths.home, { replace: true }),
   };
 }

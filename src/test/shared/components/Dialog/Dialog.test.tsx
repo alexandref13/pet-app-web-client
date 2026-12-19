@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
@@ -277,6 +279,49 @@ describe('Dialog', () => {
       expect(onClose).toHaveBeenCalledTimes(1);
       nativeClose(dialog);
       expect(onClose).toHaveBeenCalledTimes(2);
+    });
+  });
+});
+
+// WC-016: folha inferior < 768 que vira a caixa centralizada ≥ 768
+describe('Dialog variant="sheet"', () => {
+  it('usa só a classe sheet, liga o titulo e a descricao', () => {
+    render(
+      <Dialog isOpen title="Meu diálogo" variant="sheet" descriptionId="desc" onClose={vi.fn()}>
+        <p id="desc">Mensagem</p>
+      </Dialog>,
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'Meu diálogo' });
+    expect(dialog).toHaveClass('sheet');
+    expect(dialog).not.toHaveClass('dialog');
+    expect(dialog).not.toHaveClass('drawer');
+    expect(dialog).toHaveAccessibleDescription('Mensagem');
+  });
+
+  it('sem descriptionId nao ha aria-describedby', async () => {
+    render(<Harness />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'abrir' }));
+
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-describedby');
+  });
+
+  // jsdom não aplica CSS: lido do arquivo
+  describe('CSS por largura', () => {
+    const css = readFileSync('src/shared/components/Dialog/Dialog.module.css', 'utf8');
+    const sheetBase = css.slice(css.indexOf('.sheet {'), css.indexOf('@media (min-width: 768px)'));
+    const tablet = css.slice(css.indexOf('@media (min-width: 768px)'));
+
+    it('< 768 (320 px): largura toda, encostada embaixo, rola por dentro e respeita a área segura', () => {
+      expect(sheetBase).toMatch(/\.sheet \{[^}]*width: 100%;[^}]*max-width: 100%;[^}]*max-height: 90dvh;[^}]*margin: auto 0 0;/);
+      expect(sheetBase).toMatch(/padding: [^;]*env\(safe-area-inset-bottom\)/);
+      expect(sheetBase).toMatch(/overflow-y: auto;/);
+      expect(sheetBase).toMatch(/border-radius: var\(--radius-xl\) var\(--radius-xl\) 0 0;/);
+    });
+
+    it('≥ 768: caixa centralizada com largura máxima', () => {
+      expect(tablet).toMatch(/\.sheet \{[^}]*width: min\(var\(--dialog-form-width\)[^}]*margin: auto;/);
     });
   });
 });

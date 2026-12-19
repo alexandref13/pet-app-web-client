@@ -7,6 +7,8 @@ export type ApiErrorDetail = {
 export const NETWORK_ERROR = 'NETWORK_ERROR';
 export const TIMEOUT = 'TIMEOUT';
 export const UNKNOWN_ERROR = 'UNKNOWN_ERROR';
+// Visitante (sem sessão) chamando rota protegida: barrado no aparelho, sem ir à rede (WC-016)
+export const SESSION_REQUIRED = 'SESSION_REQUIRED';
 // Resposta do backend fora do contrato conhecido (ex.: enum novo)
 export const INVALID_RESPONSE = 'INVALID_RESPONSE';
 

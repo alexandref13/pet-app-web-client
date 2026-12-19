@@ -20,6 +20,16 @@
   display: flex;
 }
 
+/* Marca como link para o Início (visitante sai de Entrar/Criar conta sem o Voltar do navegador): alvo de 44 px */
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
 .inner {
   display: flex;
   flex-direction: column;
@@ -92,6 +102,11 @@
 
   .logo {
     display: none;
+  }
+
+  /* O link para o Início continua visível (o painel laranja não tem nada focável) */
+  .logoHome {
+    display: flex;
   }
 
   .art {

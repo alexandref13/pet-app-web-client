@@ -84,8 +84,9 @@ export const returnToTab = () =>
 
 export async function mountLoggedIn() {
   const user = userEvent.setup();
-  renderWithProviders(<BudgetHarness />, { client: createQueryClient() });
-  await user.type(screen.getByLabelText('E-mail'), 'lojista@petapp.local');
+  // Sem sessão o site abre como visitante (WC-016): o formulário fica em /entrar
+  renderWithProviders(<BudgetHarness />, { client: createQueryClient(), route: '/entrar' });
+  await user.type(await screen.findByLabelText('E-mail'), 'lojista@petapp.local');
   await user.type(screen.getByLabelText('Senha'), 'senha-123');
   await user.click(screen.getByRole('button', { name: 'Entrar' }));
   await screen.findByRole('navigation', { name: 'Menu principal' });

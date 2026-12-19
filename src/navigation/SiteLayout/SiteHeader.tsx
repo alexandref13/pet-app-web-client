@@ -1,30 +1,28 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useRef } from 'react';
+import { Link, useLocation } from 'react-router';
 
-import { useSignOutMutation } from '@/data/queries/use-sign-out-mutation';
-import { Button } from '@/shared/components/Button/Button';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog/ConfirmDialog';
-import { LogOutIcon, SearchIcon } from '@/shared/components/Icon/icons';
+import { ButtonLink } from '@/shared/components/ButtonLink/ButtonLink';
+import { SearchIcon } from '@/shared/components/Icon/icons';
 import { Logo } from '@/shared/components/Logo/Logo';
+import { selectIsAuthenticated, useSessionStore } from '@/store/use-session-store';
 
 import { paths } from '../paths';
+import { toReturnPath, type ReturnPathState } from '../return-path';
 
-import {
-  HEADER_NAV_LABEL,
-  SEARCH_LABEL,
-  SIGN_OUT_DESCRIPTION,
-  SIGN_OUT_LABEL,
-  SIGN_OUT_TITLE,
-} from './layout-texts';
+import { HEADER_NAV_LABEL, SEARCH_LABEL, SIGN_IN_LABEL } from './layout-texts';
+import { SignOutAction } from './SignOutAction';
 import { SiteNav } from './SiteNav';
 
 import styles from './SiteHeader.module.css';
 
 // Cabeçalho do site (design v1 header()): marca → Início; links e pílula da Conta ≥ 768; busca ≥ 1024 (por enquanto
-// um link para Explorar: a busca de verdade entra na WC-003); Sair com confirmação (só ícone < 1024).
+// um link para Explorar: a busca de verdade entra na WC-003). Com sessão, Sair com confirmação (só ícone < 1024);
+// visitante (WC-016), "Entrar" com texto em todas as larguras, levando a página atual como origem.
 export function SiteHeader() {
-  const signOut = useSignOutMutation();
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const isAuthenticated = useSessionStore(selectIsAuthenticated);
+  const location = useLocation();
+  const signInRef = useRef<HTMLAnchorElement>(null);
+  const returnState: ReturnPathState = { from: toReturnPath(location) };
 
   return (
     <header className={styles.header}>
@@ -42,28 +40,14 @@ export function SiteHeader() {
             </Link>
           }
         />
-        <div className={styles.signOut}>
-          <Button
-            label={SIGN_OUT_LABEL}
-            variant="quiet"
-            icon={<LogOutIcon />}
-            labelClassName={styles.signOutLabel}
-            aria-haspopup="dialog"
-            isLoading={signOut.isPending}
-            onClick={() => setIsConfirmOpen(true)}
-          />
-        </div>
+        {isAuthenticated ? (
+          <SignOutAction focusAfterSignOutRef={signInRef} />
+        ) : (
+          <div className={styles.sessionAction}>
+            <ButtonLink ref={signInRef} to={paths.login} state={returnState} label={SIGN_IN_LABEL} variant="primary" />
+          </div>
+        )}
       </div>
-      <ConfirmDialog
-        isOpen={isConfirmOpen}
-        title={SIGN_OUT_TITLE}
-        description={SIGN_OUT_DESCRIPTION}
-        cancelLabel="Cancelar"
-        confirmLabel={SIGN_OUT_LABEL}
-        isConfirming={signOut.isPending}
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => signOut.mutate(null)}
-      />
     </header>
   );
 }

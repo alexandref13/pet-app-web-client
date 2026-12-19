@@ -1,0 +1,24 @@
+/* Convite em folha/diálogo (WC-016). Mobile-first: botões empilhados na largura toda (alvo ≥ 44 px: o Button tem
+   min-height de 48); ≥ 768 em linha, alinhados ao fim, na ordem do DOM (Entrar, Criar conta, Agora não). */
+.message {
+  color: var(--color-text-muted);
+  font: var(--font-body);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+}

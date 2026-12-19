@@ -7,14 +7,15 @@ import { AuthCard } from '../../components/AuthCard/AuthCard';
 import { LoginForm } from '../../components/LoginForm/LoginForm';
 
 export function LoginPage() {
-  const { notice, formError, submit, ...form } = useLoginForm();
+  const { notice, formError, submit, returnState, ...form } = useLoginForm();
 
   return (
     <AuthCard
       title="Entrar"
       subtitle="Agende banho, tosa e consultas para o seu pet."
       footerLabel="Ainda não tem conta?"
-      footer={<ButtonLink to={paths.register} label="Criar conta" variant="secondary" />}
+      footer={<ButtonLink to={paths.register} state={returnState} label="Criar conta" variant="secondary" />}
+      homeTo={paths.home}
     >
       {notice ? <FormAlert tone="info" message={notice} /> : null}
       {formError ? <FormAlert tone="error" message={formError} /> : null}

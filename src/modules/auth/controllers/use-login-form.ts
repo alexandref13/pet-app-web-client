@@ -2,23 +2,19 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router';
 
-import type { SessionEndReason } from '@/data/models/session-end-reason';
+import { readReturnPath, toReturnPathState, type ReturnPathState } from '@/navigation/return-path';
 import { applyApiFieldErrors } from '@/shared/helpers/apply-api-field-errors';
 import { getErrorMessageWithRetry } from '@/shared/helpers/get-error-message';
+import { SESSION_END_MESSAGES } from '@/shared/helpers/session-end-messages';
 import { useSessionStore } from '@/store/use-session-store';
 
 import type { LoginInput } from '../data/models/login-input';
 import { useLoginMutation } from '../data/queries/use-login-mutation';
 import { validateEmail, validateLoginPassword } from '../service/auth-validation';
 
-export const SESSION_EXPIRED_NOTICE = 'Sessão expirada. Faça login novamente.';
-
-const SESSION_END_MESSAGES: Record<SessionEndReason, string> = {
-  expired: SESSION_EXPIRED_NOTICE,
-};
-
-// Volta do cadastro quando o login automático falhou: e-mail preenchido + aviso (estado de navegação, só memória)
-export type LoginLocationState = { email?: string; notice?: string };
+// Volta do cadastro quando o login automático falhou: e-mail preenchido + aviso (estado de navegação, só memória).
+// `from`: página de origem do visitante (WC-016), lida pelo AfterSignInRedirect depois de entrar.
+export type LoginLocationState = ReturnPathState & { email?: string; notice?: string };
 
 function readLoginState(state: unknown): LoginLocationState {
   if (typeof state !== 'object' || state === null) return {};
@@ -32,7 +28,8 @@ function readLoginState(state: unknown): LoginLocationState {
 const LOGIN_FIELDS = ['email', 'password'] as const;
 
 export function useLoginForm() {
-  const prefill = readLoginState(useLocation().state);
+  const { state } = useLocation();
+  const prefill = readLoginState(state);
   const { register, handleSubmit, setError, setFocus, getFieldState, formState } = useForm<LoginInput>({
     defaultValues: { email: prefill.email ?? '', password: '' },
   });
@@ -87,5 +84,7 @@ export function useLoginForm() {
     notice: endReason ? SESSION_END_MESSAGES[endReason] : prefillNotice,
     // Com o e-mail já preenchido, o foco começa na senha
     focusPassword: Boolean(prefill.email),
+    // Origem repassada ao link "Criar conta" (Entrar ↔ Criar conta mantém a volta)
+    returnState: toReturnPathState(readReturnPath(state)),
   };
 }

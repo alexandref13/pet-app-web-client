@@ -1,6 +1,6 @@
 import { isAxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 
-import { UNAUTHORIZED } from './api-error';
+import { ApiError, SESSION_REQUIRED, UNAUTHORIZED } from './api-error';
 import { createApiClient } from './create-api-client';
 import { isPublicRoute } from './public-routes';
 import { getSessionBridge } from './session-bridge';
@@ -14,6 +14,7 @@ declare module 'axios' {
 }
 
 const BEARER_PREFIX = 'Bearer ';
+export const SESSION_REQUIRED_MESSAGE = 'Entre na sua conta para continuar.';
 
 // Instância única do Axios. Só arquivos de datasource/ importam este cliente.
 export const httpClient = createApiClient();
@@ -23,7 +24,13 @@ httpClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     config.headers.delete('Authorization');
     return config;
   }
-  const accessToken = getSessionBridge()?.getAccessToken();
+  const bridge = getSessionBridge();
+  // Rede de segurança do visitante: rota protegida sem sessão não sai do navegador. status null → o interceptor de
+  // resposta não renova nem repete; chegar aqui é bug (a tela deveria ter pedido o login antes)
+  if (bridge?.hasSession?.() === false) {
+    throw new ApiError({ status: null, code: SESSION_REQUIRED, message: SESSION_REQUIRED_MESSAGE });
+  }
+  const accessToken = bridge?.getAccessToken();
   if (accessToken) config.headers.set('Authorization', `${BEARER_PREFIX}${accessToken}`);
   return config;
 });

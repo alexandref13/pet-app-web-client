@@ -7,8 +7,11 @@ type DialogProps = {
   id?: string;
   isOpen: boolean;
   title: string;
-  // 'drawer': painel lateral de altura total, ancorado ao fim da linha (padrão: caixa centralizada)
-  variant?: 'center' | 'drawer';
+  // 'drawer': painel lateral de altura total, ancorado ao fim da linha; 'sheet': folha inferior < 768 que vira a
+  // caixa centralizada ≥ 768 (design v1 BottomSheet → Dialog); padrão: caixa centralizada
+  variant?: 'center' | 'drawer' | 'sheet';
+  // id do texto que descreve o diálogo (aria-describedby), ex.: a mensagem lida junto com o título ao abrir
+  descriptionId?: string;
   onClose: () => void;
   // h2 do título; quando informado vira alvo de foco (tabIndex -1), ex.: vista de sucesso
   titleRef?: RefObject<HTMLHeadingElement | null>;
@@ -28,6 +31,7 @@ type DialogProps = {
 const DIALOG_VARIANT_CLASS = {
   center: styles.dialog,
   drawer: `${styles.dialog} ${styles.drawer}`,
+  sheet: styles.sheet,
 } as const;
 
 // Diálogo modal genérico (<dialog> nativo + showModal): foco preso, Esc fecha, foco volta
@@ -36,6 +40,7 @@ export function Dialog({
   isOpen,
   title,
   variant = 'center',
+  descriptionId,
   onClose,
   titleRef,
   isCloseBlocked = false,
@@ -79,6 +84,7 @@ export function Dialog({
       id={id}
       className={DIALOG_VARIANT_CLASS[variant]}
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onFocus={(event) => {
         lastFocusedRef.current = event.target instanceof HTMLElement ? event.target : null;
       }}

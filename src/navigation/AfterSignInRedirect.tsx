@@ -1,23 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 
 import { useEmailVerificationPromptStore } from '@/store/use-email-verification-prompt-store';
 
 import { paths } from './paths';
+import { readReturnPath } from './return-path';
 
-export type VerifyEmailLocationState = { codeJustSent?: boolean };
+// returnTo: página de origem (já validada) para "Agora não" e "Continuar" de Confirmar e-mail
+export type VerifyEmailLocationState = { codeJustSent?: boolean; returnTo?: string };
 
-// Rota "*" da área logada: quem acabou de entrar cai aqui (a URL pública, ex. /entrar, não existe mais).
-// Logo após o cadastro vai para "Confirmar e-mail" com o código recém-enviado; senão, para o Início.
-// O destino é decidido uma vez, ao montar: limpar o pedido re-renderiza este componente antes de a rota trocar.
+// Quem acabou de entrar numa página só de visitante (Entrar, Criar conta, Esqueci a senha) cai aqui, no lugar dela.
+// Logo após o cadastro vai para "Confirmar e-mail" com o código recém-enviado; senão volta à página de origem
+// (estado { from } validado) ou ao Início. O destino é decidido uma vez, ao montar: limpar o pedido re-renderiza
+// este componente antes de a rota trocar.
 export function AfterSignInRedirect() {
-  const [shouldVerifyEmail] = useState(() => useEmailVerificationPromptStore.getState().isPending);
+  const location = useLocation();
+  const [decision] = useState(() => ({
+    shouldVerifyEmail: useEmailVerificationPromptStore.getState().isPending,
+    returnTo: readReturnPath(location.state),
+  }));
   useEffect(() => {
-    if (shouldVerifyEmail) useEmailVerificationPromptStore.getState().clear();
-  }, [shouldVerifyEmail]);
-  if (shouldVerifyEmail) {
-    const state: VerifyEmailLocationState = { codeJustSent: true };
+    if (decision.shouldVerifyEmail) useEmailVerificationPromptStore.getState().clear();
+  }, [decision]);
+  if (decision.shouldVerifyEmail) {
+    const state: VerifyEmailLocationState = { codeJustSent: true, ...(decision.returnTo ? { returnTo: decision.returnTo } : {}) };
     return <Navigate to={paths.verifyEmail} state={state} replace />;
   }
-  return <Navigate to={paths.home} replace />;
+  return <Navigate to={decision.returnTo ?? paths.home} replace />;
 }

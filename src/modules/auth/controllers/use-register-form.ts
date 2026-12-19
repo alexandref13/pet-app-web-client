@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { paths } from '@/navigation/paths';
+import { readReturnPath, toReturnPathState } from '@/navigation/return-path';
 import { applyApiFieldErrors } from '@/shared/helpers/apply-api-field-errors';
 import { getErrorMessageWithRetry } from '@/shared/helpers/get-error-message';
 import { hasApiErrorCode, INVALID_CREDENTIALS } from '@/shared/helpers/has-api-error-code';
@@ -47,6 +48,9 @@ function localToday(): string {
 // falhar, INVALID_CREDENTIALS indica e-mail já existente (nunca revelado) e a tela de entrar abre com um aviso.
 export function useRegisterForm({ today = localToday }: UseRegisterFormParams = {}) {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Página de origem do visitante (WC-016): vai para Entrar se o login automático falhar
+  const [returnState] = useState(() => toReturnPathState(readReturnPath(location.state)));
   const { register, handleSubmit, setError, setFocus, getFieldState, formState } = useForm<RegisterFormValues>({
     defaultValues: emptyRegisterValues,
   });
@@ -91,7 +95,7 @@ export function useRegisterForm({ today = localToday }: UseRegisterFormParams = 
     } catch (error) {
       useEmailVerificationPromptStore.getState().clear();
       const notice = hasApiErrorCode(error, INVALID_CREDENTIALS) ? EXISTING_ACCOUNT_NOTICE : REGISTERED_NOTICE;
-      const state: LoginLocationState = { email: input.email, notice };
+      const state: LoginLocationState = { ...returnState, email: input.email, notice };
       void navigate(paths.login, { state });
     } finally {
       login.reset();
@@ -114,5 +118,7 @@ export function useRegisterForm({ today = localToday }: UseRegisterFormParams = 
     isSubmitting: formState.isSubmitting,
     formError,
     maxBirthDate: today(),
+    // Origem repassada ao link "Entrar"
+    returnState,
   };
 }

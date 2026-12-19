@@ -1,4 +1,4 @@
-import { initialSessionState, useSessionStore } from '@/store/use-session-store';
+import { initialSessionState, selectIsAuthenticated, useSessionStore } from '@/store/use-session-store';
 
 describe('useSessionStore', () => {
   beforeEach(() => {
@@ -48,5 +48,13 @@ describe('useSessionStore', () => {
     const keys = Object.keys(useSessionStore.getState()).join(',').toLowerCase();
 
     expect(keys).not.toContain('refresh');
+  });
+
+  it.each([
+    ['unknown', false],
+    ['unauthenticated', false],
+    ['authenticated', true],
+  ] as const)('selectIsAuthenticated: %s → %s', (status, expected) => {
+    expect(selectIsAuthenticated({ status })).toBe(expected);
   });
 });

@@ -39,18 +39,20 @@
   white-space: nowrap;
 }
 
-.signOut {
+/* Sair (com sessão) ou Entrar (visitante, WC-016): sempre visível, sem encolher; < 768 empurrado para a direita.
+   A 320 px cabem a marca e o Entrar (o menu do cabeçalho só aparece ≥ 768). */
+.sessionAction {
   display: flex;
   flex-shrink: 0;
   margin-inline-start: auto;
 }
 
 /* Sair neutro no cabeçalho (o laranja fica para a navegação ativa) */
-.signOut > button {
+.sessionAction > button {
   color: var(--color-text);
 }
 
-.signOut > button:hover:not(:disabled):not([aria-disabled='true']) {
+.sessionAction > button:hover:not(:disabled):not([aria-disabled='true']) {
   background: var(--color-bg-hover);
 }
 
@@ -71,7 +73,7 @@
     padding-inline: var(--space-6);
   }
 
-  .signOut {
+  .sessionAction {
     margin-inline-start: 0;
   }
 }

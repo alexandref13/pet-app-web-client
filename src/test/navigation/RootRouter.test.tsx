@@ -1,12 +1,29 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { RootRouter } from '@/navigation/RootRouter';
+import { LOGIN_PROMPT_COPY, LOGIN_PROMPT_TITLE } from '@/shared/helpers/login-prompt';
 import { initialSessionState, useSessionStore } from '@/store/use-session-store';
+import { LocationProbe } from '@/test/support/location-probe';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 
 vi.mock('@/app/use-bootstrap-session', () => ({
   useBootstrapSession: () => ({ isError: false, errorMessage: '', retry: vi.fn() }),
 }));
+
+function renderRouter(route: string | { pathname: string; state?: unknown }) {
+  return renderWithProviders(
+    <>
+      <RootRouter />
+      <LocationProbe />
+    </>,
+    { route },
+  );
+}
+
+// O <header> do Page também conta como banner no jsdom: o do site é o primeiro
+const siteHeader = () => screen.getAllByRole('banner')[0];
+const locationState = () => JSON.parse(screen.getByTestId('location-state').textContent ?? 'null') as unknown;
 
 describe('RootRouter', () => {
   beforeEach(() => {
@@ -19,48 +36,122 @@ describe('RootRouter', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Carregando sessão');
   });
 
-  it.each([
-    ['/', 'Entrar'],
-    ['/agenda', 'Entrar'],
-    ['/entrar', 'Entrar'],
-    ['/criar-conta', 'Criar conta'],
-    ['/esqueci-senha', 'Recuperar senha'],
-    // Sem o e-mail da etapa 1 (URL direta) e sem a concessão em memória (recarregou): recomeça pela etapa 1
-    ['/esqueci-senha/codigo', 'Recuperar senha'],
-    ['/esqueci-senha/nova-senha', 'Recuperar senha'],
-  ])('sem sessao, %s mostra a pagina %s', (route, title) => {
-    useSessionStore.getState().clearSession();
-    renderWithProviders(<RootRouter />, { route });
+  describe('visitante (sem sessao)', () => {
+    beforeEach(() => {
+      useSessionStore.getState().clearSession();
+    });
 
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    it.each([
+      ['/', 'Início'],
+      ['/explorar', 'Explorar'],
+    ])('%s abre %s dentro do layout do site, sem convite de pagina', (route, title) => {
+      renderRouter(route);
+
+      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument();
+      expect(within(siteHeader()).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['/agenda', 'Agenda', LOGIN_PROMPT_COPY.agenda],
+      ['/pets', 'Meus pets', LOGIN_PROMPT_COPY.pets],
+      ['/conta', 'Conta', LOGIN_PROMPT_COPY.account],
+      ['/confirmar-email', 'Confirmar e-mail', LOGIN_PROMPT_COPY.verifyEmail],
+    ])('%s mantem o h1 %s e mostra o convite com o motivo', (route, title, message) => {
+      renderRouter(route);
+      const main = screen.getByRole('main');
+
+      expect(within(main).getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      expect(within(main).getByRole('heading', { level: 2, name: LOGIN_PROMPT_TITLE })).toBeInTheDocument();
+      expect(within(main).getByText(message)).toBeInTheDocument();
+      expect(within(main).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar');
+      expect(within(main).getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/criar-conta');
+      expect(within(main).queryByText('Em breve')).not.toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['Entrar', '/entrar'],
+      ['Criar conta', '/criar-conta'],
+    ])('o %s do convite leva a pagina atual (caminho + busca) no estado', async (name, pathname) => {
+      renderRouter('/pets?aba=2');
+
+      await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name }));
+
+      expect(screen.getByTestId('pathname')).toHaveTextContent(pathname);
+      expect(locationState()).toEqual({ from: '/pets?aba=2' });
+    });
+
+    it.each([
+      ['/entrar', 'Entrar'],
+      ['/criar-conta', 'Criar conta'],
+      ['/esqueci-senha', 'Recuperar senha'],
+      // Sem o e-mail da etapa 1 (URL direta) e sem a concessão em memória (recarregou): recomeça pela etapa 1
+      ['/esqueci-senha/codigo', 'Recuperar senha'],
+      ['/esqueci-senha/nova-senha', 'Recuperar senha'],
+    ])('%s mostra a pagina %s (fora do layout do site)', (route, title) => {
+      renderRouter(route);
+
+      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      expect(screen.queryByRole('navigation', { name: 'Abas' })).not.toBeInTheDocument();
+    });
+
+    it('recarregar a nova senha avisa que precisa de um novo codigo', () => {
+      renderRouter('/esqueci-senha/nova-senha');
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Por segurança, peça um novo código para redefinir a senha.');
+    });
+
+    it('caminho desconhecido vai para o Inicio (replace)', () => {
+      renderRouter('/qualquer');
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+      expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/$/);
+    });
   });
 
-  it.each([
-    ['/', 'Início'],
-    ['/explorar', 'Explorar'],
-    ['/agenda', 'Agenda'],
-    ['/pets', 'Meus pets'],
-    ['/conta', 'Conta'],
-  ])('com sessao, %s abre %s dentro do layout do site', (route, title) => {
-    useSessionStore.getState().setSession('access-1');
-    renderWithProviders(<RootRouter />, { route });
+  describe('com sessao', () => {
+    beforeEach(() => {
+      useSessionStore.getState().setSession('access-1');
+    });
 
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument();
-  });
+    it.each([
+      ['/', 'Início'],
+      ['/explorar', 'Explorar'],
+      ['/agenda', 'Agenda'],
+      ['/pets', 'Meus pets'],
+      ['/conta', 'Conta'],
+    ])('%s abre %s dentro do layout do site, sem convite', (route, title) => {
+      renderRouter(route);
 
-  it('sem sessao, recarregar a nova senha avisa que precisa de um novo codigo', () => {
-    useSessionStore.getState().clearSession();
-    renderWithProviders(<RootRouter />, { route: '/esqueci-senha/nova-senha' });
+      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: LOGIN_PROMPT_TITLE })).not.toBeInTheDocument();
+      expect(within(siteHeader()).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    });
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Por segurança, peça um novo código para redefinir a senha.');
-  });
+    it.each(['/entrar', '/criar-conta', '/qualquer', '/esqueci-senha', '/esqueci-senha/codigo', '/esqueci-senha/nova-senha'])(
+      '%s vai para o Inicio',
+      (route) => {
+        renderRouter(route);
 
-  it.each(['/entrar', '/criar-conta', '/qualquer', '/esqueci-senha', '/esqueci-senha/codigo', '/esqueci-senha/nova-senha'])('com sessao, %s vai para o Inicio', (route) => {
-    useSessionStore.getState().setSession('access-1');
-    renderWithProviders(<RootRouter />, { route });
+        expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+        expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/$/);
+      },
+    );
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    it.each([
+      [{ from: '/pets' }, '/pets', 'Meus pets'],
+      [{ from: '/agenda?dia=2026-12-20' }, '/agenda', 'Agenda'],
+      [{ from: '//evil.com' }, '/', 'Início'],
+      [{ from: '/confirmar-email' }, '/', 'Início'],
+    ])('/entrar com estado %j vai para %s', (state, pathname, title) => {
+      renderRouter({ pathname: '/entrar', state });
+
+      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      expect(screen.getByTestId('pathname')).toHaveTextContent(new RegExp(`^${pathname}$`));
+    });
   });
 });

@@ -1,15 +1,16 @@
-import { screen, waitFor } from '@testing-library/react';
+import { renderHook, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 
 import { ApiError } from '@/data/datasource/api-error';
 import { sessionRepository } from '@/data/repository/session-repository';
-import {
-  SESSION_EXPIRED_NOTICE,
-  useLoginForm,
-} from '@/modules/auth/controllers/use-login-form';
+import { useLoginForm } from '@/modules/auth/controllers/use-login-form';
 import { authApiRepository } from '@/modules/auth/data/repository/auth-api-repository';
 import { LoginForm } from '@/modules/auth/presentation/components/LoginForm/LoginForm';
+import { SESSION_EXPIRED_NOTICE } from '@/shared/helpers/session-end-messages';
 import { initialSessionState, useSessionStore } from '@/store/use-session-store';
+import { createTestClient, makeWrapper } from '@/test/support/query-client';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 
 vi.mock('@/data/repository/session-repository');
@@ -189,5 +190,25 @@ describe('useLoginForm', () => {
     await waitFor(() => expect(sessionRepository.startSession).toHaveBeenCalled());
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(useSessionStore.getState().endReason).toBeNull();
+  });
+
+  // WC-016: a origem (validada) vai para o link "Criar conta"; e-mail e aviso continuam lidos do mesmo estado
+  it.each([
+    [{ from: '/agenda', email: 'ana@petapp.local' }, { from: '/agenda' }],
+    [{ from: '/conta?aba=enderecos' }, { from: '/conta?aba=enderecos' }],
+    [{ from: '/confirmar-email' }, {}],
+    [{ from: 'https://evil.com/pets' }, {}],
+    [null, {}],
+  ])('returnState de %j → %j', (state, expected) => {
+    const QueryWrapper = makeWrapper(createTestClient());
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryWrapper>
+        <MemoryRouter initialEntries={[{ pathname: '/entrar', state }]}>{children}</MemoryRouter>
+      </QueryWrapper>
+    );
+
+    const { result } = renderHook(() => useLoginForm(), { wrapper });
+
+    expect(result.current.returnState).toEqual(expected);
   });
 });

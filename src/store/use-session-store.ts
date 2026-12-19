@@ -26,3 +26,6 @@ export const useSessionStore = create<SessionState>()((set) => ({
   clearSession: (reason = null) => set({ status: 'unauthenticated', accessToken: null, endReason: reason }),
   dismissEndReason: () => set({ endReason: null }),
 }));
+
+// Guarda e telas do visitante (WC-016): só 'authenticated' tem conta; 'unknown' (boot) e 'unauthenticated' não
+export const selectIsAuthenticated = (state: Pick<SessionState, 'status'>): boolean => state.status === 'authenticated';

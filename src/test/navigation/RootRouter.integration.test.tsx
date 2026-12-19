@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router';
 
@@ -11,7 +11,10 @@ import { authHttpClient } from '@/data/datasource/auth-http-client';
 import { httpClient } from '@/data/datasource/http-client';
 import { REFRESH_TOKEN_KEY, tokenStorage } from '@/data/datasource/token-storage';
 import { RootRouter } from '@/navigation/RootRouter';
+import { SESSION_EXPIRED_NOTICE } from '@/shared/helpers/session-end-messages';
 import { useSessionStore } from '@/store/use-session-store';
+import { BudgetHarness } from '@/test/support/budget-harness';
+import { LocationProbe } from '@/test/support/location-probe';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 import { expectNoSecretsInMutationCache } from '@/test/support/mutation-cache';
 import { customerMeDto, resetSession, tokenResponseDto } from '@/test/support/session';
@@ -50,6 +53,30 @@ const RESET_SENT_MESSAGE = 'Se o e-mail estiver cadastrado, enviaremos um códig
 const RESET_TOKEN = 'Zb3kQ9vX1m0pL7sT2wYc8RfHn4uJ6aEdGqKiOoBtVy5';
 const RESET_CODE = '012345';
 const NEW_PASSWORD = 'nova-senha-123';
+
+// O <header> do Page também conta como banner no jsdom: o do site é o primeiro
+const siteHeader = () => screen.getAllByRole('banner')[0];
+
+// RootRouter (+ limpeza do cache no fim da sessão, como o App) com a sonda de URL/estado
+function renderSite(route: string) {
+  return renderWithProviders(
+    <>
+      <BudgetHarness />
+      <LocationProbe />
+    </>,
+    { client: createQueryClient(), route },
+  );
+}
+
+async function fillRegister() {
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText('Nome'), 'Ana Souza');
+  await user.type(screen.getByLabelText('E-mail'), 'cliente@petapp.local');
+  await user.type(screen.getByLabelText('Celular'), '11987654321');
+  await user.type(screen.getAllByLabelText('Senha')[0], 'senha-123');
+  await user.type(screen.getByLabelText('Confirmar senha'), 'senha-123');
+  await user.click(screen.getByRole('button', { name: 'Criar conta' }));
+}
 
 async function login() {
   const user = userEvent.setup();
@@ -111,11 +138,13 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     });
   });
 
-  it('deve voltar ao login sem requisicoes quando outra aba remove o refresh token', async () => {
+  it('outra aba remove o refresh token: vira visitante no Inicio, sem requisicoes', async () => {
     const requests = installAdapter(route(customerMeDto));
-    renderWithProviders(<RootRouter />, { client: createQueryClient() });
+    renderSite('/entrar');
     await login();
     await screen.findByText('Olá, Ana!');
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Abas' })).getByRole('link', { name: 'Pets' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Meus pets' })).toBeInTheDocument();
     const before = requests.length;
 
     act(() => {
@@ -130,8 +159,134 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
       );
     });
 
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Entrar' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/$/));
+    expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    expect(within(siteHeader()).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+    expect(screen.queryByText('Olá, Ana!')).not.toBeInTheDocument();
+    // Sem motivo (não expirou): nenhum aviso
+    expect(screen.queryByText(SESSION_EXPIRED_NOTICE)).not.toBeInTheDocument();
     expect(requests).toHaveLength(before);
+  });
+
+  // WC-016: modo visitante e volta à página de origem
+  it('visitante em /pets entra pelo convite e volta para /pets', async () => {
+    const requests = installAdapter(route(customerMeDto));
+    renderSite('/pets');
+    expect(requests).toHaveLength(0);
+
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Entrar' })).toBeInTheDocument();
+    await login();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Meus pets' })).toBeInTheDocument();
+    expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/pets$/);
+    expect(screen.getByText('Em breve')).toBeInTheDocument();
+    expect(within(siteHeader()).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    // /entrar foi trocado (replace): Voltar leva à página anterior ao convite, não ao formulário
+    await userEvent.click(screen.getByRole('button', { name: 'Voltar (teste)' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Meus pets' })).toBeInTheDocument();
+  });
+
+  it('visitante cria a conta pelo convite: Confirmar e-mail e "Agora nao" voltam a origem', async () => {
+    installAdapter(route({ ...customerMeDto, email_verified: false }));
+    renderSite('/agenda');
+
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Criar conta' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Criar conta' })).toBeInTheDocument();
+    await fillRegister();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Confirmar e-mail' })).toBeInTheDocument();
+    expect(await screen.findByText('cliente@petapp.local')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Agora não' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeInTheDocument();
+    expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/agenda$/);
+  });
+
+  it('Entrar ↔ Criar conta pelos links do rodape mantem a origem', async () => {
+    installAdapter(route(customerMeDto));
+    renderSite('/conta');
+    const user = userEvent.setup();
+
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }));
+    await user.click(await screen.findByRole('link', { name: 'Criar conta' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Criar conta' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Entrar' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Entrar' })).toBeInTheDocument();
+    await login();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Conta' })).toBeInTheDocument();
+    expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/conta$/);
+  });
+
+  it('cadastro com login automatico recusado volta a Entrar com a origem; entrar leva a ela', async () => {
+    const reply = route(customerMeDto);
+    let loginAttempts = 0;
+    installAdapter((config) => {
+      if (config.url === '/auth/login' && loginAttempts++ === 0) {
+        return { status: 401, data: { error: { code: 'INVALID_CREDENTIALS', message: 'x', details: [] } } };
+      }
+      return reply(config);
+    });
+    renderSite('/pets');
+
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Criar conta' }));
+    await fillRegister();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Entrar' })).toBeInTheDocument();
+    expect(screen.getByLabelText('E-mail')).toHaveValue('cliente@petapp.local');
+    await userEvent.type(screen.getByLabelText('Senha'), 'senha-123');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Meus pets' })).toBeInTheDocument();
+  });
+
+  it('sair em /pets leva ao Inicio como visitante', async () => {
+    const requests = installAdapter(route(customerMeDto));
+    renderSite('/pets');
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }));
+    await login();
+    await screen.findByRole('heading', { level: 1, name: 'Meus pets' });
+
+    await userEvent.click(within(siteHeader()).getByRole('button', { name: 'Sair' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sair' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/$/);
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+    await waitFor(() => expect(requests.map((request) => request.url)).toContain('/auth/logout'));
+    // Visitante no Início: nenhum /me depois de sair
+    const afterLogout = requests.slice(requests.findIndex((request) => request.url === '/auth/logout'));
+    expect(afterLogout.map((request) => request.url)).toEqual(['/auth/logout']);
+  });
+
+  it('refresh recusado: Inicio de visitante com "Sessao expirada" uma vez', async () => {
+    const reply = route(customerMeDto);
+    let meCalls = 0;
+    const requests = installAdapter((config) => {
+      if (config.url === '/me' && meCalls++ === 0) {
+        return { status: 401, data: { error: { code: 'UNAUTHORIZED', message: 'x', details: [] } } };
+      }
+      if (config.url === '/auth/refresh') {
+        return { status: 401, data: { error: { code: 'INVALID_REFRESH_TOKEN', message: 'x', details: [] } } };
+      }
+      return reply(config);
+    });
+    renderSite('/entrar');
+    await login();
+
+    expect(await screen.findByText(SESSION_EXPIRED_NOTICE)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/$/);
+    expect(within(siteHeader()).getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+    expect(useSessionStore.getState().endReason).toBeNull();
+    expect(requests.map((request) => request.url)).toEqual(['/auth/login', '/me', '/auth/refresh']);
+
+    // Uma vez: sair do Início e voltar não repete o aviso
+    const tabs = screen.getByRole('navigation', { name: 'Abas' });
+    await userEvent.click(within(tabs).getByRole('link', { name: 'Agenda' }));
+    await userEvent.click(within(tabs).getByRole('link', { name: 'Início' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    expect(screen.queryByText(SESSION_EXPIRED_NOTICE)).not.toBeInTheDocument();
   });
 
   it('deve redefinir a senha (e-mail, codigo, nova senha) e voltar a Entrar sem deixar segredos', async () => {

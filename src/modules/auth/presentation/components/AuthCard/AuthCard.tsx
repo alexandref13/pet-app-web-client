@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link, type LinkProps } from 'react-router';
 
 import { Logo, BRAND_NAME } from '@/shared/components/Logo/Logo';
 import { useDocumentTitle } from '@/shared/components/Page/use-document-title';
@@ -18,19 +19,27 @@ type AuthCardProps = {
   footer?: ReactNode;
   // Texto visível acima da alternativa (ex.: "Ainda não tem conta?")
   footerLabel?: string;
+  // Destino da marca (< 1024): com ele a marca vira link (ex.: o visitante volta ao Início sem o Voltar do navegador)
+  homeTo?: LinkProps['to'];
 };
 
 // Layout das páginas sem sessão (design v1 · 01 Entrar), com o <main> delas. Coluna única < 1024 (marca, h1,
 // subtítulo, formulário, "ou", alternativa); a partir de 1024 o painel laranja fica à esquerda pela ordem do grid,
 // mas no DOM vem depois do formulário: o h1 é o primeiro título e o painel não tem nada focável nem título.
-export function AuthCard({ title, subtitle, children, footer, footerLabel }: AuthCardProps) {
+export function AuthCard({ title, subtitle, children, footer, footerLabel, homeTo }: AuthCardProps) {
   useDocumentTitle(title);
 
   return (
     <main className={styles.auth}>
       <div className={styles.formColumn}>
-        <div className={styles.logo}>
-          <Logo />
+        <div className={homeTo ? `${styles.logo} ${styles.logoHome}` : styles.logo}>
+          {homeTo ? (
+            <Link to={homeTo} className={styles.home}>
+              <Logo />
+            </Link>
+          ) : (
+            <Logo />
+          )}
         </div>
         <div className={styles.inner}>
           <div className={styles.intro}>

@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 
 import { sessionRepository } from '@/data/repository/session-repository';
 import { SiteLayout } from '@/navigation/SiteLayout/SiteLayout';
+import { initialSessionState, useSessionStore } from '@/store/use-session-store';
+import { LocationProbe } from '@/test/support/location-probe';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 
 vi.mock('@/data/repository/session-repository');
@@ -20,6 +22,7 @@ function renderLayout(route = '/agenda') {
         <Route path="/agenda" element={<h1>Agenda</h1>} />
         <Route path="/conta" element={<h1>Conta</h1>} />
       </Route>
+      <Route path="/entrar" element={<LocationProbe />} />
     </Routes>,
     { route },
   );
@@ -33,6 +36,10 @@ function navLinkNames(name: string): string[] {
 }
 
 describe('SiteLayout', () => {
+  beforeEach(() => {
+    useSessionStore.getState().setSession('access-1');
+  });
+
   it('tem os marcos da página: banner, os dois menus, main e rodapé (contentinfo)', () => {
     renderLayout();
 
@@ -151,6 +158,67 @@ describe('SiteLayout', () => {
   });
 });
 
+// WC-016: visitante vê "Entrar" no lugar de Sair; as 5 abas continuam
+describe('SiteLayout — visitante', () => {
+  beforeEach(() => {
+    useSessionStore.setState({ ...initialSessionState, status: 'unauthenticated' });
+  });
+
+  it('mostra Entrar (com texto visível) e não mostra Sair; as 5 abas continuam', () => {
+    renderLayout('/agenda');
+    const banner = screen.getByRole('banner');
+
+    const signIn = within(banner).getByRole('link', { name: 'Entrar' });
+    expect(signIn).toHaveAttribute('href', '/entrar');
+    expect(signIn).not.toHaveClass('signOutLabel');
+    expect(signIn.querySelector('.signOutLabel')).toBeNull();
+    expect(within(banner).queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument();
+    expect(navLinkNames('Abas')).toEqual(TAB_LABELS);
+  });
+
+  it('Entrar leva a página atual (caminho + busca) como origem', async () => {
+    renderLayout('/conta?aba=enderecos');
+
+    await userEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Entrar' }));
+
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/entrar');
+    expect(JSON.parse(screen.getByTestId('location-state').textContent ?? '')).toEqual({ from: '/conta?aba=enderecos' });
+  });
+
+  it('ao sair, o foco vai para o Entrar que toma o lugar do Sair (nunca para o body)', async () => {
+    useSessionStore.getState().setSession('access-1');
+    vi.mocked(sessionRepository.signOut).mockImplementation(async () => {
+      useSessionStore.getState().clearSession();
+    });
+    renderLayout();
+    const user = userEvent.setup();
+
+    await user.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Sair' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sair' }));
+
+    const signIn = await within(screen.getByRole('banner')).findByRole('link', { name: 'Entrar' });
+    await waitFor(() => expect(signIn).toHaveFocus());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('sair e entrar de novo em outra aba não reabre a confirmação de Sair', async () => {
+    useSessionStore.getState().setSession('access-1');
+    vi.mocked(sessionRepository.signOut).mockImplementation(async () => {
+      useSessionStore.getState().clearSession();
+    });
+    renderLayout('/');
+    const user = userEvent.setup();
+    await user.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Sair' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sair' }));
+    await within(screen.getByRole('banner')).findByRole('link', { name: 'Entrar' });
+
+    act(() => useSessionStore.getState().setSession('access-2'));
+
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
 // jsdom não aplica CSS: as regras de visibilidade por largura (AC) são lidas dos arquivos
 describe('SiteLayout — regras de CSS por largura', () => {
   const read = (name: string) => readFileSync(`src/navigation/SiteLayout/${name}`, 'utf8');
@@ -208,5 +276,12 @@ describe('SiteLayout — regras de CSS por largura', () => {
     expect(readFileSync('src/shared/components/Button/Button.module.css', 'utf8')).toMatch(
       /\.button \{[^}]*min-width: var\(--touch-target\);[^}]*min-height: var\(--button-height\);/,
     );
+  });
+
+  it('Entrar e Sair ficam no mesmo lugar: sem encolher, empurrados para a direita < 768', () => {
+    const header = read('SiteHeader.module.css');
+
+    expect(header).toMatch(/\.sessionAction \{[^}]*flex-shrink: 0;[^}]*margin-inline-start: auto;/);
+    expect(afterMedia(header, 768)).toMatch(/\.sessionAction \{\s*margin-inline-start: 0;/);
   });
 });

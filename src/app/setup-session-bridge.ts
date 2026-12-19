@@ -1,6 +1,6 @@
 import { registerSessionBridge } from '@/data/datasource/session-bridge';
 import { sessionRepository } from '@/data/repository/session-repository';
-import { useSessionStore } from '@/store/use-session-store';
+import { selectIsAuthenticated, useSessionStore } from '@/store/use-session-store';
 
 let isSetUp = false;
 
@@ -12,5 +12,6 @@ export function setupSessionBridge(): void {
     getAccessToken: () => useSessionStore.getState().accessToken,
     refreshSession: sessionRepository.refreshSession,
     clearSession: () => sessionRepository.clearLocalSession('expired'),
+    hasSession: () => selectIsAuthenticated(useSessionStore.getState()),
   });
 }

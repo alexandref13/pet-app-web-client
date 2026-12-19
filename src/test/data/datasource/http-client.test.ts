@@ -1,7 +1,7 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 
-import { ApiError } from '@/data/datasource/api-error';
-import { httpClient } from '@/data/datasource/http-client';
+import { ApiError, SESSION_REQUIRED } from '@/data/datasource/api-error';
+import { httpClient, SESSION_REQUIRED_MESSAGE } from '@/data/datasource/http-client';
 import { registerSessionBridge, type SessionBridge } from '@/data/datasource/session-bridge';
 
 function errorResponse(config: InternalAxiosRequestConfig, status: number, code: string): AxiosError {
@@ -206,6 +206,70 @@ describe('httpClient', () => {
 
       expect(bridge.refreshSession).not.toHaveBeenCalled();
       expect(sentTokens).toEqual(['Bearer old', 'Bearer new']);
+    });
+  });
+
+  // WC-016: visitante (hasSession false) nunca chega à rede numa rota protegida
+  describe('visitante', () => {
+    let bridge: SessionBridge;
+    let adapterCalls: InternalAxiosRequestConfig[];
+
+    beforeEach(() => {
+      adapterCalls = [];
+      bridge = {
+        getAccessToken: () => null,
+        refreshSession: vi.fn(async () => undefined),
+        clearSession: vi.fn(async () => undefined),
+        hasSession: () => false,
+      };
+      registerSessionBridge(bridge);
+      httpClient.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+        adapterCalls.push(config);
+        return okResponse(config);
+      };
+    });
+
+    it.each([
+      ['get', '/me'],
+      ['get', '/me/pets'],
+      ['post', '/me/appointments'],
+      ['get', '/products/x/reviews'],
+    ] as const)('rota protegida (%s %s) rejeita SESSION_REQUIRED sem rede, refresh nem limpeza', async (method, url) => {
+      const error: unknown = await httpClient.request({ method, url }).catch((reason: unknown) => reason);
+
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ status: null, code: SESSION_REQUIRED, message: SESSION_REQUIRED_MESSAGE });
+      expect(adapterCalls).toHaveLength(0);
+      expect(bridge.refreshSession).not.toHaveBeenCalled();
+      expect(bridge.clearSession).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['get', '/stores'],
+      ['get', '/stores/b6d9a3f0-2c1e-4f7a-9d3b-1a2b3c4d5e6f/services'],
+      ['post', '/auth/login'],
+    ] as const)('rota publica (%s %s) vai a rede sem Authorization', async (method, url) => {
+      await httpClient.request({ method, url });
+
+      expect(adapterCalls).toHaveLength(1);
+      expect(authorizationOf(adapterCalls[0])).toBeUndefined();
+    });
+
+    it('ponte sem hasSession mantem o comportamento antigo (vai a rede)', async () => {
+      registerSessionBridge({ ...bridge, hasSession: undefined, getAccessToken: () => 'old' });
+
+      await httpClient.get('/me');
+
+      expect(adapterCalls).toHaveLength(1);
+      expect(authorizationOf(adapterCalls[0])).toBe('Bearer old');
+    });
+
+    it('com sessao (hasSession true) a rota protegida segue com Bearer', async () => {
+      registerSessionBridge({ ...bridge, hasSession: () => true, getAccessToken: () => 'old' });
+
+      await httpClient.get('/me');
+
+      expect(authorizationOf(adapterCalls[0])).toBe('Bearer old');
     });
   });
 

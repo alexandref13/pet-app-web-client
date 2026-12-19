@@ -3,6 +3,8 @@ export type SessionBridge = {
   getAccessToken: () => string | null;
   refreshSession: () => Promise<void>;
   clearSession: () => Promise<void>;
+  // Há sessão autenticada? Ausente = comportamento antigo (sem guarda de visitante)
+  hasSession?: () => boolean;
 };
 
 let currentBridge: SessionBridge | null = null;

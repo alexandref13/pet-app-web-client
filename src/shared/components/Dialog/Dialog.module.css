@@ -35,3 +35,36 @@
   border-block: 0;
   border-inline-end: 0;
 }
+
+/* Folha inferior (design v1 base.css .sheet, mobile-first): largura toda, encostada embaixo, cantos de cima
+   arredondados, rola por dentro e o fim respeita a área segura (barra do iPhone). ≥ 768 vira a caixa centralizada. */
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 90dvh;
+  margin: auto 0 0;
+  padding: var(--space-6) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-bg-surface-overlay);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  overflow-wrap: break-word;
+}
+
+.sheet::backdrop {
+  background: var(--color-overlay);
+}
+
+/* 768 (literal de breakpoints.ts): mesma caixa do .dialog, centralizada */
+@media (min-width: 768px) {
+  .sheet {
+    width: min(var(--dialog-form-width), calc(100% - 2 * var(--space-lg)));
+    max-height: calc(100% - 2 * var(--space-lg));
+    margin: auto;
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+}

@@ -17,3 +17,14 @@ Cada task anexa um bloco `## <ID> · AAAA-MM-DD · <status>` com uma linha por f
 - [impl] Sonda de location em teste com `<p data-testid>`, não `<output>` (papel implícito `status` quebra `getByRole('status')`) — `src/test/support/location-probe.tsx`
 - [impl] Contador do OTP com fake timers precisa de `await act(() => vi.advanceTimersByTimeAsync(…))` — `src/test/modules/auth/controllers/use-reset-code-form.test.tsx`
 - [qa] 🟢 Voltar do passo 3 ao 1 mantém o grant em memória (Avançar reabre o passo 3 por até 10 min); candidato a `clearGrant()` ao montar o passo 1 — `src/modules/auth/controllers/use-new-password-form.ts`
+
+## WC-016 · 2026-12-19 · APPROVED (1 round, QA opus)
+- [impl] Árvore única de rotas: `GuestOnly` (entrar, criar conta, `/esqueci-senha*`) renderiza `AfterSignInRedirect` no lugar; `RequireAccount` troca o conteúdo da página pelo `LoginPrompt`; `PublicRoutes`/`PrivateRoutes` não existem mais — `src/navigation/RootRouter.tsx`
+- [impl] Visitante = `unauthenticated`; `httpClient` rejeita localmente rota protegida com `SESSION_REQUIRED` quando a ponte expõe `hasSession` (sem refresh/retry) — `src/data/datasource/http-client.ts`
+- [impl] Caminho de volta só em navigation state, validado por `toSafeReturnPath` + `RETURNABLE_PATTERNS` (match exato); páginas novas (WC-003/004/008…) precisam entrar na lista — `src/navigation/return-path.ts`
+- [impl] Ação de conta: `useAccountGate` + `<LoginPromptDialog {...dialogProps} />`; `Dialog variant="sheet"` = sheet < 768 com safe-area, centralizado ≥ 768; `Dialog.descriptionId` liga `aria-describedby` — `src/navigation/use-account-gate.ts`, `src/shared/components/Dialog/Dialog.module.css`
+- [impl] `useGoHomeOnSessionEnd` guarda `navigate` em ref (muda a cada rota) e só reage quando o status sai de `authenticated` — `src/navigation/use-go-home-on-session-end.ts`
+- [impl] Query desabilitada fica `pending`: carregando = `isAuthenticated && me.isPending` — `src/modules/home/controllers/use-home.ts`
+- [impl] jsdom: `<header>` do `Page` também tem papel `banner` (usar o 1º); o stub de `<dialog>` não converte Esc em `cancel` (disparar `new Event('cancel', { cancelable: true })`) — `src/test/navigation/`
+- [qa] 🟢 Sessão expirada no boot fora de `/` deixa o motivo no store e o aviso aparece depois em Início/Entrar — `src/navigation/use-go-home-on-session-end.ts`
+- [orq] Navegador (backend local): sair → Início visitante com foco em "Entrar", 0 requisições depois do logout; Pets visitante → prompt → Entrar → volta para `/pets`; cabeçalho ok em 320/768/1024

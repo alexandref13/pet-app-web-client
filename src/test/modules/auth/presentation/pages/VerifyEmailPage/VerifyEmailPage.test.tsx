@@ -11,15 +11,19 @@ import { customerUser, seedMe, unverifiedUser } from '@/test/support/session';
 
 vi.mock('@/modules/auth/data/repository/auth-api-repository');
 
-function renderPage({ codeJustSent = false, user = unverifiedUser } = {}) {
+type RenderOptions = { codeJustSent?: boolean; user?: typeof unverifiedUser; returnTo?: unknown };
+
+function renderPage({ codeJustSent = false, user = unverifiedUser, returnTo }: RenderOptions = {}) {
   const client = createTestClient();
   seedMe(client, user);
+  const state = codeJustSent || returnTo !== undefined ? { codeJustSent, returnTo } : null;
   renderWithProviders(
     <Routes>
       <Route path="/confirmar-email" element={<VerifyEmailPage />} />
       <Route path="/" element={<h1>Início</h1>} />
+      <Route path="/pets" element={<h1>Meus pets</h1>} />
     </Routes>,
-    { client, route: { pathname: '/confirmar-email', state: codeJustSent ? { codeJustSent: true } : null } },
+    { client, route: { pathname: '/confirmar-email', state } },
   );
   return client;
 }
@@ -83,7 +87,7 @@ describe('VerifyEmailPage', () => {
     expect(authApiRepository.confirmEmail).toHaveBeenCalledWith({ email: 'cliente@petapp.local', code: '012345' });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['me'] });
 
-    await user.click(screen.getByRole('button', { name: 'Ir para o início' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
   });
 
@@ -215,4 +219,32 @@ describe('VerifyEmailPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
   });
+
+  // WC-016: a página de origem do cadastro (estado returnTo, validado) é o destino de "Agora não" e "Continuar"
+  it('"Agora nao" volta a pagina de origem do cadastro', async () => {
+    renderPage({ codeJustSent: true, returnTo: '/pets' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Agora não' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Meus pets' })).toBeInTheDocument();
+  });
+
+  it('"Continuar" depois de confirmar volta a pagina de origem do cadastro', async () => {
+    renderPage({ user: customerUser, returnTo: '/pets' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Meus pets' })).toBeInTheDocument();
+  });
+
+  it.each(['//evil.com/pets', 'https://evil.com/pets', '/entrar', 42])(
+    'origem invalida (%s) e ignorada: vai ao Inicio',
+    async (returnTo) => {
+      renderPage({ returnTo });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Agora não' }));
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    },
+  );
 });

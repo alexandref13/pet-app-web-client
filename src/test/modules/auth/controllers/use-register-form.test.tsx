@@ -16,17 +16,22 @@ vi.mock('@/modules/auth/data/repository/auth-api-repository');
 const tokens = { accessToken: 'a', refreshToken: 'r', expiresInSeconds: 1, refreshExpiresInSeconds: 2 };
 
 function LoginProbe() {
-  const state = useLocation().state as { email?: string; notice?: string } | null;
-  return <p>login: {state?.email} | {state?.notice}</p>;
+  const state = useLocation().state as { email?: string; notice?: string; from?: string } | null;
+  return (
+    <>
+      <p>login: {state?.email} | {state?.notice}</p>
+      <p data-testid="from">{state?.from ?? 'sem origem'}</p>
+    </>
+  );
 }
 
-function renderRegister() {
+function renderRegister(state: unknown = null) {
   return renderWithProviders(
     <Routes>
       <Route path="/criar-conta" element={<RegisterPage />} />
       <Route path="/entrar" element={<LoginProbe />} />
     </Routes>,
-    { route: '/criar-conta' },
+    { route: { pathname: '/criar-conta', state } },
   );
 }
 
@@ -94,6 +99,23 @@ describe('useRegisterForm (via RegisterPage)', () => {
 
     expect(await screen.findByText(`login: ana@petapp.local | ${notice}`)).toBeInTheDocument();
     expect(useEmailVerificationPromptStore.getState().isPending).toBe(false);
+  });
+
+  // WC-016: a página de origem do visitante sobrevive à volta para Entrar
+  it.each([
+    [{ from: '/pets?aba=2' }, '/pets?aba=2'],
+    [{ from: '//evil.com' }, 'sem origem'],
+    [null, 'sem origem'],
+  ])('login automatico que falha leva a origem valida para entrar (%j)', async (state, expected) => {
+    vi.mocked(authApiRepository.register).mockResolvedValue();
+    vi.mocked(authApiRepository.login).mockRejectedValue(new ApiError({ status: 401, code: 'INVALID_CREDENTIALS', message: 'x' }));
+    renderRegister(state);
+    const user = await fillValid();
+
+    await user.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+    expect(await screen.findByText(`login: ana@petapp.local | ${EXISTING_ACCOUNT_NOTICE}`)).toBeInTheDocument();
+    expect(screen.getByTestId('from')).toHaveTextContent(expected);
   });
 
   it('deve mostrar o 422 do backend no campo e focar nele', async () => {
