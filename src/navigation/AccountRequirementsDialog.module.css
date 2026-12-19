@@ -1,0 +1,92 @@
+/* Checklist "Antes de continuar" (design v1 frame 12). Mobile-first: folha inferior (Dialog variant="sheet", com a
+   área segura e rolagem por dentro), botões empilhados na largura toda e sem o X (fecham Esc e "Agora não").
+   ≥ 768: caixa centralizada, botões em linha alinhados ao fim e o X no canto. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+}
+
+.summary {
+  color: var(--color-text);
+  font: var(--font-label);
+}
+
+.reload {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font: var(--font-body-sm);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+/* Só ≥ 768 (o design mostra o X a partir de md); no celular a folha fecha por "Agora não" e Esc */
+.close {
+  display: none;
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .reload {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  /* O título nunca corre por baixo do X: reserva a largura do botão (44) + a distância dele à borda (12), menos o
+     respiro do diálogo (24), e mais um vão de 8 */
+  .title {
+    padding-inline-end: calc(var(--touch-target) + var(--space-3) - var(--space-lg) + var(--space-2));
+  }
+
+  /* Ancorado no <dialog> (posicionado na camada superior), no canto de cima, fora do fluxo do texto */
+  .close {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .close:hover {
+    background: var(--color-bg-hover);
+  }
+}

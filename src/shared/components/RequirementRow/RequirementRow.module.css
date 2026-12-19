@@ -1,0 +1,75 @@
+/* Design v1 frame 12 (base.css .li + .ico-tile). Mobile-first: quadrado | texto, e o link quebra para a linha de
+   baixo, alinhado ao texto (alvo ≥ 44 px: o ButtonLink tem min-height de 48). ≥ 768 o link volta para a direita. */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  align-items: start;
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-tile-size);
+  height: var(--icon-tile-size);
+  border-radius: var(--radius-md);
+}
+
+.done {
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
+}
+
+.pending {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.title {
+  color: var(--color-text);
+  font: var(--font-label);
+}
+
+.description {
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+.status {
+  display: flex;
+}
+
+/* < 768: segunda linha da grade, na coluna do texto */
+.action {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* 768 (literal de breakpoints.ts): link na terceira coluna, centrado na linha */
+@media (min-width: 768px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .action {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

@@ -2,6 +2,7 @@ import { isApiError } from '@/data/datasource/api-error';
 
 // Códigos do backend usados pelos controllers (reexportados para não importar de data/datasource)
 export {
+  ACCOUNT_REQUIREMENTS_NOT_MET,
   ADDRESS_LIMIT_REACHED,
   ADDRESS_NOT_FOUND,
   EMAIL_ALREADY_IN_USE,

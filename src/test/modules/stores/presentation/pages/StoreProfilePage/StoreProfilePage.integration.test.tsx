@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 
 import { createQueryClient } from '@/app/query-client';
 import { ApiError } from '@/data/datasource/api-error';
+import { meRepository } from '@/data/repository/me-repository';
 import { storesDatasource } from '@/modules/stores/data/datasource/stores-datasource';
 import type { StoreProfileDto } from '@/modules/stores/data/dtos/store-dto';
 import { storesKeys } from '@/modules/stores/data/queries/stores-keys';
@@ -13,7 +14,8 @@ import { LOGIN_PROMPT_COPY, LOGIN_PROMPT_TITLE } from '@/shared/helpers/login-pr
 import { initialSessionState, useSessionStore } from '@/store/use-session-store';
 import { BACK_LABEL, LocationProbe } from '@/test/support/location-probe';
 import { renderWithProviders } from '@/test/support/render-with-providers';
-import { seedMe } from '@/test/support/session';
+import { PET_ID } from '@/test/support/pets';
+import { customerUser, seedMe } from '@/test/support/session';
 import {
   bareStoreProfileDto,
   makeServiceDto,
@@ -128,6 +130,9 @@ describe('Perfil da loja (integração com datasource falso)', () => {
 
   it('com sessão: Agendar navega para o agendamento (placeholder até a WC-005)', async () => {
     signIn();
+    // Conta sem pendências: o agendamento confere o /me ao abrir (WC-006) e segue para o placeholder
+    const getMe = vi.spyOn(meRepository, 'get').mockResolvedValue({ ...customerUser, petIds: [PET_ID] });
+    onTestFinished(() => getMe.mockRestore());
     renderSite();
     const user = userEvent.setup();
 
@@ -136,7 +141,7 @@ describe('Perfil da loja (integração com datasource falso)', () => {
     expect(screen.getByTestId('pathname')).toHaveTextContent(`${STORE_PATH}/agendar`);
     expect(screen.getByTestId('search')).toHaveTextContent(BOOKING_SEARCH);
     expect(await findTitle('Agendar')).toBeInTheDocument();
-    expect(within(main()).getByText('Em breve')).toBeInTheDocument();
+    expect(await within(main()).findByText('Em breve')).toBeInTheDocument();
   });
 
   it('visitante: Agendar abre o convite (motivo booking) sem trocar a URL; Entrar leva a loja como origem', async () => {

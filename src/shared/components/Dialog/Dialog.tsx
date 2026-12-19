@@ -15,6 +15,8 @@ type DialogProps = {
   onClose: () => void;
   // h2 do título; quando informado vira alvo de foco (tabIndex -1), ex.: vista de sucesso
   titleRef?: RefObject<HTMLHeadingElement | null>;
+  // Classe extra do h2 (ex.: espaço para um botão de fechar posicionado no canto)
+  titleClassName?: string;
   // Ocupado (enviando): Esc não fecha
   isCloseBlocked?: boolean;
   // Clique no fundo escurecido (fora da caixa) fecha; padrão: não (só Esc e os botões do conteúdo)
@@ -43,6 +45,7 @@ export function Dialog({
   descriptionId,
   onClose,
   titleRef,
+  titleClassName,
   isCloseBlocked = false,
   closeOnBackdropClick = false,
   initialFocusRef,
@@ -119,7 +122,12 @@ export function Dialog({
       {/* Conteúdo só existe com o diálogo aberto: nada de cópia escondida no DOM (ex.: senha temporária) */}
       {isOpen ? (
         <>
-          <h2 id={titleId} ref={titleRef} tabIndex={titleRef ? -1 : undefined} className={styles.title}>
+          <h2
+            id={titleId}
+            ref={titleRef}
+            tabIndex={titleRef ? -1 : undefined}
+            className={titleClassName ? `${styles.title} ${titleClassName}` : styles.title}
+          >
             {title}
           </h2>
           {children}

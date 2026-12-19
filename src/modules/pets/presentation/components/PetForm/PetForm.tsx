@@ -14,6 +14,8 @@ import styles from './PetForm.module.css';
 type PetFormProps = PetFormController & {
   // Para onde "Cancelar" leva (lista no cadastro, ficha na edição)
   cancelTo: string;
+  // Estado de navegação do "Cancelar" (ex.: volta ao checklist de pendências com o resume, WC-006)
+  cancelState?: unknown;
 };
 
 // Uma coluna no celular; Nome e Raça lado a lado a partir de 1024. As ações ficam no fluxo da página (nunca fixas):
@@ -36,6 +38,7 @@ export function PetForm({
   removePhoto,
   photoButtonRef,
   cancelTo,
+  cancelState,
 }: PetFormProps) {
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-labelledby="page-title">
@@ -83,7 +86,7 @@ export function PetForm({
       />
       <div className={styles.actions}>
         <Button type="submit" label="Salvar" isLoading={isSubmitting} />
-        <ButtonLink to={cancelTo} label="Cancelar" variant="secondary" />
+        <ButtonLink to={cancelTo} state={cancelState} label="Cancelar" variant="secondary" />
       </div>
     </form>
   );

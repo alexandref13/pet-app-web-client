@@ -163,6 +163,8 @@
   --icon-size-lg: 24px;
   --logo-mark-size: 32px;
   --empty-icon-size: 52px;
+  /* Quadrado do ícone nas linhas de pendência (design v1 base.css .ico-tile) */
+  --icon-tile-size: 40px;
   --header-control-height: 40px;
   --content-max-width: 1200px;
   --focus-ring-width: 3px;

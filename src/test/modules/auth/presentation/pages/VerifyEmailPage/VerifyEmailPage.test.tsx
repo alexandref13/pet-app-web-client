@@ -5,28 +5,36 @@ import { Route, Routes } from 'react-router';
 import { ApiError } from '@/data/datasource/api-error';
 import { authApiRepository } from '@/modules/auth/data/repository/auth-api-repository';
 import { VerifyEmailPage } from '@/modules/auth/presentation/pages/VerifyEmailPage/VerifyEmailPage';
+import type { RequirementsResume } from '@/navigation/requirements-return';
+import { LocationProbe } from '@/test/support/location-probe';
 import { createTestClient } from '@/test/support/query-client';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 import { customerUser, seedMe, unverifiedUser } from '@/test/support/session';
 
 vi.mock('@/modules/auth/data/repository/auth-api-repository');
 
-type RenderOptions = { codeJustSent?: boolean; user?: typeof unverifiedUser; returnTo?: unknown };
+type RenderOptions = { codeJustSent?: boolean; user?: typeof unverifiedUser; returnTo?: unknown; state?: unknown };
 
-function renderPage({ codeJustSent = false, user = unverifiedUser, returnTo }: RenderOptions = {}) {
+function renderPage({ codeJustSent = false, user = unverifiedUser, returnTo, state: rawState }: RenderOptions = {}) {
   const client = createTestClient();
   seedMe(client, user);
-  const state = codeJustSent || returnTo !== undefined ? { codeJustSent, returnTo } : null;
+  const state = rawState ?? (codeJustSent || returnTo !== undefined ? { codeJustSent, returnTo } : null);
   renderWithProviders(
-    <Routes>
-      <Route path="/confirmar-email" element={<VerifyEmailPage />} />
-      <Route path="/" element={<h1>Início</h1>} />
-      <Route path="/pets" element={<h1>Meus pets</h1>} />
-    </Routes>,
+    <>
+      <Routes>
+        <Route path="/confirmar-email" element={<VerifyEmailPage />} />
+        <Route path="/" element={<h1>Início</h1>} />
+        <Route path="/pets" element={<h1>Meus pets</h1>} />
+        <Route path="/lojas/:storeId/agendar" element={<h1>Agendar</h1>} />
+      </Routes>
+      <LocationProbe />
+    </>,
     { client, route: { pathname: '/confirmar-email', state } },
   );
   return client;
 }
+
+const locationState = () => JSON.parse(screen.getByTestId('location-state').textContent ?? 'null') as unknown;
 
 const box = (position: number) => screen.getByRole('textbox', { name: `Dígito ${position} de 6` });
 const codeGroup = () => screen.getByRole('group', { name: 'Código de verificação' });
@@ -247,4 +255,55 @@ describe('VerifyEmailPage', () => {
       expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
     },
   );
+
+  // WC-006: aberta por uma linha do checklist de pendências, volta ao agendamento com o resume (o checklist reabre)
+  describe('volta ao checklist de pendencias', () => {
+    const BOOKING_PATH = '/lojas/5e110000-0000-4000-8000-000000000001/agendar?servico=7c1d0000-0000-4000-8000-000000000002';
+    const resume: RequirementsResume = {
+      action: 'booking',
+      items: ['email', 'pet'],
+      others: [],
+      leftAt: 1_766_000_005_000,
+      selection: { serviceId: '7c1d0000-0000-4000-8000-000000000002' },
+    };
+
+    it('abre sem reenviar o codigo (reenvio liberado) e "Agora nao" volta ao agendamento com o resume', async () => {
+      renderPage({ state: { returnTo: BOOKING_PATH, resume } });
+
+      expect(screen.getByRole('button', { name: 'Reenviar código' })).toBeEnabled();
+      await userEvent.click(screen.getByRole('button', { name: 'Agora não' }));
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
+      expect(`${screen.getByTestId('pathname').textContent}${screen.getByTestId('search').textContent}`).toBe(BOOKING_PATH);
+      expect(locationState()).toEqual({ requirementsResume: resume });
+      expect(authApiRepository.resendVerificationCode).not.toHaveBeenCalled();
+    });
+
+    it('"Continuar" depois de confirmar volta ao agendamento com o resume', async () => {
+      renderPage({ user: customerUser, state: { returnTo: BOOKING_PATH, resume } });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
+      expect(locationState()).toEqual({ requirementsResume: resume });
+    });
+
+    it('resume adulterado: volta ao returnTo valido sem reabrir nada', async () => {
+      renderPage({ state: { returnTo: BOOKING_PATH, resume: { ...resume, items: ['address'] } } });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Agora não' }));
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
+      expect(locationState()).toBeNull();
+    });
+
+    it('returnTo fora da lista: vai ao Inicio, sem resume', async () => {
+      renderPage({ state: { returnTo: '/entrar', resume } });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Agora não' }));
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+      expect(locationState()).toBeNull();
+    });
+  });
 });

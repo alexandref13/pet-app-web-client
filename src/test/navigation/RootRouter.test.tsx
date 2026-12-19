@@ -1,11 +1,13 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { meRepository } from '@/data/repository/me-repository';
 import { RootRouter } from '@/navigation/RootRouter';
 import { LOGIN_PROMPT_COPY, LOGIN_PROMPT_TITLE } from '@/shared/helpers/login-prompt';
 import { initialSessionState, useSessionStore } from '@/store/use-session-store';
 import { LocationProbe } from '@/test/support/location-probe';
 import { renderWithProviders } from '@/test/support/render-with-providers';
+import { customerUser } from '@/test/support/session';
 
 vi.mock('@/app/use-bootstrap-session', () => ({
   useBootstrapSession: () => ({ isError: false, errorMessage: '', retry: vi.fn() }),
@@ -151,12 +153,15 @@ describe('RootRouter', () => {
       expect(within(siteHeader()).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
     });
 
-    it('agendamento (WC-004): placeholder "Em breve" ate a WC-005, sem convite', () => {
+    it('agendamento (WC-004): placeholder "Em breve" ate a WC-005, sem convite', async () => {
+      // Conta sem pendências: o /me conferido ao abrir (WC-006) libera o placeholder
+      const getMe = vi.spyOn(meRepository, 'get').mockResolvedValue({ ...customerUser, petIds: [PET_ID] });
+      onTestFinished(() => getMe.mockRestore());
       renderRouter(`/lojas/${STORE_ID}/agendar?servico=${PET_ID}`);
       const main = screen.getByRole('main');
 
       expect(within(main).getByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
-      expect(within(main).getByText('Em breve')).toBeInTheDocument();
+      expect(await within(main).findByText('Em breve')).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: LOGIN_PROMPT_TITLE })).not.toBeInTheDocument();
     });
 

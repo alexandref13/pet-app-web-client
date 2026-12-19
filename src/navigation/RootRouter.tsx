@@ -12,6 +12,7 @@ import { VerifyEmailPage } from '@/modules/auth/presentation/pages/VerifyEmailPa
 import { HomePage } from '@/modules/home/presentation/pages/HomePage/HomePage';
 import { useSessionStore } from '@/store/use-session-store';
 
+import { BookingPlaceholderPage } from './BookingPlaceholderPage/BookingPlaceholderPage';
 import { GuestOnly } from './GuestOnly';
 import { lazyPage } from './lazy-page';
 import { paths } from './paths';
@@ -75,12 +76,12 @@ export function RootRouter() {
         <Route path={paths.explore} element={<ExplorePage />} />
         <Route path={paths.storeProfile} element={<StoreProfilePage />} />
         {/* Da conta: o visitante vê o convite no lugar do conteúdo */}
-        {/* Agendar um serviço (?servico=): provisório até a WC-005 */}
+        {/* Agendar um serviço (?servico=): provisório até a WC-005, já com o checklist de pendências (WC-006) */}
         <Route
           path={paths.booking}
           element={
             <RequireAccount title="Agendar" reason="booking">
-              <PlaceholderPage title="Agendar" icon="calendar" />
+              <BookingPlaceholderPage />
             </RequireAccount>
           }
         />
