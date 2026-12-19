@@ -11,6 +11,11 @@ vi.mock('@/app/use-bootstrap-session', () => ({
   useBootstrapSession: () => ({ isError: false, errorMessage: '', retry: vi.fn() }),
 }));
 
+// Páginas de pets (lazy) com sessão: lista vazia, sem rede
+vi.mock('@/modules/pets/data/datasource/pets-datasource', () => ({
+  petsDatasource: { list: vi.fn(async () => []) },
+}));
+
 function renderRouter(route: string | { pathname: string; state?: unknown }) {
   return renderWithProviders(
     <>
@@ -20,6 +25,8 @@ function renderRouter(route: string | { pathname: string; state?: unknown }) {
     { route },
   );
 }
+
+const PET_ID = '3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17';
 
 // O <header> do Page também conta como banner no jsdom: o do site é o primeiro
 const siteHeader = () => screen.getAllByRole('banner')[0];
@@ -58,6 +65,10 @@ describe('RootRouter', () => {
       ['/pets', 'Meus pets', LOGIN_PROMPT_COPY.pets],
       ['/conta', 'Conta', LOGIN_PROMPT_COPY.account],
       ['/confirmar-email', 'Confirmar e-mail', LOGIN_PROMPT_COPY.verifyEmail],
+      // WC-008: o cadastro de pet tem o motivo próprio; ficha e edição usam o de pets
+      ['/pets/novo', 'Cadastrar pet', LOGIN_PROMPT_COPY.petForm],
+      [`/pets/${PET_ID}`, 'Meus pets', LOGIN_PROMPT_COPY.pets],
+      [`/pets/${PET_ID}/editar`, 'Editar pet', LOGIN_PROMPT_COPY.pets],
     ])('%s mantem o h1 %s e mostra o convite com o motivo', (route, title, message) => {
       renderRouter(route);
       const main = screen.getByRole('main');
@@ -122,10 +133,10 @@ describe('RootRouter', () => {
       ['/agenda', 'Agenda'],
       ['/pets', 'Meus pets'],
       ['/conta', 'Conta'],
-    ])('%s abre %s dentro do layout do site, sem convite', (route, title) => {
+    ])('%s abre %s dentro do layout do site, sem convite', async (route, title) => {
       renderRouter(route);
 
-      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
       expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
       expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: LOGIN_PROMPT_TITLE })).not.toBeInTheDocument();
@@ -147,10 +158,10 @@ describe('RootRouter', () => {
       [{ from: '/agenda?dia=2026-12-20' }, '/agenda', 'Agenda'],
       [{ from: '//evil.com' }, '/', 'Início'],
       [{ from: '/confirmar-email' }, '/', 'Início'],
-    ])('/entrar com estado %j vai para %s', (state, pathname, title) => {
+    ])('/entrar com estado %j vai para %s', async (state, pathname, title) => {
       renderRouter({ pathname: '/entrar', state });
 
-      expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
       expect(screen.getByTestId('pathname')).toHaveTextContent(new RegExp(`^${pathname}$`));
     });
   });

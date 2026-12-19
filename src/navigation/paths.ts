@@ -11,7 +11,19 @@ export const paths = {
   explore: '/explorar',
   agenda: '/agenda',
   pets: '/pets',
+  petNew: '/pets/novo',
+  petDetail: '/pets/:petId',
+  petEdit: '/pets/:petId/editar',
   account: '/conta',
 } as const;
 
 export type AppPath = (typeof paths)[keyof typeof paths];
+
+// Caminhos com id (o id vai codificado: nunca vira outro segmento da URL)
+export function buildPetPath(petId: string): string {
+  return `/pets/${encodeURIComponent(petId)}`;
+}
+
+export function buildPetEditPath(petId: string): string {
+  return `${buildPetPath(petId)}/editar`;
+}

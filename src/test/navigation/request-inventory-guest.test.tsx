@@ -17,6 +17,9 @@ const SITE_PAGES = [
   ['/explorar', 'Explorar'],
   ['/agenda', 'Agenda'],
   ['/pets', 'Meus pets'],
+  ['/pets/novo', 'Cadastrar pet'],
+  ['/pets/3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17', 'Meus pets'],
+  ['/pets/3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17/editar', 'Editar pet'],
   ['/conta', 'Conta'],
   ['/confirmar-email', 'Confirmar e-mail'],
 ] as const;

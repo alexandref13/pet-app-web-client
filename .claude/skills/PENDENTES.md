@@ -28,3 +28,12 @@ Cada task anexa um bloco `## <ID> · AAAA-MM-DD · <status>` com uma linha por f
 - [impl] jsdom: `<header>` do `Page` também tem papel `banner` (usar o 1º); o stub de `<dialog>` não converte Esc em `cancel` (disparar `new Event('cancel', { cancelable: true })`) — `src/test/navigation/`
 - [qa] 🟢 Sessão expirada no boot fora de `/` deixa o motivo no store e o aviso aparece depois em Início/Entrar — `src/navigation/use-go-home-on-session-end.ts`
 - [orq] Navegador (backend local): sair → Início visitante com foco em "Entrar", 0 requisições depois do logout; Pets visitante → prompt → Entrar → volta para `/pets`; cabeçalho ok em 320/768/1024
+
+## WC-008 · 2026-12-19 · APPROVED (2 rounds)
+- [impl] Páginas de pets lazy (`lazy-page.ts`, chunk próprio); testes de rota com páginas lazy usam `findBy*`, e teste de sessão que renderiza `/pets` precisa mockar `pets-datasource` — `src/navigation/lazy-page.ts`, `src/test/navigation/RootRouter.test.tsx`
+- [impl] `useRouteNotice()` lê `location.state.notice` uma vez, limpa o histórico com replace e mostra em `role="status"` já montado após 100 ms — `src/navigation/use-route-notice.ts`
+- [impl] `writeFreshPetsList` preserva `dataUpdatedAt` (escrita local não estende frescor); `FRESHNESS.profile` = 5 min — `src/modules/pets/data/queries/pets-list-cache.ts`, `src/data/queries/query-freshness.ts`
+- [impl] `SegmentedField` compartilhado (radios nativos, quebra de linha, alvos 44 px, marcado = visto + laranja claro); user-event 14 move a seleção com setas no jsdom — `src/shared/components/SegmentedField/`
+- [impl] `ButtonLink` com `icon`, `shortLabel` e `shortLabelSuffix` (rótulo curto < 768 com sufixo oculto, para o nome acessível conter o texto visível — WCAG 2.5.3) — `src/shared/components/ButtonLink/ButtonLink.tsx`
+- [qa] Erros `PET_NOT_FOUND`/`PET_HAS_APPOINTMENTS` adicionados em `api-error.ts`/`has-api-error-code.ts`; a lista vem array cru e o repositório embrulha em `{ items }` para o `listSeed` — `src/modules/pets/data/repository/pets-repository.ts`
+- [orq] Navegador (backend local, 320/1280): criar pet → lista com aviso; detalhe a 320 empilha avatar e tiles sem cortar palavra; grade com card "Cadastrar outro pet" ≥ 1200. Medir nome acessível pelo `aria-label`, não pelo texto (falso alarme "TThor")

@@ -1,0 +1,60 @@
+/* Design v1 · 11 Meus pets: .card (superfície, borda, raio lg) com .store-row (avatar + coluna de textos) */
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.card:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-hover);
+}
+
+/* min-width: 0 deixa nome e raça longos quebrarem em vez de alargar a coluna (sem rolagem lateral a 320 px) */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font: var(--font-title-sm);
+  overflow-wrap: break-word;
+}
+
+.subtitle {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+/* .badge.bd-n do design: pílula neutra, sem ícone (o porte é informação, não status) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--badge-height);
+  padding: var(--badge-padding-y) var(--badge-padding-x);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  font: var(--font-badge);
+}

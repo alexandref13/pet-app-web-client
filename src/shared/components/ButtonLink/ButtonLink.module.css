@@ -14,3 +14,35 @@
 .quiet {
   composes: quiet from '../Button/Button.module.css';
 }
+
+.icon {
+  display: inline-flex;
+}
+
+/* Celular: só o rótulo curto (o longo sai da árvore de acessibilidade); o complemento fica só para o leitor de tela
+   (mesmo recorte do .visually-hidden), então o nome acessível contém o texto visível */
+.longLabel {
+  display: none;
+}
+
+.shortLabelSuffix {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: pre;
+  border: 0;
+}
+
+/* 768 (literal de breakpoints.ts): o rótulo inteiro volta e o curto sai */
+@media (min-width: 768px) {
+  .shortLabel {
+    display: none;
+  }
+
+  .longLabel {
+    display: inline;
+  }
+}

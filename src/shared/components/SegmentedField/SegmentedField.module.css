@@ -1,0 +1,112 @@
+/* Escolha única em pílulas (design v1 .chip / .chip.on), mobile-first: as opções quebram linha (flex-wrap) em vez de
+   rolar de lado a 320 px; cada pílula tem no mínimo 44 px de altura (alvo de toque) e cresce com o texto a 200%. */
+
+/* fieldset sem a moldura nativa; min-inline-size: 0 deixa o grupo encolher na coluna estreita */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A legend fica fora do gap do fieldset: o espaço até as opções vem da margem (o anel de foco não encosta no texto) */
+.legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font: var(--font-label);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.option {
+  /* Âncora do rádio escondido: ao focar pelo teclado, o navegador rola até a pílula, não ao topo */
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+/* O rádio nativo continua no DOM (teclado e leitor de tela), mas invisível: a pílula é o visual */
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: var(--field-border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-canvas);
+  color: var(--color-text);
+  font: var(--font-label);
+  text-align: center;
+  overflow-wrap: break-word;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+  --icon-size: var(--icon-size-sm);
+}
+
+.check {
+  display: none;
+}
+
+.option:hover .input:not(:checked):not(:disabled) + .pill {
+  background: var(--color-bg-hover);
+}
+
+/* Marcada: fundo laranja claro, texto e borda laranja e o visto (o estado não depende só da cor) */
+.input:checked + .pill {
+  border-color: var(--color-primary);
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+}
+
+.input:checked + .pill .check {
+  display: inline-flex;
+}
+
+/* O anel de foco do rádio escondido vai para a pílula */
+.input:focus-visible + .pill {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.input[aria-invalid='true']:not(:checked) + .pill {
+  border-color: var(--color-danger-fg);
+}
+
+.input:disabled + .pill {
+  cursor: not-allowed;
+  opacity: var(--opacity-busy);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: var(--font-caption);
+  color: var(--color-danger-fg);
+  overflow-wrap: break-word;
+  --icon-size: var(--icon-size-sm);
+}

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import userEvent from '@testing-library/user-event';
@@ -37,5 +37,24 @@ describe('ButtonLink', () => {
     renderWithProviders(<ButtonLink ref={ref} to="/x" label="X" />);
 
     expect(ref.current).toBe(screen.getByRole('link', { name: 'X' }));
+  });
+
+  it('icone decorativo; rotulo curto com complemento so para o leitor', () => {
+    renderWithProviders(
+      <ButtonLink
+        to="/pets/novo"
+        label="Cadastrar pet"
+        shortLabel="Novo"
+        shortLabelSuffix=" pet"
+        icon={<svg data-testid="icone" />}
+      />,
+    );
+
+    const link = screen.getByRole('link');
+    expect(screen.getByTestId('icone').parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(within(link).getByText('Novo')).toHaveClass('shortLabel');
+    expect(within(link).getByText('Novo')).toHaveTextContent(/^Novo pet$/);
+    expect(within(link).getByText('pet')).toHaveClass('shortLabelSuffix');
+    expect(within(link).getByText('Cadastrar pet')).toHaveClass('longLabel');
   });
 });

@@ -1,5 +1,7 @@
 import { readReturnPath, RETURNABLE_PATTERNS, toReturnPath, toSafeReturnPath } from '@/navigation/return-path';
 
+const PET_ID = '3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17';
+
 describe('return-path', () => {
   it('toReturnPath junta caminho e busca, sem o hash', () => {
     expect(toReturnPath({ pathname: '/pets', search: '?aba=2' })).toBe('/pets?aba=2');
@@ -7,7 +9,16 @@ describe('return-path', () => {
   });
 
   it('as paginas de volta sao as do layout do site', () => {
-    expect(RETURNABLE_PATTERNS).toEqual(['/', '/explorar', '/agenda', '/pets', '/conta']);
+    expect(RETURNABLE_PATTERNS).toEqual([
+      '/',
+      '/explorar',
+      '/agenda',
+      '/pets',
+      '/pets/novo',
+      '/pets/:petId',
+      '/pets/:petId/editar',
+      '/conta',
+    ]);
   });
 
   it.each([
@@ -17,6 +28,10 @@ describe('return-path', () => {
     ['/pets', '/pets'],
     ['/conta?aba=enderecos', '/conta?aba=enderecos'],
     ['/pets#topo', '/pets'],
+    // WC-008: cadastro, ficha e edição do pet
+    ['/pets/novo', '/pets/novo'],
+    [`/pets/${PET_ID}`, `/pets/${PET_ID}`],
+    [`/pets/${PET_ID}/editar`, `/pets/${PET_ID}/editar`],
   ])('aceita %s → %s', (from, expected) => {
     expect(readReturnPath({ from })).toBe(expected);
   });
@@ -40,6 +55,8 @@ describe('return-path', () => {
     ['confirmar e-mail', '/confirmar-email'],
     ['desconhecido', '/qualquer'],
     ['subcaminho desconhecido', '/pets/x/y'],
+    ['subcaminho da edicao', `/pets/${PET_ID}/editar/x`],
+    ['ficha com outro protocolo', `//evil.com/pets/${PET_ID}`],
   ])('rejeita %s', (_label, from) => {
     expect(readReturnPath({ from })).toBeNull();
   });

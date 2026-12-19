@@ -1,0 +1,18 @@
+/* Design v1 (.avatar): círculo de tamanho fixo que não encolhe na linha do cartão */
+.avatar {
+  flex: none;
+  width: var(--pet-avatar-size);
+  height: var(--pet-avatar-size);
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  background: var(--color-bg-subtle);
+}
+
+.initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+  font: var(--font-title-sm);
+}

@@ -29,6 +29,9 @@ const PATHS = {
   eyeOff:
     'M10.7 5.1A10 10 0 0 1 12 5c7 0 10 7 10 7a13 13 0 0 1-1.7 2.7M14.1 14.2a3 3 0 0 1-4.2-4.2M17.5 17.5A10 10 0 0 1 12 19c-7 0-10-7-10-7a13 13 0 0 1 4.5-5.5M2 2l20 20',
   alertCircle: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 8v4M12 16h.01',
+  // Meus pets (design v1 frame 11: plus) e opção escolhida do SegmentedField
+  plus: 'M12 5v14M5 12h14',
+  check: 'M20 6 9 17l-5-5',
 } as const;
 
 export const HomeIcon = /* @__PURE__ */ makeIcon(PATHS.home);
@@ -48,3 +51,5 @@ export const LockIcon = /* @__PURE__ */ makeIcon(PATHS.lock);
 export const EyeIcon = /* @__PURE__ */ makeIcon(PATHS.eye);
 export const EyeOffIcon = /* @__PURE__ */ makeIcon(PATHS.eyeOff);
 export const AlertCircleIcon = /* @__PURE__ */ makeIcon(PATHS.alertCircle);
+export const PlusIcon = /* @__PURE__ */ makeIcon(PATHS.plus);
+export const CheckIcon = /* @__PURE__ */ makeIcon(PATHS.check);

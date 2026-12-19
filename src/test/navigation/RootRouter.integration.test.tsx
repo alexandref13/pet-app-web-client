@@ -42,6 +42,7 @@ function route(meDto: unknown): Handler {
     if (config.url === '/me') return { status: 200, data: meDto };
     if (config.url === '/users') return { status: 202, data: { message: 'ok' } };
     if (config.url === '/auth/logout') return { status: 204 };
+    if (config.url === '/me/pets') return { status: 200, data: [] };
     if (config.url === '/auth/password-reset/request') return { status: 202, data: { message: RESET_SENT_MESSAGE } };
     if (config.url === '/auth/password-reset/verify') return { status: 200, data: { reset_token: RESET_TOKEN, expires_in: 600 } };
     if (config.url === '/auth/password-reset/confirm') return { status: 204 };
@@ -180,7 +181,7 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Meus pets' })).toBeInTheDocument();
     expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/pets$/);
-    expect(screen.getByText('Em breve')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Nenhum pet cadastrado' })).toBeInTheDocument();
     expect(within(siteHeader()).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
     // /entrar foi trocado (replace): Voltar leva à página anterior ao convite, não ao formulário
     await userEvent.click(screen.getByRole('button', { name: 'Voltar (teste)' }));

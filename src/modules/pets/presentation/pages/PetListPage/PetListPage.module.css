@@ -1,0 +1,80 @@
+/* Design v1 · 11 Meus pets (.grid-cards three), mobile-first: 1 coluna, 2 a partir de 768, 3 a partir de 1200 */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  min-width: 0;
+}
+
+/* Abaixo de 1200 o cartão "Cadastrar outro pet" não aparece (nem para o leitor de tela): a ação do cabeçalho basta */
+.addItem {
+  display: none;
+}
+
+.addCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text);
+  font: var(--font-label);
+  text-align: center;
+  text-decoration: none;
+}
+
+.addCard:hover {
+  background: var(--color-bg-hover);
+}
+
+.addIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--empty-icon-size);
+  height: var(--empty-icon-size);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+  --icon-size: var(--icon-size-lg);
+}
+
+.notice {
+  font: var(--font-body-sm);
+  color: var(--color-text);
+}
+
+/* Região viva sempre montada, mas sem ocupar espaço (nem gap) quando vazia */
+.notice:empty {
+  position: absolute;
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 1200 (literal de breakpoints.ts) */
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .addItem {
+    display: block;
+  }
+}

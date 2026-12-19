@@ -12,11 +12,19 @@ import { HomePage } from '@/modules/home/presentation/pages/HomePage/HomePage';
 import { useSessionStore } from '@/store/use-session-store';
 
 import { GuestOnly } from './GuestOnly';
+import { lazyPage } from './lazy-page';
 import { paths } from './paths';
 import { PlaceholderPage } from './PlaceholderPage/PlaceholderPage';
 import { RequireAccount } from './RequireAccount';
 import { SiteLayout } from './SiteLayout/SiteLayout';
 import { useGoHomeOnSessionEnd } from './use-go-home-on-session-end';
+
+// Pets (WC-008): um chunk sob demanda; o visitante nunca o baixa (o RequireAccount troca a página pelo convite)
+const loadPets = () => import('@/modules/pets/pets-pages');
+const PetListPage = lazyPage(loadPets, 'PetListPage');
+const PetCreatePage = lazyPage(loadPets, 'PetCreatePage');
+const PetDetailPage = lazyPage(loadPets, 'PetDetailPage');
+const PetEditPage = lazyPage(loadPets, 'PetEditPage');
 
 // Uma só árvore de rotas (WC-016): sem sessão o site abre como visitante. Guardas trocam no lugar quando a sessão
 // muda (login em outra aba, saída, expiração) sem perder a URL. Módulos grandes entram com lazy() quando portados.
@@ -55,7 +63,31 @@ export function RootRouter() {
           path={paths.pets}
           element={
             <RequireAccount title="Meus pets" reason="pets">
-              <PlaceholderPage title="Meus pets" icon="paw" />
+              <PetListPage />
+            </RequireAccount>
+          }
+        />
+        <Route
+          path={paths.petNew}
+          element={
+            <RequireAccount title="Cadastrar pet" reason="petForm">
+              <PetCreatePage />
+            </RequireAccount>
+          }
+        />
+        <Route
+          path={paths.petDetail}
+          element={
+            <RequireAccount title="Meus pets" reason="pets">
+              <PetDetailPage />
+            </RequireAccount>
+          }
+        />
+        <Route
+          path={paths.petEdit}
+          element={
+            <RequireAccount title="Editar pet" reason="pets">
+              <PetEditPage />
             </RequireAccount>
           }
         />
