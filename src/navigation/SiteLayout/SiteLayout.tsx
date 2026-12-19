@@ -4,14 +4,14 @@ import { Outlet, useLocation } from 'react-router';
 import { Loading } from '@/shared/components/Loading/Loading';
 import { RouteErrorBoundary } from '@/shared/components/RouteErrorBoundary/RouteErrorBoundary';
 
+import { MAIN_CONTENT_ID } from '../main-content';
+
 import { SKIP_LINK_LABEL, TAB_BAR_LABEL } from './layout-texts';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SiteNav } from './SiteNav';
 
 import styles from './SiteLayout.module.css';
-
-const MAIN_CONTENT_ID = 'main-content';
 
 // Casca da área logada (design v1), mobile-first: link de pular, cabeçalho, conteúdo, rodapé (≥ 768) e barra de
 // abas (< 768). A ordem no DOM é a ordem de foco e de leitura: cabeçalho → main → rodapé / barra de abas. A barra

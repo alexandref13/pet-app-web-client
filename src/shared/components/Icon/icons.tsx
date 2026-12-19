@@ -32,6 +32,10 @@ const PATHS = {
   // Meus pets (design v1 frame 11: plus) e opção escolhida do SegmentedField
   plus: 'M12 5v14M5 12h14',
   check: 'M20 6 9 17l-5-5',
+  // Conta (design v1 frame 13: pin, chevR, edit)
+  pin: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  chevronRight: 'm9 18 6-6-6-6',
+  edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
 } as const;
 
 export const HomeIcon = /* @__PURE__ */ makeIcon(PATHS.home);
@@ -53,3 +57,6 @@ export const EyeOffIcon = /* @__PURE__ */ makeIcon(PATHS.eyeOff);
 export const AlertCircleIcon = /* @__PURE__ */ makeIcon(PATHS.alertCircle);
 export const PlusIcon = /* @__PURE__ */ makeIcon(PATHS.plus);
 export const CheckIcon = /* @__PURE__ */ makeIcon(PATHS.check);
+export const MapPinIcon = /* @__PURE__ */ makeIcon(PATHS.pin);
+export const ChevronRightIcon = /* @__PURE__ */ makeIcon(PATHS.chevronRight);
+export const EditIcon = /* @__PURE__ */ makeIcon(PATHS.edit);

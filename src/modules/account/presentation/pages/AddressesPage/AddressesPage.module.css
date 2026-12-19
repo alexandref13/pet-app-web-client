@@ -1,0 +1,31 @@
+/* Lista de endereços, mobile-first: uma coluna; duas a partir de 1200 */
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limit {
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}
+
+.notice {
+  font: var(--font-body-sm);
+  color: var(--color-text);
+}
+
+/* Região viva sempre montada, mas sem ocupar espaço (nem gap) quando vazia */
+.notice:empty {
+  position: absolute;
+}
+
+/* 1200 (literal de breakpoints.ts) */
+@media (min-width: 1200px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

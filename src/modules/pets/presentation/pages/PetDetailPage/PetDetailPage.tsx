@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 
 import { buildPetEditPath, paths } from '@/navigation/paths';
 import { useRouteNotice } from '@/navigation/use-route-notice';
+import { Avatar } from '@/shared/components/Avatar/Avatar';
 import { Button } from '@/shared/components/Button/Button';
 import { ButtonLink } from '@/shared/components/ButtonLink/ButtonLink';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/ConfirmDialog';
@@ -19,7 +20,6 @@ import {
 } from '../../../controllers/use-delete-pet';
 import { LOADING_PET_LABEL, usePetDetail } from '../../../controllers/use-pet-detail';
 import { toNoticeState } from '../../../service/pet-navigation';
-import { PetAvatar } from '../../components/PetAvatar/PetAvatar';
 import { PetNotFound } from '../../components/PetNotFound/PetNotFound';
 
 import styles from './PetDetailPage.module.css';
@@ -50,7 +50,7 @@ export function PetDetailPage() {
       <>
         {remove.error ? <FormAlert message={remove.error} tone="error" /> : null}
         <div className={styles.profile}>
-          <PetAvatar photoUrl={view.photoUrl} initials={view.initials} />
+          <Avatar photoUrl={view.photoUrl} initials={view.initials} />
           <dl className={styles.stats}>
             {view.stats.map((row) => (
               <div key={row.label} className={styles.stat}>

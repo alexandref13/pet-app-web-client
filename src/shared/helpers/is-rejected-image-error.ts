@@ -1,4 +1,5 @@
 import { isApiError } from '@/data/datasource/api-error';
+import { isImageUploadFailure } from '@/data/repository/images-repository';
 
 import { getErrorMessage } from './get-error-message';
 import {
@@ -37,4 +38,14 @@ export function getRejectedImageMessage(error: unknown): string {
 // 503 da verificação da foto: o arquivo é válido, tentar salvar de novo com o mesmo arquivo pode funcionar
 export function isImageCheckUnavailableError(error: unknown): boolean {
   return hasApiErrorCode(error, IMAGE_MODERATION_UNAVAILABLE);
+}
+
+const TOO_MANY_REQUESTS = 429;
+const INSUFFICIENT_STORAGE = 507;
+
+// O envio da foto (POST /images) parou por limite: muitas fotos seguidas (429, com Retry-After) ou espaço de fotos
+// esgotado (507). O arquivo é válido: a mensagem do servidor vai para o campo da foto e o rascunho fica.
+export function isPhotoUploadLimitError(error: unknown): boolean {
+  if (!isApiError(error) || !isImageUploadFailure(error)) return false;
+  return error.status === TOO_MANY_REQUESTS || error.status === INSUFFICIENT_STORAGE;
 }

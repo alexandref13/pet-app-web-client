@@ -15,6 +15,11 @@ export const paths = {
   petDetail: '/pets/:petId',
   petEdit: '/pets/:petId/editar',
   account: '/conta',
+  accountProfile: '/conta/perfil',
+  accountPassword: '/conta/senha',
+  accountAddresses: '/conta/enderecos',
+  accountAddressNew: '/conta/enderecos/novo',
+  accountAddressEdit: '/conta/enderecos/:addressId',
 } as const;
 
 export type AppPath = (typeof paths)[keyof typeof paths];
@@ -26,4 +31,8 @@ export function buildPetPath(petId: string): string {
 
 export function buildPetEditPath(petId: string): string {
   return `${buildPetPath(petId)}/editar`;
+}
+
+export function buildAccountAddressEditPath(addressId: string): string {
+  return `/conta/enderecos/${encodeURIComponent(addressId)}`;
 }

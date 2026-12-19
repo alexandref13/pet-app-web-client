@@ -4,8 +4,7 @@ import { useSignOutMutation } from '@/data/queries/use-sign-out-mutation';
 import { Button } from '@/shared/components/Button/Button';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/ConfirmDialog';
 import { LogOutIcon } from '@/shared/components/Icon/icons';
-
-import { SIGN_OUT_DESCRIPTION, SIGN_OUT_LABEL, SIGN_OUT_TITLE } from './layout-texts';
+import { SIGN_OUT_DESCRIPTION, SIGN_OUT_LABEL, SIGN_OUT_TITLE } from '@/shared/helpers/sign-out-copy';
 
 import styles from './SiteHeader.module.css';
 

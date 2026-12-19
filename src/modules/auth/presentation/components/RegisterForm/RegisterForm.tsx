@@ -3,11 +3,11 @@ import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 
 import { Button } from '@/shared/components/Button/Button';
 import { MailIcon } from '@/shared/components/Icon/icons';
+import { PasswordField } from '@/shared/components/PasswordField/PasswordField';
 import { PhoneField } from '@/shared/components/PhoneField/PhoneField';
 import { TextField } from '@/shared/components/TextField/TextField';
 
 import type { RegisterFormValues } from '../../../service/register-form-mapper';
-import { PasswordField } from '../PasswordField/PasswordField';
 
 import styles from './RegisterForm.module.css';
 

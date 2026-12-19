@@ -1,0 +1,56 @@
+/* Design v1 (base.css .side-menu / .side-item): itens de 44 px, o atual em laranja claro */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: var(--font-label);
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.item:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text);
+}
+
+.item[aria-current='page'] {
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.signOut {
+  color: var(--color-danger-fg);
+}
+
+.signOut:hover {
+  color: var(--color-danger-fg);
+}
+
+.signOut:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-busy);
+}

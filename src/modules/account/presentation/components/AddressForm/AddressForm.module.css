@@ -1,0 +1,41 @@
+/* Campos do endereço, mobile-first: uma coluna; a partir de 768 os curtos em duas colunas */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+/* Campo da largura toda (Apelido, Rua, Bairro); no celular todos já são */
+.wide {
+  min-width: 0;
+}
+
+/* Caixa e rótulo formam um alvo de 44 px */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  font: var(--font-body);
+  cursor: pointer;
+}
+
+.checkboxInput {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}

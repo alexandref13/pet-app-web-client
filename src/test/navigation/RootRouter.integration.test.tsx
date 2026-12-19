@@ -350,4 +350,113 @@ describe('RootRouter (integracao da sessao do cliente)', () => {
     act(() => window.history.back());
     await waitFor(() => expect(window.location.pathname).toBe('/esqueci-senha'));
   });
+  // WC-009: conta
+  it('visitante em /conta/enderecos ve o convite sem requisicoes; entrar volta para a lista de enderecos', async () => {
+    const reply = route(customerMeDto);
+    const requests = installAdapter((config) =>
+      config.url === '/me/addresses' ? { status: 200, data: [] } : reply(config),
+    );
+    renderSite('/conta/enderecos');
+    expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Conta' })).toBeInTheDocument();
+    expect(requests).toHaveLength(0);
+
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }));
+    await login();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Endereços' })).toBeInTheDocument();
+    expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/conta\/enderecos$/);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Nenhum endereço cadastrado' })).toBeInTheDocument();
+  });
+
+  it('editar perfil: PUT /me com phone, volta para a Conta com "Perfil atualizado." e o nome novo', async () => {
+    const requests = installAdapter((config) => {
+      if (config.url === '/me' && config.method === 'put') {
+        const body = JSON.parse(String(config.data)) as { name: string };
+        return { status: 200, data: { ...customerMeDto, name: body.name } };
+      }
+      return route(customerMeDto)(config);
+    });
+    renderSite('/conta/perfil');
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }));
+    await login();
+    const name = await screen.findByLabelText('Nome');
+    await waitFor(() => expect(name).toHaveValue('Ana Souza'));
+    const user = userEvent.setup();
+
+    await user.clear(name);
+    await user.type(name, 'Ana Maria');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Conta' })).toBeInTheDocument();
+    expect(screen.getByTestId('pathname')).toHaveTextContent(/^\/conta$/);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Ana Maria' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getAllByRole('status').some((element) => element.textContent === 'Perfil atualizado.')).toBe(true),
+    );
+    const put = requests.find((request) => request.url === '/me' && request.method === 'put');
+    expect(JSON.parse(String(put?.data))).toEqual({ name: 'Ana Maria', phone: '11987654321', birth_date: null });
+  });
+
+  it('alterar senha: sessao nova sem sair (token novo guardado), volta para a Conta e nada de segredo', async () => {
+    const NEW_TOKENS = { ...tokenResponseDto, access_token: 'access-2', refresh_token: 'refresh-2' };
+    const CURRENT = 'senha-123';
+    const requests = installAdapter((config) =>
+      config.url === '/me/password' ? { status: 200, data: NEW_TOKENS } : route(customerMeDto)(config),
+    );
+    window.history.replaceState(null, '', '/entrar');
+    const client = createQueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <BrowserRouter>
+          <RootRouter />
+        </BrowserRouter>
+      </QueryClientProvider>,
+    );
+    await login();
+    await screen.findByRole('heading', { level: 1, name: 'Início' });
+    const statuses: string[] = [];
+    const unsubscribe = useSessionStore.subscribe((state) => statuses.push(state.status));
+    act(() => window.history.pushState(null, '', '/conta/senha'));
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText('Senha atual'), CURRENT);
+    await user.type(screen.getByLabelText('Nova senha'), NEW_PASSWORD);
+    await user.type(screen.getByLabelText('Confirmar nova senha'), NEW_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Alterar senha' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Conta' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/conta');
+    unsubscribe();
+    expect(statuses).not.toContain('unauthenticated');
+    expect(useSessionStore.getState().accessToken).toBe('access-2');
+    expect(await tokenStorage.getRefreshToken()).toBe('refresh-2');
+    // O pedido seguinte já vai com o token novo
+    const lastMe = requests.filter((request) => request.url === '/me').at(-1);
+    expect(requests.filter((request) => request.url === '/auth/logout')).toHaveLength(0);
+    expect(lastMe).toBeDefined();
+    const traces = [
+      window.location.href,
+      JSON.stringify(window.history.state),
+      JSON.stringify({ ...localStorage }),
+      JSON.stringify({ ...sessionStorage }),
+    ].join(' ');
+    for (const secret of [CURRENT, NEW_PASSWORD, 'access-2']) expect(traces).not.toContain(secret);
+    await expectNoSecretsInMutationCache(client);
+  });
+
+  it('sair pela Conta: Inicio de visitante com o foco no conteudo principal', async () => {
+    installAdapter(route(customerMeDto));
+    renderSite('/conta');
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Entrar' }));
+    await login();
+    await screen.findByRole('heading', { level: 2, name: 'Ana Souza' });
+
+    const accountNav = screen.getByRole('navigation', { name: 'Conta' });
+    await userEvent.click(within(accountNav).getByRole('button', { name: 'Sair' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sair' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
 });

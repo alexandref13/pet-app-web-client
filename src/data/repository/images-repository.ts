@@ -14,9 +14,22 @@ function shouldDeleteOrphan(error: unknown): boolean {
   return isApiError(error) && error.status !== null && error.status !== 401 && error.status !== 403;
 }
 
+// Erros que vieram do POST /images (e não do salvamento que vem depois): a mesma instância, só marcada, para o
+// formulário mostrar 429/507 do envio da foto no campo da foto (WC-009) sem mudar o tipo do erro
+const uploadFailures = new WeakSet<object>();
+
+export function isImageUploadFailure(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && uploadFailures.has(error);
+}
+
 export const imagesRepository = {
   async upload(file: File): Promise<UploadedImage> {
-    return toUploadedImage(await imagesDatasource.upload(file));
+    try {
+      return toUploadedImage(await imagesDatasource.upload(file));
+    } catch (error) {
+      if (typeof error === 'object' && error !== null) uploadFailures.add(error);
+      throw error;
+    }
   },
 
   remove(id: string): Promise<void> {

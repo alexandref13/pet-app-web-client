@@ -1,3 +1,4 @@
+import { nameInitials } from '@/shared/utils/initials';
 import { PET_SIZE_LABELS } from '@/shared/utils/pet-sizes';
 
 import type { Pet, PetSex } from '../data/models/pet';
@@ -52,16 +53,8 @@ export function formatTriState(value: boolean | null): string {
   return value ? TRI_STATE_LABELS.yes : TRI_STATE_LABELS.no;
 }
 
-// Primeiras letras das duas primeiras palavras do nome ("Mel Maria" → "MM"); "?" sem letra nenhuma
-export function petInitials(name: string): string {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? '')
-    .join('');
-  return letters ? letters.toLocaleUpperCase('pt-BR') : '?';
-}
+// Iniciais do nome do pet (regra única em shared/utils/initials.ts)
+export const petInitials = nameInitials;
 
 function toAvatarView(pet: Pet): PetAvatarView {
   return { photoUrl: pet.photoUrl, initials: petInitials(pet.name) };

@@ -1,0 +1,53 @@
+/* Mobile-first: abaixo de 1024 a coluna lateral não existe (display: none tira o menu da árvore de acessibilidade)
+   e a página ocupa tudo */
+.aside {
+  display: none;
+}
+
+.content {
+  min-width: 0;
+}
+
+/* "Voltar para Conta" das sub-páginas, com o mesmo respiro lateral do Page */
+.back {
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-primary-fg);
+  font: var(--font-label);
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .back {
+    padding-inline: var(--space-6);
+  }
+}
+
+/* 1024 (literal de breakpoints.ts): duas colunas. O Page da direita traz o próprio respiro lateral (32 px), que vira
+   o espaço entre as colunas; o menu já leva às sub-páginas, então o "Voltar" some */
+@media (min-width: 1024px) {
+  .layout {
+    display: grid;
+    grid-template-columns: calc(var(--account-aside-width) + var(--space-8)) minmax(0, 1fr);
+    align-items: start;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+
+  .aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    padding-inline-start: var(--space-8);
+  }
+
+  .back {
+    display: none;
+  }
+}

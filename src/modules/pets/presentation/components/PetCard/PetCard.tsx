@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 
+import { Avatar } from '@/shared/components/Avatar/Avatar';
 import { StatusBadge } from '@/shared/components/StatusBadge/StatusBadge';
 
 import { VACCINATED_BADGE, type PetCardView } from '../../../service/pet-labels';
-import { PetAvatar } from '../PetAvatar/PetAvatar';
 
 import styles from './PetCard.module.css';
 
@@ -17,7 +17,7 @@ type PetCardProps = {
 export function PetCard({ pet, to }: PetCardProps) {
   return (
     <Link to={to} className={styles.card} aria-label={pet.accessibleName}>
-      <PetAvatar photoUrl={pet.photoUrl} initials={pet.initials} />
+      <Avatar photoUrl={pet.photoUrl} initials={pet.initials} />
       <div className={styles.body}>
         <h2 className={styles.name}>{pet.name}</h2>
         <span className={styles.subtitle}>{pet.subtitle}</span>

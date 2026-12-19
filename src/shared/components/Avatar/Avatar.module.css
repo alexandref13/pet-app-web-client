@@ -1,11 +1,19 @@
 /* Design v1 (.avatar): círculo de tamanho fixo que não encolhe na linha do cartão */
 .avatar {
   flex: none;
-  width: var(--pet-avatar-size);
-  height: var(--pet-avatar-size);
   border-radius: var(--radius-pill);
   object-fit: cover;
   background: var(--color-bg-subtle);
+}
+
+.md {
+  width: var(--pet-avatar-size);
+  height: var(--pet-avatar-size);
+}
+
+.lg {
+  width: var(--avatar-lg-size);
+  height: var(--avatar-lg-size);
 }
 
 .initials {

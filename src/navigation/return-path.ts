@@ -6,8 +6,8 @@ import { paths } from './paths';
 export type ReturnPathState = { from?: string };
 
 // Páginas para onde se pode voltar depois de entrar (as do SiteLayout). Rotas de auth, /confirmar-email e caminhos
-// desconhecidos ficam de fora. WC-003/004 acrescentam loja e serviço aqui. "/pets/novo" casa também com ":petId":
-// os dois são páginas válidas de volta.
+// desconhecidos ficam de fora. WC-003/004 acrescentam loja e serviço aqui. "/pets/novo" casa também com ":petId"
+// (e "/conta/enderecos/novo" com ":addressId"): as duas são páginas válidas de volta.
 export const RETURNABLE_PATTERNS: readonly string[] = [
   paths.home,
   paths.explore,
@@ -17,6 +17,11 @@ export const RETURNABLE_PATTERNS: readonly string[] = [
   paths.petDetail,
   paths.petEdit,
   paths.account,
+  paths.accountProfile,
+  paths.accountPassword,
+  paths.accountAddresses,
+  paths.accountAddressNew,
+  paths.accountAddressEdit,
 ];
 
 // Caminho + busca da página atual (o hash não vai)

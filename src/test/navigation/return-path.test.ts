@@ -18,6 +18,11 @@ describe('return-path', () => {
       '/pets/:petId',
       '/pets/:petId/editar',
       '/conta',
+      '/conta/perfil',
+      '/conta/senha',
+      '/conta/enderecos',
+      '/conta/enderecos/novo',
+      '/conta/enderecos/:addressId',
     ]);
   });
 
@@ -32,6 +37,12 @@ describe('return-path', () => {
     ['/pets/novo', '/pets/novo'],
     [`/pets/${PET_ID}`, `/pets/${PET_ID}`],
     [`/pets/${PET_ID}/editar`, `/pets/${PET_ID}/editar`],
+    // WC-009: páginas da conta
+    ['/conta/perfil', '/conta/perfil'],
+    ['/conta/senha', '/conta/senha'],
+    ['/conta/enderecos', '/conta/enderecos'],
+    ['/conta/enderecos/novo', '/conta/enderecos/novo'],
+    [`/conta/enderecos/${PET_ID}`, `/conta/enderecos/${PET_ID}`],
   ])('aceita %s → %s', (from, expected) => {
     expect(readReturnPath({ from })).toBe(expected);
   });
@@ -56,6 +67,8 @@ describe('return-path', () => {
     ['desconhecido', '/qualquer'],
     ['subcaminho desconhecido', '/pets/x/y'],
     ['subcaminho da edicao', `/pets/${PET_ID}/editar/x`],
+    ['subcaminho do endereco', `/conta/enderecos/${PET_ID}/x`],
+    ['subcaminho da conta desconhecido', '/conta/x/y'],
     ['ficha com outro protocolo', `//evil.com/pets/${PET_ID}`],
   ])('rejeita %s', (_label, from) => {
     expect(readReturnPath({ from })).toBeNull();

@@ -51,3 +51,10 @@ export function formatShortDate(iso: string): string {
   const match = ISO_DATE.exec(iso);
   return match ? `${match[3]}/${match[2]}/${match[1]}` : iso;
 }
+
+// "Hoje" no horário local do navegador (AAAA-MM-DD): limite do calendário e da validação da data de nascimento
+export function localIsoToday(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}

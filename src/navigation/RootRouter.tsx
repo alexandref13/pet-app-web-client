@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 
 import { SplashScreen } from '@/app/SplashScreen/SplashScreen';
+import { useReportSignedInUser } from '@/app/use-report-signed-in-user';
 import { ForgotPasswordPage } from '@/modules/auth/presentation/pages/ForgotPasswordPage/ForgotPasswordPage';
 import { LoginPage } from '@/modules/auth/presentation/pages/LoginPage/LoginPage';
 import { NewPasswordPage } from '@/modules/auth/presentation/pages/NewPasswordPage/NewPasswordPage';
@@ -26,11 +27,22 @@ const PetCreatePage = lazyPage(loadPets, 'PetCreatePage');
 const PetDetailPage = lazyPage(loadPets, 'PetDetailPage');
 const PetEditPage = lazyPage(loadPets, 'PetEditPage');
 
+// Conta (WC-009): layout + páginas num chunk só, também fora do alcance do visitante
+const loadAccount = () => import('@/modules/account/account-pages');
+const AccountLayout = lazyPage(loadAccount, 'AccountLayout');
+const AccountPage = lazyPage(loadAccount, 'AccountPage');
+const EditProfilePage = lazyPage(loadAccount, 'EditProfilePage');
+const ChangePasswordPage = lazyPage(loadAccount, 'ChangePasswordPage');
+const AddressesPage = lazyPage(loadAccount, 'AddressesPage');
+const AddressFormPage = lazyPage(loadAccount, 'AddressFormPage');
+
 // Uma só árvore de rotas (WC-016): sem sessão o site abre como visitante. Guardas trocam no lugar quando a sessão
 // muda (login em outra aba, saída, expiração) sem perder a URL. Módulos grandes entram com lazy() quando portados.
 export function RootRouter() {
   const status = useSessionStore((state) => state.status);
   useGoHomeOnSessionEnd();
+  // Sentry: só o UUID da conta, com sessão (WC-009)
+  useReportSignedInUser();
   if (status === 'unknown') return <SplashScreen />;
 
   return (
@@ -91,14 +103,22 @@ export function RootRouter() {
             </RequireAccount>
           }
         />
+        {/* Conta: o visitante vê o convite em qualquer /conta* (nada da conta monta, nenhuma requisição) */}
         <Route
           path={paths.account}
           element={
             <RequireAccount title="Conta" reason="account">
-              <PlaceholderPage title="Conta" icon="user" />
+              <AccountLayout />
             </RequireAccount>
           }
-        />
+        >
+          <Route index element={<AccountPage />} />
+          <Route path={paths.accountProfile} element={<EditProfilePage />} />
+          <Route path={paths.accountPassword} element={<ChangePasswordPage />} />
+          <Route path={paths.accountAddresses} element={<AddressesPage />} />
+          <Route path={paths.accountAddressNew} element={<AddressFormPage />} />
+          <Route path={paths.accountAddressEdit} element={<AddressFormPage />} />
+        </Route>
         <Route
           path={paths.verifyEmail}
           element={

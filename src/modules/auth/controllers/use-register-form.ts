@@ -7,6 +7,7 @@ import { readReturnPath, toReturnPathState } from '@/navigation/return-path';
 import { applyApiFieldErrors } from '@/shared/helpers/apply-api-field-errors';
 import { getErrorMessageWithRetry } from '@/shared/helpers/get-error-message';
 import { hasApiErrorCode, INVALID_CREDENTIALS } from '@/shared/helpers/has-api-error-code';
+import { localIsoToday } from '@/shared/utils/iso-date';
 import { useEmailVerificationPromptStore } from '@/store/use-email-verification-prompt-store';
 
 import { useLoginMutation } from '../data/queries/use-login-mutation';
@@ -37,16 +38,9 @@ type UseRegisterFormParams = {
   today?: () => string;
 };
 
-function localToday(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
 // Cadastro (POST /users, 202) seguido de login automático, como no mobile. O 202 é sempre igual: se o login
 // falhar, INVALID_CREDENTIALS indica e-mail já existente (nunca revelado) e a tela de entrar abre com um aviso.
-export function useRegisterForm({ today = localToday }: UseRegisterFormParams = {}) {
+export function useRegisterForm({ today = localIsoToday }: UseRegisterFormParams = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   // Página de origem do visitante (WC-016): vai para Entrar se o login automático falhar

@@ -170,10 +170,12 @@
   --thumbnail-size: 48px;
   --photo-preview-size: 160px;
   --pet-avatar-size: 64px;
+  --avatar-lg-size: 72px;
   --search-width: 360px;
   --textarea-min-height: 120px;
   --form-max-width: 440px;
   --pet-form-max-width: 640px;
+  --account-aside-width: 280px;
   --footer-tagline-width: 260px;
   --hero-max-width: 640px;
   --auth-art-max-width: 460px;

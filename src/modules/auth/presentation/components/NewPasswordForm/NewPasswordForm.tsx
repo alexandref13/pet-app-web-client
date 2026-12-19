@@ -2,9 +2,9 @@ import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 
 import { Button } from '@/shared/components/Button/Button';
+import { PasswordField } from '@/shared/components/PasswordField/PasswordField';
 
 import type { NewPasswordFormValues } from '../../../controllers/use-new-password-form';
-import { PasswordField } from '../PasswordField/PasswordField';
 
 import styles from './NewPasswordForm.module.css';
 

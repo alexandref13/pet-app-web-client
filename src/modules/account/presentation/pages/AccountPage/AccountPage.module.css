@@ -1,0 +1,164 @@
+/* Conta, mobile-first (design v1 frame 13): cartão com avatar, nome, e-mail e selo; dados numa lista; ações em
+   lista de linhas de 44 px + "Sair" na largura toda. A partir de 1024 o menu lateral substitui ações e Sair. */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font: var(--font-title-sm);
+  overflow-wrap: break-word;
+}
+
+.email {
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+}
+
+.verification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.verifyLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-primary-fg);
+  font: var(--font-label);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+}
+
+.detail + .detail {
+  border-top: 1px solid var(--color-border);
+}
+
+.detailLabel {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+.detailValue {
+  margin: 0;
+  font: var(--font-body);
+  overflow-wrap: break-word;
+}
+
+.phoneOnly {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  list-style: none;
+}
+
+.actions li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding-block: var(--space-3);
+  color: var(--color-text);
+  font: var(--font-label);
+  text-decoration: none;
+}
+
+.actionIcon,
+.chevron {
+  display: inline-flex;
+  flex: none;
+}
+
+.chevron {
+  color: var(--color-text-muted);
+}
+
+.actionLabel {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* "Sair" na largura toda */
+.signOut {
+  display: flex;
+  flex-direction: column;
+}
+
+.notice {
+  font: var(--font-body-sm);
+  color: var(--color-text);
+}
+
+/* Região viva sempre montada, mas sem ocupar espaço (nem gap) quando vazia */
+.notice:empty {
+  position: absolute;
+}
+
+/* 1024 (literal de breakpoints.ts): o menu lateral tem o avatar, as ações e o Sair */
+@media (min-width: 1024px) {
+  .avatar {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: none;
+  }
+
+  .details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail + .detail {
+    border-top: 0;
+  }
+}

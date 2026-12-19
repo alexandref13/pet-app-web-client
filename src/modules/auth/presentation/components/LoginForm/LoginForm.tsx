@@ -4,10 +4,10 @@ import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 import { Button } from '@/shared/components/Button/Button';
 import { ButtonLink, type ButtonLinkProps } from '@/shared/components/ButtonLink/ButtonLink';
 import { MailIcon } from '@/shared/components/Icon/icons';
+import { PasswordField } from '@/shared/components/PasswordField/PasswordField';
 import { TextField } from '@/shared/components/TextField/TextField';
 
 import type { LoginInput } from '../../../data/models/login-input';
-import { PasswordField } from '../PasswordField/PasswordField';
 
 import styles from './LoginForm.module.css';
 

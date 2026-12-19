@@ -12,6 +12,7 @@ import {
   isImageCheckUnavailableError,
   isRejectedImageError,
 } from '@/shared/helpers/is-rejected-image-error';
+import { photoDraftStatus } from '@/shared/helpers/photo-draft-status';
 import { validateImageFile } from '@/shared/validation/image-file';
 
 import type { Pet } from '../data/models/pet';
@@ -33,8 +34,9 @@ import {
   validatePetSpecialCare,
 } from '../service/pet-validation';
 
-export const NEW_PHOTO_STATUS = 'Foto escolhida. Ela será enviada ao salvar.';
-export const REMOVE_PHOTO_STATUS = 'A foto será removida ao salvar.';
+// Reexportados para os testes do WC-008
+export { NEW_PHOTO_STATUS, REMOVE_PHOTO_STATUS } from '@/shared/helpers/photo-draft-status';
+
 const DEFAULT_PHOTO_ALT = 'Foto do pet';
 
 type SegmentedName = 'size' | 'sex' | 'isVaccinated' | 'isNeutered';
@@ -46,12 +48,6 @@ type UsePetFormParams = {
   // Edição: o pet sumiu (PET_NOT_FOUND ao salvar)
   onNotFound: () => void;
 };
-
-function photoStatusOf(draft: PhotoChange): string | null {
-  if (draft.type === 'replace') return NEW_PHOTO_STATUS;
-  if (draft.type === 'remove') return REMOVE_PHOTO_STATUS;
-  return null;
-}
 
 // Rádio em pílulas ligado ao RHF: o ref do useController guarda o focus do SegmentedField (setFocus e foco do erro)
 function useSegmentedField<N extends SegmentedName>(
@@ -197,7 +193,7 @@ export function usePetForm({ pet, onSaved, onNotFound }: UsePetFormParams) {
     formError,
     currentImageUrl: pet?.photoUrl ?? null,
     draft,
-    photoStatus: photoStatusOf(draft),
+    photoStatus: photoDraftStatus(draft),
     photoError,
     photoAlt: trimmedName ? `Foto de ${trimmedName}` : DEFAULT_PHOTO_ALT,
     selectPhoto,

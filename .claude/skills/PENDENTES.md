@@ -37,3 +37,13 @@ Cada task anexa um bloco `## <ID> · AAAA-MM-DD · <status>` com uma linha por f
 - [impl] `ButtonLink` com `icon`, `shortLabel` e `shortLabelSuffix` (rótulo curto < 768 com sufixo oculto, para o nome acessível conter o texto visível — WCAG 2.5.3) — `src/shared/components/ButtonLink/ButtonLink.tsx`
 - [qa] Erros `PET_NOT_FOUND`/`PET_HAS_APPOINTMENTS` adicionados em `api-error.ts`/`has-api-error-code.ts`; a lista vem array cru e o repositório embrulha em `{ items }` para o `listSeed` — `src/modules/pets/data/repository/pets-repository.ts`
 - [orq] Navegador (backend local, 320/1280): criar pet → lista com aviso; detalhe a 320 empilha avatar e tiles sem cortar palavra; grade com card "Cadastrar outro pet" ≥ 1200. Medir nome acessível pelo `aria-label`, não pelo texto (falso alarme "TThor")
+
+## WC-009 · 2026-12-19 · APPROVED (2 rounds, QA opus)
+- [impl] `PUT /me` só em `modules/account/data/datasource/profile-datasource.ts`, tipo exige `phone`; troca de senha inicia a nova sessão no `password-repository.ts` (tokens nunca no React Query, status segue `authenticated`)
+- [impl] Peças comuns a pets e conta foram para `src/shared`: `Avatar` (md/lg, `--avatar-lg-size`), `nameInitials`, textos de rascunho de foto, `PasswordField`, validadores de pessoa/endereço, `ZipCodeField`, `sign-out-copy` — `src/shared/`
+- [impl] Erros do upload `POST /images` são marcados por instância (WeakSet) para separar 429/507 do upload do mesmo código no `PUT`: `isPhotoUploadLimitError` — `src/data/repository/images-repository.ts`
+- [impl] Layout com páginas lazy aninhadas precisa de `Suspense` próprio em volta do `Outlet` (senão o menu lateral cai no Loading do site) — `src/modules/account/presentation/pages/AccountLayout/AccountLayout.tsx`
+- [impl] `ZipCodeField` sem `maxLength`: o navegador corta o colado ("01.310-100") antes da máscara; a máscara limita a 8 dígitos — `src/shared/components/ZipCodeField/ZipCodeField.tsx`
+- [impl] Regra `react-hooks/refs` barra `handleSubmit(...)` montado no render cujo callback toca refs: montar dentro do handler — `src/modules/account/controllers/use-change-password-form.ts`
+- [qa] "Não encontrado" em edição só depois de fetch bem-sucedido pós-montagem (`isFetchedAfterMount && !isError`; o 1º é true também após erro); id ausente em cache antigo → refaz 1× (`hasRefetchedRef`) — `src/modules/account/controllers/use-address-form.ts`
+- [orq] `setUser` do Sentry agora em `src/app/use-report-signed-in-user.ts` (busca `/me` 1× no login mesmo fora do Início); formulários da conta alinhados ao início da coluna (sem `margin-inline: auto`) — `src/modules/account/presentation/components/form.module.css`
