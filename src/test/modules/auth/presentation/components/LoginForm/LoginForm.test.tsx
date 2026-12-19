@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -15,6 +17,7 @@ function renderForm(overrides: Partial<Parameters<typeof LoginForm>[0]> = {}) {
       errors={{}}
       onSubmit={(event) => event.preventDefault()}
       isSubmitting={false}
+      forgotPasswordTo="/esqueci-senha"
       {...overrides}
     />,
   );
@@ -55,7 +58,7 @@ describe('LoginForm', () => {
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('deve seguir a ordem de Tab: e-mail, senha, mostrar senha, entrar', async () => {
+  it('deve seguir a ordem de Tab: e-mail, senha, mostrar senha, esqueci minha senha, entrar', async () => {
     renderForm();
     const user = userEvent.setup();
 
@@ -63,6 +66,8 @@ describe('LoginForm', () => {
     expect(screen.getByLabelText('Senha')).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Mostrar senha' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Esqueci minha senha' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Entrar' })).toHaveFocus();
   });
@@ -79,5 +84,29 @@ describe('LoginForm', () => {
     const button = screen.getByRole('button', { name: 'Entrar' });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('deve ter o link "Esqueci minha senha" para o destino recebido', () => {
+    renderForm();
+
+    expect(screen.getByRole('link', { name: 'Esqueci minha senha' })).toHaveAttribute('href', '/esqueci-senha');
+  });
+
+  describe('CSS (mobile-first)', () => {
+    const css = readFileSync('src/modules/auth/presentation/components/LoginForm/LoginForm.module.css', 'utf8');
+    const buttonCss = readFileSync('src/shared/components/Button/Button.module.css', 'utf8');
+
+    it('a linha do link nao tem largura fixa nem @media (vale do celular ao desktop)', () => {
+      const forgot = css.match(/\.forgot \{([^}]*)\}/)?.[1] ?? '';
+      expect(forgot).toMatch(/justify-content: flex-end;/);
+      expect(forgot).not.toMatch(/(^|[\s;])(min-|max-)?width:/);
+      expect(css).not.toMatch(/@media/);
+    });
+
+    it('o link (botao quiet) mantem o alvo de toque de 44 px nas regras base', () => {
+      const base = buttonCss.match(/\.button \{([^}]*)\}/)?.[1] ?? '';
+      expect(base).toMatch(/min-width: var\(--touch-target\);/);
+      expect(base).toMatch(/min-height: var\(--button-height\);/);
+    });
   });
 });

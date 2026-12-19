@@ -3,3 +3,10 @@
   flex-direction: column;
   gap: var(--space-5);
 }
+
+/* "Esqueci minha senha" alinhado ao fim, entre a senha e Entrar (design v1 · 01 Entrar). Sem largura fixa:
+   o link é um botão quiet (alvo ≥ 44 px) e quebra a linha se o texto ampliado não couber. */
+.forgot {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -23,7 +23,7 @@ function Harness() {
     <>
       {notice ? <p role="alert">{notice}</p> : null}
       {formError ? <p role="alert">{formError}</p> : null}
-      <LoginForm {...form} onSubmit={submit} />
+      <LoginForm {...form} onSubmit={submit} forgotPasswordTo="/esqueci-senha" />
     </>
   );
 }

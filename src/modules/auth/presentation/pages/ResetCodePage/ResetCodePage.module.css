@@ -1,0 +1,11 @@
+/* Linha "Código enviado para <e-mail>": o e-mail longo quebra em vez de causar rolagem lateral em 320 px */
+.lead {
+  color: var(--color-text-muted);
+  font: var(--font-lead);
+  overflow-wrap: break-word;
+}
+
+.lead strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}

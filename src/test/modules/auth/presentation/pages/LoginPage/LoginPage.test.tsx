@@ -30,6 +30,7 @@ describe('LoginPage', () => {
     expect(document.title).toBe('Entrar · Pet App');
     expect(screen.getByText('Ainda não tem conta?')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/criar-conta');
+    expect(screen.getByRole('link', { name: 'Esqueci minha senha' })).toHaveAttribute('href', '/esqueci-senha');
     expect(screen.getByLabelText('E-mail')).toHaveFocus();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });

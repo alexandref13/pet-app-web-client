@@ -48,6 +48,17 @@ export function validatePasswordConfirmation(value: string, password: string): V
   return value === password ? true : 'As senhas não conferem.';
 }
 
+// Redefinir senha: comprimento bruto (nunca aparada)
+export function validateNewPassword(value: string): ValidationResult {
+  if (!value) return 'Informe a nova senha.';
+  return value.length < PASSWORD_MIN || value.length > PASSWORD_MAX ? 'A senha deve ter entre 6 e 128 caracteres.' : true;
+}
+
+export function validateNewPasswordConfirmation(value: string, newPassword: string): ValidationResult {
+  if (!value) return 'Confirme a nova senha.';
+  return value === newPassword ? true : 'As senhas não conferem.';
+}
+
 // Opcional; "AAAA-MM-DD" do <input type="date">. `today` (AAAA-MM-DD) é parâmetro para o teste ser determinístico
 export function validateBirthDate(value: string, today: string): ValidationResult {
   if (!value.trim()) return true;

@@ -24,6 +24,10 @@ describe('RootRouter', () => {
     ['/agenda', 'Entrar'],
     ['/entrar', 'Entrar'],
     ['/criar-conta', 'Criar conta'],
+    ['/esqueci-senha', 'Recuperar senha'],
+    // Sem o e-mail da etapa 1 (URL direta) e sem a concessão em memória (recarregou): recomeça pela etapa 1
+    ['/esqueci-senha/codigo', 'Recuperar senha'],
+    ['/esqueci-senha/nova-senha', 'Recuperar senha'],
   ])('sem sessao, %s mostra a pagina %s', (route, title) => {
     useSessionStore.getState().clearSession();
     renderWithProviders(<RootRouter />, { route });
@@ -46,7 +50,14 @@ describe('RootRouter', () => {
     expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument();
   });
 
-  it.each(['/entrar', '/criar-conta', '/qualquer'])('com sessao, %s vai para o Inicio', (route) => {
+  it('sem sessao, recarregar a nova senha avisa que precisa de um novo codigo', () => {
+    useSessionStore.getState().clearSession();
+    renderWithProviders(<RootRouter />, { route: '/esqueci-senha/nova-senha' });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Por segurança, peça um novo código para redefinir a senha.');
+  });
+
+  it.each(['/entrar', '/criar-conta', '/qualquer', '/esqueci-senha', '/esqueci-senha/codigo', '/esqueci-senha/nova-senha'])('com sessao, %s vai para o Inicio', (route) => {
     useSessionStore.getState().setSession('access-1');
     renderWithProviders(<RootRouter />, { route });
 

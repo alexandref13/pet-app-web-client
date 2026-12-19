@@ -18,7 +18,7 @@ export function LoginPage() {
     >
       {notice ? <FormAlert tone="info" message={notice} /> : null}
       {formError ? <FormAlert tone="error" message={formError} /> : null}
-      <LoginForm {...form} onSubmit={submit} />
+      <LoginForm {...form} onSubmit={submit} forgotPasswordTo={paths.forgotPassword} />
     </AuthCard>
   );
 }

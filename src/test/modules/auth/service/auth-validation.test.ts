@@ -2,6 +2,8 @@ import {
   normalizeCode,
   validateBirthDate,
   validateName,
+  validateNewPassword,
+  validateNewPasswordConfirmation,
   validatePasswordConfirmation,
   validatePhone,
   validateRegisterEmail,
@@ -105,5 +107,23 @@ describe('codigo de verificacao', () => {
     expect(validateVerificationCode('12345')).toBe('O código deve ter 6 dígitos.');
     expect(validateVerificationCode('12a456')).toBe('O código deve ter 6 dígitos.');
     expect(validateVerificationCode(' 012 345')).toBe(true);
+  });
+});
+
+describe('nova senha (redefinir)', () => {
+  it('exige de 6 a 128 caracteres brutos (espacos contam)', () => {
+    expect(validateNewPassword('')).toBe('Informe a nova senha.');
+    expect(validateNewPassword('12345')).toBe('A senha deve ter entre 6 e 128 caracteres.');
+    expect(validateNewPassword('123456')).toBe(true);
+    expect(validateNewPassword('      ')).toBe(true);
+    expect(validateNewPassword(' 1234')).toBe('A senha deve ter entre 6 e 128 caracteres.');
+    expect(validateNewPassword('x'.repeat(128))).toBe(true);
+    expect(validateNewPassword('x'.repeat(129))).toBe('A senha deve ter entre 6 e 128 caracteres.');
+  });
+
+  it('confere a confirmacao exata', () => {
+    expect(validateNewPasswordConfirmation('', 'abc123')).toBe('Confirme a nova senha.');
+    expect(validateNewPasswordConfirmation('abc123 ', 'abc123')).toBe('As senhas não conferem.');
+    expect(validateNewPasswordConfirmation('abc123', 'abc123')).toBe(true);
   });
 });

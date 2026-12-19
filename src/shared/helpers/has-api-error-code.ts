@@ -22,3 +22,8 @@ export function hasApiErrorCode(error: unknown, code: string): boolean {
 export function hasApiErrorStatus(error: unknown, status: number): boolean {
   return isApiError(error) && error.status === status;
 }
+
+// 422 com erro num campo específico (ex.: reset_token, campo que não existe no formulário)
+export function hasApiErrorField(error: unknown, field: string): boolean {
+  return isApiError(error) && error.details.some((detail) => detail.field === field);
+}

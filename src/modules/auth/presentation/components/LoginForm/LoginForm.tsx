@@ -2,6 +2,7 @@ import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 
 import { Button } from '@/shared/components/Button/Button';
+import { ButtonLink, type ButtonLinkProps } from '@/shared/components/ButtonLink/ButtonLink';
 import { MailIcon } from '@/shared/components/Icon/icons';
 import { TextField } from '@/shared/components/TextField/TextField';
 
@@ -17,9 +18,13 @@ type LoginFormProps = {
   isSubmitting: boolean;
   // E-mail já preenchido (volta do cadastro): o foco começa na senha
   focusPassword?: boolean;
+  // Destino de "Esqueci minha senha" (o componente não importa paths)
+  forgotPasswordTo: ButtonLinkProps['to'];
 };
 
-export function LoginForm({ fields, errors, onSubmit, isSubmitting, focusPassword = false }: LoginFormProps) {
+export const FORGOT_PASSWORD_LABEL = 'Esqueci minha senha';
+
+export function LoginForm({ fields, errors, onSubmit, isSubmitting, focusPassword = false, forgotPasswordTo }: LoginFormProps) {
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate aria-labelledby="page-title">
       <TextField
@@ -40,6 +45,9 @@ export function LoginForm({ fields, errors, onSubmit, isSubmitting, focusPasswor
         autoFocus={focusPassword}
         error={errors.password?.message}
       />
+      <div className={styles.forgot}>
+        <ButtonLink to={forgotPasswordTo} label={FORGOT_PASSWORD_LABEL} variant="quiet" />
+      </div>
       <Button type="submit" label="Entrar" isLoading={isSubmitting} />
     </form>
   );
