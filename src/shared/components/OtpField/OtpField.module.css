@@ -1,0 +1,92 @@
+/* Código com uma caixa por dígito (WC-015), no visual do .input do design v1: borda forte de 1,5 px, raio md,
+   foco com borda laranja + anel global, erro com borda de erro e ícone na mensagem. Mobile-first. */
+
+/* fieldset sem a moldura nativa. min-inline-size: 0 — o padrão (min-content) impede o grupo de encolher e as
+   caixas estourariam a 320 px */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A legend fica fora da caixa flex do fieldset (o gap não vale para ela): o espaço até as caixas vem da margem,
+   senão o anel de foco encosta no texto */
+.label {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font: var(--font-label);
+}
+
+/* Celular: caixas de até 48 px que encolhem juntas (minmax(0, …)) quando a coluna é estreita: a 320 px cabem
+   ~41 px cada, sem rolagem horizontal. Nenhuma largura fixa. */
+.boxes {
+  --otp-box-size: var(--field-height);
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, var(--otp-box-size));
+  gap: var(--space-2);
+}
+
+.box {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--otp-box-size);
+  padding: 0;
+  border: var(--field-border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-canvas);
+  color: var(--color-text);
+  caret-color: var(--color-primary);
+  font: var(--font-title);
+  /* O atalho font zera o tabular-nums do global.css */
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition: border-color var(--transition-fast);
+}
+
+.box:hover:not(.invalid) {
+  border-color: var(--color-text-muted);
+}
+
+/* Caixa ativa: borda laranja (o anel de foco visível vem do :focus-visible global) */
+.box:focus:not(.invalid) {
+  border-color: var(--color-primary);
+}
+
+.invalid {
+  border-color: var(--color-danger-fg);
+}
+
+.hint {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: var(--font-caption);
+  color: var(--color-danger-fg);
+  overflow-wrap: break-word;
+  --icon-size: var(--icon-size-sm);
+}
+
+/* md (768, breakpoints.ts): caixas de até 56 px e dígitos maiores */
+@media (min-width: 768px) {
+  .boxes {
+    --otp-box-size: calc(var(--field-height) + var(--space-2));
+
+    gap: var(--space-3);
+  }
+
+  .box {
+    font: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+}

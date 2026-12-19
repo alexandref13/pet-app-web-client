@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { useForm } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 
 import { applyApiFieldErrors } from '@/shared/helpers/apply-api-field-errors';
 import { getErrorMessageWithRetry, getRetryAfterSeconds } from '@/shared/helpers/get-error-message';
@@ -26,9 +26,12 @@ type UseCodeFormParams = {
 
 // Base de "digite o código" (confirmar e-mail; depois, redefinir senha): código, reenvio com contagem, erros
 export function useCodeForm({ submitCode, resendCode, codeJustSent = true, now }: UseCodeFormParams) {
-  const { register, handleSubmit, setError, setFocus, formState } = useForm<CodeFormValues>({
+  const { control, handleSubmit, setError, setFocus, setValue, clearErrors, formState } = useForm<CodeFormValues>({
     defaultValues: { code: '' },
+    // Revalidar a cada dígito mostraria "deve ter 6 dígitos" enquanto o código novo é digitado; o erro some ao editar
+    reValidateMode: 'onSubmit',
   });
+  const { field } = useController({ control, name: 'code', rules: { validate: validateVerificationCode } });
   const countdown = useResendCountdown({ now, initialSeconds: codeJustSent ? undefined : 0 });
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -36,7 +39,17 @@ export function useCodeForm({ submitCode, resendCode, codeJustSent = true, now }
   const isSubmittingRef = useRef(false);
   const isResendingRef = useRef(false);
 
-  const fields = { code: register('code', { validate: validateVerificationCode }) };
+  // Caixas do OtpField: valor controlado + ref com focus() (setFocus/setError do RHF)
+  const codeField = {
+    name: field.name,
+    value: field.value,
+    ref: field.ref,
+    onBlur: field.onBlur,
+    onChange: (value: string) => {
+      clearErrors('code');
+      field.onChange(value);
+    },
+  };
 
   const handleValidSubmit = handleSubmit(
     async ({ code }) => {
@@ -45,6 +58,8 @@ export function useCodeForm({ submitCode, resendCode, codeJustSent = true, now }
         await submitCode(normalizeCode(code));
       } catch (error) {
         if (hasApiErrorCode(error, INVALID_VERIFICATION_CODE) && error instanceof Error) {
+          // Código errado: as caixas são limpas e o foco volta à primeira (OtpField lê o DOM no focus())
+          setValue('code', '');
           setError('code', { type: 'server', message: error.message }, { shouldFocus: true });
         } else if (applyApiFieldErrors(error, setError, SERVER_FIELDS)) {
           setFocus('code');
@@ -56,8 +71,10 @@ export function useCodeForm({ submitCode, resendCode, codeJustSent = true, now }
     () => setFocus('code'),
   );
 
-  const submit = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
+  // Envio pelo botão/Enter (com evento) ou automático ao completar a 6ª caixa (sem evento). A trava por ref é a
+  // mesma nos dois caminhos: completar as caixas durante um envio em andamento não envia de novo.
+  const submit = (event?: FormEvent<HTMLFormElement>): void => {
+    event?.preventDefault();
     if (isSubmittingRef.current) return;
     isSubmittingRef.current = true;
     void handleValidSubmit().finally(() => {
@@ -90,7 +107,7 @@ export function useCodeForm({ submitCode, resendCode, codeJustSent = true, now }
   };
 
   return {
-    fields,
+    codeField,
     errors: formState.errors,
     submit,
     isSubmitting: formState.isSubmitting,
