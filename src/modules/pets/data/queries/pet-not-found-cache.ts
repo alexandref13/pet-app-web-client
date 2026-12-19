@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { meKeys } from '@/data/queries/me-keys';
 
-import { petsKeys } from './pets-keys';
+import { petsKeys } from '@/data/queries/pets-keys';
 import { removeDetailWhenUnobserved } from './remove-detail-when-unobserved';
 
 // O pet sumiu (excluído em outra aba/aparelho): lista e pet_ids do /me estão desatualizados

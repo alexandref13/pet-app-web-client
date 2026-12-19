@@ -26,8 +26,9 @@ export type RequirementsResume = {
   selection: RequirementsSelection;
 };
 
-// Estado levado à página que resolve o item (Confirmar e-mail, Cadastrar pet)
-export type RequirementsLinkState = { returnTo: string; resume: RequirementsResume };
+// Estado levado à página que resolve o item (Confirmar e-mail, Cadastrar pet). resume null = só voltar (ex.:
+// "Cadastrar outro pet" do agendamento, WC-005): a página volta a returnTo sem reabrir checklist nenhum
+export type RequirementsLinkState = { returnTo: string; resume: RequirementsResume | null };
 
 // Estado com que a página de origem é reaberta
 export type RequirementsResumeState = { requirementsResume: RequirementsResume };
@@ -123,13 +124,21 @@ export function readRequirementsResume(state: unknown): RequirementsResume | nul
   return toRequirementsResume(asRecord(state)?.requirementsResume);
 }
 
-// Página que resolve o item: lê { returnTo, resume }; returnTo precisa passar no toSafeReturnPath
+// Página que resolve o item: lê { returnTo, resume }; returnTo precisa passar no toSafeReturnPath. resume
+// exatamente null = só voltar; resume adulterado (ou ausente) = estado inteiro ignorado
 export function readRequirementsLink(state: unknown): RequirementsLinkState | null {
   const record = asRecord(state);
   if (record === null) return null;
   const returnTo = toSafeReturnPath(record.returnTo);
+  if (returnTo === null) return null;
+  if (record.resume === null) return { returnTo, resume: null };
   const resume = toRequirementsResume(record.resume);
-  return returnTo !== null && resume !== null ? { returnTo, resume } : null;
+  return resume !== null ? { returnTo, resume } : null;
+}
+
+// Link "só voltar" (sem checklist) para uma página que sabe voltar (Cadastrar pet)
+export function toReturnOnlyLinkState(returnTo: string): RequirementsLinkState {
+  return { returnTo, resume: null };
 }
 
 export function toRequirementsResumeState(resume: RequirementsResume): RequirementsResumeState {

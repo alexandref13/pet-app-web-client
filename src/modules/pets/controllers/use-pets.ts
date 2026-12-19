@@ -1,6 +1,6 @@
 import { getErrorMessage } from '@/shared/helpers/get-error-message';
 
-import { usePetsQuery } from '../data/queries/use-pets-query';
+import { usePetsQuery } from '@/data/queries/use-pets-query';
 import { toPetCardView, type PetCardView } from '../service/pet-labels';
 
 export const LOADING_PETS_LABEL = 'Carregando pets';

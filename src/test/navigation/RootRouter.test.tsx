@@ -14,8 +14,16 @@ vi.mock('@/app/use-bootstrap-session', () => ({
 }));
 
 // Páginas de pets (lazy) com sessão: lista vazia, sem rede
-vi.mock('@/modules/pets/data/datasource/pets-datasource', () => ({
+vi.mock('@/data/datasource/pets-datasource', () => ({
   petsDatasource: { list: vi.fn(async () => []) },
+}));
+// Agendamento (lazy, WC-005): o serviço não está na loja (sem rede)
+vi.mock('@/modules/appointments/data/datasource/booking-datasource', () => ({
+  bookingDatasource: {
+    listServices: vi.fn(async () => ({ items: [], page: 0, size: 50, total_items: 0, total_pages: 0 })),
+    listProfessionals: vi.fn(async () => ({ professional_mode: 'OFF', items: [] })),
+    getAvailability: vi.fn(),
+  },
 }));
 // Explorar (lazy, WC-003): nenhuma loja, sem rede
 vi.mock('@/modules/stores/data/datasource/stores-datasource', () => ({
@@ -153,15 +161,15 @@ describe('RootRouter', () => {
       expect(within(siteHeader()).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
     });
 
-    it('agendamento (WC-004): placeholder "Em breve" ate a WC-005, sem convite', async () => {
-      // Conta sem pendências: o /me conferido ao abrir (WC-006) libera o placeholder
+    it('agendamento (WC-005): pagina do fluxo, sem convite; servico fora da loja = indisponivel', async () => {
+      // Conta sem pendências: o /me conferido ao abrir (WC-006) libera o fluxo
       const getMe = vi.spyOn(meRepository, 'get').mockResolvedValue({ ...customerUser, petIds: [PET_ID] });
       onTestFinished(() => getMe.mockRestore());
       renderRouter(`/lojas/${STORE_ID}/agendar?servico=${PET_ID}`);
       const main = screen.getByRole('main');
 
-      expect(within(main).getByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
-      expect(await within(main).findByText('Em breve')).toBeInTheDocument();
+      expect(await within(main).findByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
+      expect(await within(main).findByText('Este serviço não está mais disponível.')).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: LOGIN_PROMPT_TITLE })).not.toBeInTheDocument();
     });
 

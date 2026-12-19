@@ -25,6 +25,26 @@
   transform: none;
 }
 
+/* Fluxo focado (agendamento) abaixo de 768: sem o cabeçalho do site nem a barra de abas (filhos diretos do layout) */
+.focused > header,
+.focused > nav {
+  display: none;
+}
+
+/* O conteúdo do fluxo ocupa a altura toda do main (que já cresce no layout): a barra de ação fica no pé da tela
+   mesmo quando o passo é curto (BookingPage.module.css) */
+.focused > .main {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 768 (literal de breakpoints.ts): o cabeçalho volta (a barra de abas já some nessa largura, SiteNav.module.css) */
+@media (min-width: 768px) {
+  .focused > header {
+    display: block;
+  }
+}
+
 /* Largura máxima e respiro vêm do Page */
 .main {
   display: block;

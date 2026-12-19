@@ -5,14 +5,14 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 
 import { ApiError } from '@/data/datasource/api-error';
-import { petsDatasource } from '@/modules/pets/data/datasource/pets-datasource';
+import { petsDatasource } from '@/data/datasource/pets-datasource';
 import { PetListPage } from '@/modules/pets/presentation/pages/PetListPage/PetListPage';
 import { NOTICE_DELAY_MS } from '@/navigation/use-route-notice';
 import { LocationProbe } from '@/test/support/location-probe';
 import { OTHER_PET_ID, PET_ID, otherPetDto, petDto } from '@/test/support/pets';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 
-vi.mock('@/modules/pets/data/datasource/pets-datasource');
+vi.mock('@/data/datasource/pets-datasource');
 
 function renderList(route: string | { pathname: string; state?: unknown } = '/pets') {
   return renderWithProviders(

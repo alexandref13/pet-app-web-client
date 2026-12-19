@@ -1,7 +1,7 @@
 import { ApiError } from '@/data/datasource/api-error';
-import type { PetDto } from '@/modules/pets/data/dtos/pet-dto';
-import type { Pet } from '@/modules/pets/data/models/pet';
-import { toPet } from '@/modules/pets/data/repository/pets-repository';
+import type { PetDto } from '@/data/dtos/pet-dto';
+import type { Pet } from '@/data/models/pet';
+import { toPet } from '@/data/repository/pets-repository';
 
 // Pets fictícios no formato do contrato (../backend/docs/api/pets.md)
 export const PET_ID = '3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17';

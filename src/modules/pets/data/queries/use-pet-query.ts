@@ -3,10 +3,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { listSeed } from '@/data/queries/list-seed';
 import { FRESHNESS } from '@/data/queries/query-freshness';
 
-import type { Pet } from '../models/pet';
-import { petsRepository } from '../repository/pets-repository';
+import type { Pet } from '@/data/models/pet';
+import { petsRepository } from '@/data/repository/pets-repository';
 
-import { petsKeys } from './pets-keys';
+import { petsKeys } from '@/data/queries/pets-keys';
 
 export function usePetQuery(petId: string) {
   const queryClient = useQueryClient();

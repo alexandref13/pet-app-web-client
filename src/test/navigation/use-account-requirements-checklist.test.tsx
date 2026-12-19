@@ -10,7 +10,7 @@ import { meKeys } from '@/data/queries/me-keys';
 import { toUser } from '@/data/repository/me-repository';
 import { authApiDatasource } from '@/modules/auth/data/datasource/auth-api-datasource';
 import { VerifyEmailPage } from '@/modules/auth/presentation/pages/VerifyEmailPage/VerifyEmailPage';
-import { petsDatasource } from '@/modules/pets/data/datasource/pets-datasource';
+import { petsDatasource } from '@/data/datasource/pets-datasource';
 import { PetCreatePage } from '@/modules/pets/presentation/pages/PetCreatePage/PetCreatePage';
 import { AccountRequirementsDialog } from '@/navigation/AccountRequirementsDialog';
 import type { RequirementsResume } from '@/navigation/requirements-return';
@@ -24,7 +24,7 @@ import { customerMeDto } from '@/test/support/session';
 // Só datasources falsos: hook, diálogo, query do /me, Confirmar e-mail e Cadastrar pet reais
 vi.mock('@/data/datasource/me-datasource');
 vi.mock('@/modules/auth/data/datasource/auth-api-datasource');
-vi.mock('@/modules/pets/data/datasource/pets-datasource');
+vi.mock('@/data/datasource/pets-datasource');
 
 const SERVICE_ID = '7c1d0000-0000-4000-8000-000000000002';
 const BOOKING_PATH = `/lojas/5e110000-0000-4000-8000-000000000001/agendar?servico=${SERVICE_ID}`;

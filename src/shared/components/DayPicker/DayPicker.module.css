@@ -1,0 +1,51 @@
+/* Grade de dias, mobile-first sem @media: auto-fill com mínimo de 72 px (3+ colunas a 320 px, mais conforme a
+   largura); min() deixa o chip encolher em coluna estreita a 200% de zoom, sem rolagem lateral. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A legend fica fora do gap do fieldset: o espaço até a grade vem da margem */
+.legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font: var(--font-title-sm);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--day-chip-min-width)), 1fr));
+  gap: var(--space-2);
+}
+
+.weekday {
+  font: var(--font-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+.day {
+  font: var(--font-title-sm);
+}
+
+/* Contagem sempre em duas linhas ("10 / horários", "Sem / horários"): min-content quebra em cada espaço, então
+   todos os chips têm a mesma altura em qualquer largura (com nowrap, "Sem horários" não cabe no chip a 320) */
+.count {
+  inline-size: min-content;
+  font: var(--font-caption);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: var(--font-caption);
+  color: var(--color-danger-fg);
+  overflow-wrap: break-word;
+  --icon-size: var(--icon-size-sm);
+}

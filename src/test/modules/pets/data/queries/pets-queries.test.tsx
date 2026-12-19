@@ -6,11 +6,11 @@ import { ApiError } from '@/data/datasource/api-error';
 import { meKeys } from '@/data/queries/me-keys';
 import { FRESHNESS } from '@/data/queries/query-freshness';
 import { usePetDetail } from '@/modules/pets/controllers/use-pet-detail';
-import { petsDatasource } from '@/modules/pets/data/datasource/pets-datasource';
-import type { PetDto } from '@/modules/pets/data/dtos/pet-dto';
-import type { PetInput, PetList } from '@/modules/pets/data/models/pet';
-import { toPet, toPetList } from '@/modules/pets/data/repository/pets-repository';
-import { petsKeys } from '@/modules/pets/data/queries/pets-keys';
+import { petsDatasource } from '@/data/datasource/pets-datasource';
+import type { PetDto } from '@/data/dtos/pet-dto';
+import type { PetInput, PetList } from '@/data/models/pet';
+import { toPet, toPetList } from '@/data/repository/pets-repository';
+import { petsKeys } from '@/data/queries/pets-keys';
 import { useCreatePetMutation } from '@/modules/pets/data/queries/use-create-pet-mutation';
 import { useDeletePetMutation } from '@/modules/pets/data/queries/use-delete-pet-mutation';
 import { usePetQuery } from '@/modules/pets/data/queries/use-pet-query';
@@ -26,7 +26,7 @@ import {
   petNotFoundError,
 } from '@/test/support/pets';
 
-vi.mock('@/modules/pets/data/datasource/pets-datasource');
+vi.mock('@/data/datasource/pets-datasource');
 
 const NOW = new Date('2026-12-19T12:00:00Z').getTime();
 const MINUTE = 60_000;

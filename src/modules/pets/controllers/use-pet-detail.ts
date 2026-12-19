@@ -6,7 +6,7 @@ import { getErrorMessage } from '@/shared/helpers/get-error-message';
 import { hasApiErrorCode, MALFORMED_REQUEST, PET_NOT_FOUND } from '@/shared/helpers/has-api-error-code';
 
 import { invalidatePetsAndMe } from '../data/queries/pet-not-found-cache';
-import { petsKeys } from '../data/queries/pets-keys';
+import { petsKeys } from '@/data/queries/pets-keys';
 import { usePetQuery } from '../data/queries/use-pet-query';
 import { toPetDetailView } from '../service/pet-labels';
 

@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
-import { petsKeys } from './pets-keys';
+import { petsKeys } from '@/data/queries/pets-keys';
 
 // Remover o detalhe com a página ainda montada (durante a navegação) faria o observador recriar a query e disparar
 // outro GET (e piscar "Pet não encontrado."). Então: cancela agora e remove quando o último observador sair.

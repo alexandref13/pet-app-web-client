@@ -1,0 +1,43 @@
+/* Mobile-first: sticky no pé (último filho do conteúdo, nunca cobre o que vem antes), com a área segura do aparelho.
+   Num pai flex em coluna que ocupa a tela, margin-top: auto a leva ao pé quando o conteúdo é curto.
+   O resumo encolhe e quebra linha; a ação não encolhe abaixo do próprio texto. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-canvas);
+  box-shadow: var(--shadow-sm);
+}
+
+.summary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.action {
+  flex-shrink: 0;
+}
+
+/* 768 (literal de breakpoints.ts): respiro igual ao do conteúdo */
+@media (min-width: 768px) {
+  .bar {
+    padding-inline: var(--space-6);
+  }
+}
+
+/* 1024 (literal de breakpoints.ts): a ação vive na coluna lateral */
+@media (min-width: 1024px) {
+  .hideFromDesktop {
+    display: none;
+  }
+}

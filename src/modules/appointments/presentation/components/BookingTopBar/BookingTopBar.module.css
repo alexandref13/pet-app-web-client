@@ -1,0 +1,58 @@
+/* Mobile-first: presa ao topo (o cabeçalho do site some nesta rota abaixo de 768, SiteLayout.module.css) */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--header-height);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-canvas);
+}
+
+.iconButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  --icon-size: var(--icon-size-lg);
+}
+
+.iconButton:hover {
+  background: var(--color-bg-hover);
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.name {
+  font: var(--font-title-sm);
+}
+
+.step {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+/* 768 (literal de breakpoints.ts): o cabeçalho do site volta */
+@media (min-width: 768px) {
+  .bar {
+    display: none;
+  }
+}

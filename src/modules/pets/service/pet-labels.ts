@@ -1,7 +1,7 @@
 import { nameInitials } from '@/shared/utils/initials';
 import { PET_SIZE_LABELS } from '@/shared/utils/pet-sizes';
 
-import type { Pet, PetSex } from '../data/models/pet';
+import type { Pet, PetSex } from '@/data/models/pet';
 
 import type { TriStateValue } from './pet-form-mapper';
 

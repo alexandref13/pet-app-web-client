@@ -1,0 +1,141 @@
+/* Cartão de escolha (design v1 .pick / .pick.on), compartilhado por pet e profissional: rádio nativo escondido e o
+   cartão inteiro clicável; alvo bem maior que 44 px; marcado = borda e fundo laranja claro + bolinha marcada (não
+   só cor). Mobile-first: a grade vem do pai (auto-fill, 1 coluna a 320 px). */
+.card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.face {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: var(--space-3) var(--space-4);
+  border: var(--field-border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.name {
+  font: var(--font-title-sm);
+}
+
+.subtitle {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+.reason {
+  font: var(--font-caption);
+  color: var(--color-warning-fg);
+}
+
+/* Bolinha do rádio (decorativa: o estado vem do rádio nativo) */
+.radio {
+  flex-shrink: 0;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  border: var(--field-border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-canvas);
+}
+
+.tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-tile-size);
+  height: var(--icon-tile-size);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-selected);
+  color: var(--color-primary-fg);
+}
+
+.card:hover .input:not(:checked):not(:disabled) + .face {
+  background: var(--color-bg-hover);
+}
+
+.input:checked + .face {
+  border-color: var(--color-primary);
+  background: var(--color-bg-selected);
+}
+
+.input:checked + .face .radio {
+  border-color: var(--color-primary);
+  border-width: var(--highlight-border-width);
+  box-shadow: inset 0 0 0 var(--highlight-border-width) var(--color-bg-canvas);
+  background: var(--color-primary);
+}
+
+.input:focus-visible + .face {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.input[aria-invalid='true']:not(:checked) + .face {
+  border-color: var(--color-danger-fg);
+}
+
+/* Porte não atendido: apagado, tracejado, com o motivo escrito */
+.input:disabled + .face {
+  border-style: dashed;
+  background: var(--color-bg-subtle);
+  cursor: not-allowed;
+}
+
+.input:disabled + .face .name,
+.input:disabled + .face .subtitle {
+  color: var(--color-text-muted);
+}
+
+.input:disabled + .face .radio {
+  visibility: hidden;
+}
+
+/* "Cadastrar outro pet": um link com cara de cartão tracejado */
+.addCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-3) var(--space-4);
+  border: var(--field-border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--color-primary-fg);
+  font: var(--font-label);
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+.addCard:hover {
+  background: var(--color-bg-hover);
+}

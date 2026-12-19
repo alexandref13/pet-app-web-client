@@ -36,6 +36,24 @@ describe('Button', () => {
     expect(button.firstElementChild).toBe(screen.getByTestId('ic').parentElement);
   });
 
+  it('WC-005: trailingIcon vem depois do texto, decorativo, e o nome continua sendo o label', () => {
+    render(<Button label="Continuar" icon={<svg data-testid="lead" />} trailingIcon={<svg data-testid="trail" />} />);
+
+    const button = screen.getByRole('button', { name: 'Continuar' });
+    const trailing = screen.getByTestId('trail').parentElement;
+    expect(button.textContent).toBe('Continuar');
+    expect(trailing).toHaveAttribute('aria-hidden', 'true');
+    expect(trailing).toHaveClass('icon');
+    expect(button.lastElementChild).toBe(trailing);
+    expect(button.firstElementChild).toBe(screen.getByTestId('lead').parentElement);
+  });
+
+  it('WC-005: sem trailingIcon nada sobra depois do texto', () => {
+    render(<Button label="Continuar" />);
+
+    expect(screen.getByRole('button', { name: 'Continuar' }).lastElementChild).toBe(screen.getByText('Continuar'));
+  });
+
   it('WEB-018: carregando mostra só o spinner, sem o ícone', () => {
     render(<Button label="Sair" isLoading icon={<svg data-testid="ic" />} />);
 

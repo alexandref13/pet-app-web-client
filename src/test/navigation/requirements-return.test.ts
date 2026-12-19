@@ -5,6 +5,7 @@ import {
   SELECTION_MAX_STRING_LENGTH,
   toRequirementsResumeState,
   toRequirementsSelection,
+  toReturnOnlyLinkState,
   withoutRequirementsResume,
   type RequirementsResume,
 } from '@/navigation/requirements-return';
@@ -71,6 +72,15 @@ describe('requirements-return', () => {
     ['ausente', undefined],
   ])('returnTo %s → null', (_label, returnTo) => {
     expect(readRequirementsLink({ returnTo, resume })).toBeNull();
+  });
+
+  it('resume null = so voltar (Cadastrar outro pet do agendamento); returnTo continua validado', () => {
+    expect(readRequirementsLink(JSON.parse(JSON.stringify(toReturnOnlyLinkState(BOOKING_PATH))))).toEqual({
+      returnTo: BOOKING_PATH,
+      resume: null,
+    });
+    expect(readRequirementsLink({ returnTo: '/confirmar-email', resume: null })).toBeNull();
+    expect(readRequirementsLink({ returnTo: BOOKING_PATH })).toBeNull();
   });
 
   it.each([null, undefined, 'texto', 1, [], { requirementsResume: null }])('estado %o → null', (state) => {

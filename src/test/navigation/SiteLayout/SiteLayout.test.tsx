@@ -21,6 +21,7 @@ function renderLayout(route = '/agenda') {
         <Route path="/" element={<h1>Início</h1>} />
         <Route path="/agenda" element={<h1>Agenda</h1>} />
         <Route path="/conta" element={<h1>Conta</h1>} />
+        <Route path="/lojas/:storeId/agendar" element={<h1>Agendar</h1>} />
       </Route>
       <Route path="/entrar" element={<LocationProbe />} />
     </Routes>,
@@ -285,5 +286,34 @@ describe('SiteLayout — regras de CSS por largura', () => {
 
     expect(header).toMatch(/\.sessionAction \{[^}]*flex-shrink: 0;[^}]*margin-inline-start: auto;/);
     expect(afterMedia(header, 768)).toMatch(/\.sessionAction \{\s*margin-inline-start: 0;/);
+  });
+
+  describe('agendamento (WC-005): fluxo focado', () => {
+    const BOOKING = '/lojas/5e110000-0000-4000-8000-000000000001/agendar?servico=c4a10000-0000-4000-8000-000000000001';
+    const layoutRoot = () => screen.getByRole('main').parentElement;
+
+    it('com sessao, a rota de agendamento liga a classe focused; outras rotas nao', () => {
+      const { unmount } = renderLayout(BOOKING);
+      expect(layoutRoot()).toHaveClass('focused');
+      unmount();
+
+      renderLayout('/agenda');
+      expect(layoutRoot()).not.toHaveClass('focused');
+    });
+
+    it('visitante (convite de login no lugar) mantem cabecalho e abas', () => {
+      useSessionStore.getState().clearSession();
+      renderLayout(BOOKING);
+
+      expect(layoutRoot()).not.toHaveClass('focused');
+    });
+
+    it('CSS: < 768 sem cabecalho e sem abas; a partir de 768 o cabecalho volta', () => {
+      const css = read('SiteLayout.module.css');
+      const [base, md] = css.split('@media (min-width: 768px)');
+
+      expect(base).toMatch(/\.focused > header,\s*\.focused > nav \{\s*display: none;/);
+      expect(md).toMatch(/\.focused > header \{\s*display: block;/);
+    });
   });
 });

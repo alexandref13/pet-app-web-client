@@ -4,11 +4,11 @@ import type { PhotoChange } from '@/data/models/image';
 import { restartInFlight } from '@/data/queries/restart-in-flight';
 import { hasApiErrorCode, PET_NOT_FOUND } from '@/shared/helpers/has-api-error-code';
 
-import type { PetInput } from '../models/pet';
-import { petsRepository } from '../repository/pets-repository';
+import type { PetInput } from '@/data/models/pet';
+import { petsRepository } from '@/data/repository/pets-repository';
 
 import { handlePetNotFound } from './pet-not-found-cache';
-import { petsKeys } from './pets-keys';
+import { petsKeys } from '@/data/queries/pets-keys';
 import { writeFreshPetsList } from './pets-list-cache';
 
 export type UpdatePetVariables = { id: string; input: PetInput; photo: PhotoChange };

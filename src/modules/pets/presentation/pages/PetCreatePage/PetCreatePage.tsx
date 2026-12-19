@@ -15,9 +15,10 @@ export function PetCreatePage() {
   const navigate = useNavigate();
   const location = useLocation();
   // Aberta por uma linha do checklist de pendências (WC-006): salvar e cancelar voltam à origem, que reabre o
-  // checklist. Lido uma vez; estado adulterado é ignorado (lista de pets, como sempre)
+  // checklist. Aberta por "Cadastrar outro pet" do agendamento (WC-005, resume null): só volta, sem estado.
+  // Lido uma vez; estado adulterado é ignorado (lista de pets, como sempre)
   const [link] = useState(() => readRequirementsLink(location.state));
-  const returnState = link ? toRequirementsResumeState(link.resume) : undefined;
+  const returnState = link?.resume ? toRequirementsResumeState(link.resume) : undefined;
   const form = usePetForm({
     onSaved: () => {
       if (link) void navigate(link.returnTo, { replace: true, state: returnState });

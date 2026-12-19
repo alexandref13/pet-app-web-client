@@ -68,5 +68,8 @@ export const ADDRESS_NOT_FOUND = 'ADDRESS_NOT_FOUND';
 export const ADDRESS_LIMIT_REACHED = 'ADDRESS_LIMIT_REACHED';
 // Lojas (stores.md, services.md)
 export const STORE_NOT_FOUND = 'STORE_NOT_FOUND';
+export const SERVICE_NOT_FOUND = 'SERVICE_NOT_FOUND';
+// Profissionais (professionals.md, API-023): escolhido inativo, de outra loja ou loja com o modo desligado
+export const PROFESSIONAL_NOT_FOUND = 'PROFESSIONAL_NOT_FOUND';
 // Pendências da conta antes de agendar (errors.md#account-requirements-api-015): 403 com todos os itens em details
 export const ACCOUNT_REQUIREMENTS_NOT_MET = 'ACCOUNT_REQUIREMENTS_NOT_MET';

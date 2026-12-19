@@ -7,7 +7,7 @@ import { Page } from '@/shared/components/Page/Page';
 
 import { usePetDetail, LOADING_PET_LABEL } from '../../../controllers/use-pet-detail';
 import { usePetForm } from '../../../controllers/use-pet-form';
-import type { Pet } from '../../../data/models/pet';
+import type { Pet } from '@/data/models/pet';
 import { PET_NOT_FOUND_NOTICE, PET_UPDATED_NOTICE, toNoticeState } from '../../../service/pet-navigation';
 import { PetForm } from '../../components/PetForm/PetForm';
 import { PetNotFound } from '../../components/PetNotFound/PetNotFound';

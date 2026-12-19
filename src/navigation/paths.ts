@@ -9,7 +9,7 @@ export const paths = {
   resetCode: '/esqueci-senha/codigo',
   newPassword: '/esqueci-senha/nova-senha',
   explore: '/explorar',
-  // Perfil da loja (WC-004) e o agendamento de um serviço dela (?servico=<id>; página real na WC-005)
+  // Perfil da loja (WC-004) e o agendamento de um serviço dela (?servico=<id>&passo=…, WC-005)
   storeProfile: '/lojas/:storeId',
   booking: '/lojas/:storeId/agendar',
   agenda: '/agenda',
@@ -47,6 +47,18 @@ export const BOOKING_SERVICE_PARAM = 'servico';
 
 export function bookingPath(storeId: string, serviceId: string): string {
   const search = new URLSearchParams({ [BOOKING_SERVICE_PARAM]: serviceId });
+  return `${storeProfilePath(storeId)}/agendar?${search.toString()}`;
+}
+
+// Passo do agendamento na busca (WC-005): ausente = 1 (pet e profissional), "horario" = 2, "confirmar" = 3
+export const BOOKING_STEP_PARAM = 'passo';
+export type BookingStep = 1 | 2 | 3;
+export const BOOKING_STEP_VALUES: Readonly<Record<Exclude<BookingStep, 1>, string>> = { 2: 'horario', 3: 'confirmar' };
+
+// Única forma de montar a URL de um passo (o passo 1 não leva `passo`)
+export function bookingStepPath(storeId: string, serviceId: string, step: BookingStep): string {
+  const search = new URLSearchParams({ [BOOKING_SERVICE_PARAM]: serviceId });
+  if (step !== 1) search.set(BOOKING_STEP_PARAM, BOOKING_STEP_VALUES[step]);
   return `${storeProfilePath(storeId)}/agendar?${search.toString()}`;
 }
 

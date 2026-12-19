@@ -15,7 +15,7 @@ import {
 import { photoDraftStatus } from '@/shared/helpers/photo-draft-status';
 import { validateImageFile } from '@/shared/validation/image-file';
 
-import type { Pet } from '../data/models/pet';
+import type { Pet } from '@/data/models/pet';
 import { useCreatePetMutation } from '../data/queries/use-create-pet-mutation';
 import { useUpdatePetMutation } from '../data/queries/use-update-pet-mutation';
 import {

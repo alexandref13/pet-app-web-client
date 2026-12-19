@@ -10,6 +10,8 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'childre
   isLoading?: boolean;
   // Ícone decorativo antes do texto (aria-hidden: o nome do botão continua sendo o label)
   icon?: ReactNode;
+  // Ícone decorativo depois do texto (ex.: a seta do "Continuar")
+  trailingIcon?: ReactNode;
   // Classe do <span> do texto (ex.: a global visually-hidden, ou o balão de dica do menu recolhido)
   labelClassName?: string;
   ref?: Ref<HTMLButtonElement>;
@@ -20,6 +22,7 @@ export function Button({
   variant = 'primary',
   isLoading = false,
   icon,
+  trailingIcon,
   labelClassName,
   disabled,
   type = 'button',
@@ -43,6 +46,11 @@ export function Button({
         </span>
       ) : null}
       <span className={labelClassName}>{label}</span>
+      {trailingIcon ? (
+        <span className={styles.icon} aria-hidden="true">
+          {trailingIcon}
+        </span>
+      ) : null}
     </button>
   );
 }

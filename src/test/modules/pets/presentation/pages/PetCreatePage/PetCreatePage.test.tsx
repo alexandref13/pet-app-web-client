@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 
-import { petsDatasource } from '@/modules/pets/data/datasource/pets-datasource';
+import { petsDatasource } from '@/data/datasource/pets-datasource';
 import { PetCreatePage } from '@/modules/pets/presentation/pages/PetCreatePage/PetCreatePage';
 import { PET_CREATED_NOTICE } from '@/modules/pets/service/pet-navigation';
 import type { RequirementsResume } from '@/navigation/requirements-return';
@@ -10,7 +10,7 @@ import { LocationProbe } from '@/test/support/location-probe';
 import { petDto } from '@/test/support/pets';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 
-vi.mock('@/modules/pets/data/datasource/pets-datasource');
+vi.mock('@/data/datasource/pets-datasource');
 
 const BOOKING_PATH = '/lojas/5e110000-0000-4000-8000-000000000001/agendar?servico=7c1d0000-0000-4000-8000-000000000002';
 const resume: RequirementsResume = {
@@ -75,6 +75,19 @@ describe('PetCreatePage', () => {
     // replace: o Voltar não cai de novo no formulário (sai do histórico de teste: nada antes)
     await userEvent.click(screen.getByRole('button', { name: 'Voltar (teste)' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['salvar', fillAndSave],
+    ['Cancelar', () => userEvent.click(screen.getByRole('link', { name: 'Cancelar' }))],
+  ])('"Cadastrar outro pet" do agendamento (resume null): %s so volta ao passo, sem estado', async (_label, act) => {
+    renderPage({ returnTo: `${BOOKING_PATH}&passo=horario`, resume: null });
+
+    await act();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
+    expect(fullPath()).toBe(`${BOOKING_PATH}&passo=horario`);
+    expect(locationState()).toBeNull();
   });
 
   it('vindo do checklist: Cancelar volta ao agendamento com o resume', async () => {

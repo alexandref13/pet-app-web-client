@@ -3,10 +3,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { meKeys } from '@/data/queries/me-keys';
 import { hasApiErrorCode, PET_NOT_FOUND } from '@/shared/helpers/has-api-error-code';
 
-import { petsRepository } from '../repository/pets-repository';
+import { petsRepository } from '@/data/repository/pets-repository';
 
 import { handlePetNotFound } from './pet-not-found-cache';
-import { petsKeys } from './pets-keys';
+import { petsKeys } from '@/data/queries/pets-keys';
 import { writeFreshPetsList } from './pets-list-cache';
 import { removeDetailWhenUnobserved } from './remove-detail-when-unobserved';
 

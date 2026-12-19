@@ -4,17 +4,17 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 
-import type { PetList } from '@/modules/pets/data/models/pet';
-import { petsDatasource } from '@/modules/pets/data/datasource/pets-datasource';
-import { toPet, toPetList } from '@/modules/pets/data/repository/pets-repository';
-import { petsKeys } from '@/modules/pets/data/queries/pets-keys';
+import type { PetList } from '@/data/models/pet';
+import { petsDatasource } from '@/data/datasource/pets-datasource';
+import { toPet, toPetList } from '@/data/repository/pets-repository';
+import { petsKeys } from '@/data/queries/pets-keys';
 import { PetDetailPage } from '@/modules/pets/presentation/pages/PetDetailPage/PetDetailPage';
 import { LocationProbe } from '@/test/support/location-probe';
 import { createTestClient } from '@/test/support/query-client';
 import { PET_ID, petDto, petHasAppointmentsError, petNotFoundError } from '@/test/support/pets';
 import { renderWithProviders } from '@/test/support/render-with-providers';
 
-vi.mock('@/modules/pets/data/datasource/pets-datasource');
+vi.mock('@/data/datasource/pets-datasource');
 
 function renderDetail(client = createTestClient()) {
   renderWithProviders(

@@ -1,0 +1,98 @@
+/* Mobile-first: abaixo de 768 o indicador é uma faixa de traços (design v1 .steps); o nome de cada passo fica só
+   para o leitor de tela. 768 (literal de breakpoints.ts): marcador numerado ou ✓ + nome (design v1 .stepper). */
+.stepper {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--step-dot-height);
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.done,
+.current {
+  background: var(--color-primary);
+}
+
+.marker {
+  display: none;
+}
+
+/* Nome visualmente oculto no celular (mesmo padrão do .visually-hidden global) */
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 768 (literal de breakpoints.ts) */
+@media (min-width: 768px) {
+  .stepper {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .step {
+    flex: 0 1 auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font: var(--font-label);
+  }
+
+  .current {
+    color: var(--color-text);
+  }
+
+  .marker {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--step-marker-size);
+    height: var(--step-marker-size);
+    border: var(--field-border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    font: var(--font-badge);
+    --icon-size: var(--icon-size-sm);
+  }
+
+  .current .marker {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+  }
+
+  .done .marker {
+    border-color: var(--color-success-border);
+    background: var(--color-success-bg);
+    color: var(--color-success-fg);
+  }
+
+  .label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}

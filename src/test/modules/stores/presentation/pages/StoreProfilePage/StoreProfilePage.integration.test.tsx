@@ -14,7 +14,7 @@ import { LOGIN_PROMPT_COPY, LOGIN_PROMPT_TITLE } from '@/shared/helpers/login-pr
 import { initialSessionState, useSessionStore } from '@/store/use-session-store';
 import { BACK_LABEL, LocationProbe } from '@/test/support/location-probe';
 import { renderWithProviders } from '@/test/support/render-with-providers';
-import { PET_ID } from '@/test/support/pets';
+import { PET_ID, petDto } from '@/test/support/pets';
 import { customerUser, seedMe } from '@/test/support/session';
 import {
   bareStoreProfileDto,
@@ -31,6 +31,15 @@ vi.mock('@/app/use-bootstrap-session', () => ({
 }));
 // Só o datasource é falso: página lazy, controllers, cache (createQueryClient), portão de conta e rotas reais
 vi.mock('@/modules/stores/data/datasource/stores-datasource');
+// Agendamento (WC-005): serviço achado na lista da loja, loja sem escolha de profissional e um pet
+vi.mock('@/modules/appointments/data/datasource/booking-datasource', () => ({
+  bookingDatasource: {
+    listServices: vi.fn(async () => ({ items: [serviceDto], page: 0, size: 50, total_items: 1, total_pages: 1 })),
+    listProfessionals: vi.fn(async () => ({ professional_mode: 'OFF', items: [] })),
+    getAvailability: vi.fn(),
+  },
+}));
+vi.mock('@/data/datasource/pets-datasource', () => ({ petsDatasource: { list: vi.fn(async () => [petDto]) } }));
 
 const get = vi.mocked(storesDatasource.get);
 const listServices = vi.mocked(storesDatasource.listServices);
@@ -128,9 +137,9 @@ describe('Perfil da loja (integração com datasource falso)', () => {
     expect(screen.getByTestId('store-cover-placeholder')).toBeInTheDocument();
   });
 
-  it('com sessão: Agendar navega para o agendamento (placeholder até a WC-005)', async () => {
+  it('com sessão: Agendar navega para o agendamento (passo 1, WC-005)', async () => {
     signIn();
-    // Conta sem pendências: o agendamento confere o /me ao abrir (WC-006) e segue para o placeholder
+    // Conta sem pendências: o agendamento confere o /me ao abrir (WC-006) e segue para o passo 1
     const getMe = vi.spyOn(meRepository, 'get').mockResolvedValue({ ...customerUser, petIds: [PET_ID] });
     onTestFinished(() => getMe.mockRestore());
     renderSite();
@@ -138,10 +147,11 @@ describe('Perfil da loja (integração com datasource falso)', () => {
 
     await user.click(await within(main()).findByRole('link', { name: 'Agendar Banho' }));
 
+    // Página lazy (chunk do agendamento): a troca de rota aparece quando o chunk chega
+    expect(await findTitle('Para quem é o agendamento?')).toBeInTheDocument();
     expect(screen.getByTestId('pathname')).toHaveTextContent(`${STORE_PATH}/agendar`);
     expect(screen.getByTestId('search')).toHaveTextContent(BOOKING_SEARCH);
-    expect(await findTitle('Agendar')).toBeInTheDocument();
-    expect(await within(main()).findByText('Em breve')).toBeInTheDocument();
+    expect(await within(main()).findByRole('radio', { name: 'Thor Golden Retriever · grande' })).toBeInTheDocument();
   });
 
   it('visitante: Agendar abre o convite (motivo booking) sem trocar a URL; Entrar leva a loja como origem', async () => {

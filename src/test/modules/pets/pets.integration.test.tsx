@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 
 import { createQueryClient } from '@/app/query-client';
 import { imagesDatasource } from '@/data/datasource/images-datasource';
-import { petsDatasource } from '@/modules/pets/data/datasource/pets-datasource';
-import type { PetDto } from '@/modules/pets/data/dtos/pet-dto';
+import { petsDatasource } from '@/data/datasource/pets-datasource';
+import type { PetDto } from '@/data/dtos/pet-dto';
 import { RootRouter } from '@/navigation/RootRouter';
 import { initialSessionState, useSessionStore } from '@/store/use-session-store';
 import { imageDto, makeImageFile } from '@/test/support/images';
@@ -17,7 +17,7 @@ vi.mock('@/app/use-bootstrap-session', () => ({
   useBootstrapSession: () => ({ isError: false, errorMessage: '', retry: vi.fn() }),
 }));
 // Só os datasources são falsos: páginas lazy, controllers, cache (createQueryClient) e rotas reais
-vi.mock('@/modules/pets/data/datasource/pets-datasource');
+vi.mock('@/data/datasource/pets-datasource');
 vi.mock('@/data/datasource/images-datasource');
 
 const UPLOADED_ID = 'c1d2e3f4-a5b6-4c7d-8e9f-a0b1c2d3e4f5';

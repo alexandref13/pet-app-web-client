@@ -6,9 +6,9 @@ import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/data/datasource/api-error';
 import { imagesDatasource } from '@/data/datasource/images-datasource';
 import { NEW_PHOTO_STATUS, REMOVE_PHOTO_STATUS, usePetForm } from '@/modules/pets/controllers/use-pet-form';
-import { petsDatasource } from '@/modules/pets/data/datasource/pets-datasource';
-import type { Pet } from '@/modules/pets/data/models/pet';
-import { toPet } from '@/modules/pets/data/repository/pets-repository';
+import { petsDatasource } from '@/data/datasource/pets-datasource';
+import type { Pet } from '@/data/models/pet';
+import { toPet } from '@/data/repository/pets-repository';
 import { PetForm } from '@/modules/pets/presentation/components/PetForm/PetForm';
 import {
   IMAGE_MODERATION_UNAVAILABLE_MESSAGE,
@@ -19,7 +19,7 @@ import { imageDto, makeImageFile } from '@/test/support/images';
 import { PET_ID, PHOTO_ID, petDto, petNotFoundError } from '@/test/support/pets';
 import { createTestClient } from '@/test/support/query-client';
 
-vi.mock('@/modules/pets/data/datasource/pets-datasource');
+vi.mock('@/data/datasource/pets-datasource');
 vi.mock('@/data/datasource/images-datasource');
 
 const UPLOADED_ID = 'b7e6d5c4-3a2b-4c1d-8e9f-0a1b2c3d4e5f';

@@ -12,7 +12,6 @@ import { VerifyEmailPage } from '@/modules/auth/presentation/pages/VerifyEmailPa
 import { HomePage } from '@/modules/home/presentation/pages/HomePage/HomePage';
 import { useSessionStore } from '@/store/use-session-store';
 
-import { BookingPlaceholderPage } from './BookingPlaceholderPage/BookingPlaceholderPage';
 import { GuestOnly } from './GuestOnly';
 import { lazyPage } from './lazy-page';
 import { paths } from './paths';
@@ -33,6 +32,10 @@ const PetEditPage = lazyPage(loadPets, 'PetEditPage');
 const loadStores = () => import('@/modules/stores/stores-pages');
 const ExplorePage = lazyPage(loadStores, 'ExplorePage');
 const StoreProfilePage = lazyPage(loadStores, 'StoreProfilePage');
+
+// Agendamento (WC-005): fluxo em chunk próprio, só com sessão
+const loadAppointments = () => import('@/modules/appointments/appointments-pages');
+const BookingPage = lazyPage(loadAppointments, 'BookingPage');
 
 // Conta (WC-009): layout + páginas num chunk só, também fora do alcance do visitante
 const loadAccount = () => import('@/modules/account/account-pages');
@@ -76,12 +79,12 @@ export function RootRouter() {
         <Route path={paths.explore} element={<ExplorePage />} />
         <Route path={paths.storeProfile} element={<StoreProfilePage />} />
         {/* Da conta: o visitante vê o convite no lugar do conteúdo */}
-        {/* Agendar um serviço (?servico=): provisório até a WC-005, já com o checklist de pendências (WC-006) */}
+        {/* Agendar um serviço (?servico=&passo=, WC-005), com o checklist de pendências antes (WC-006) */}
         <Route
           path={paths.booking}
           element={
             <RequireAccount title="Agendar" reason="booking">
-              <BookingPlaceholderPage />
+              <BookingPage />
             </RequireAccount>
           }
         />

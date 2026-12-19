@@ -1,4 +1,4 @@
-import type { Pet, PetInput, PetSex, PetSize } from '../data/models/pet';
+import type { Pet, PetInput, PetSex, PetSize } from '@/data/models/pet';
 
 export type TriStateValue = 'yes' | 'no' | 'unknown';
 

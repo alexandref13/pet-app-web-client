@@ -46,6 +46,11 @@ const PATHS = {
   instagram:
     'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01',
   globe: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20',
+  // Agendamento (design v1 frames 05–06: chevL, arrowR, clock, sparkle)
+  chevronLeft: 'm15 18-6-6 6-6',
+  arrowRight: 'M5 12h14M12 5l7 7-7 7',
+  clock: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 2',
+  sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4',
 } as const;
 
 export const HomeIcon = /* @__PURE__ */ makeIcon(PATHS.home);
@@ -75,3 +80,7 @@ export const PhoneIcon = /* @__PURE__ */ makeIcon(PATHS.phone);
 export const ChatIcon = /* @__PURE__ */ makeIcon(PATHS.chat);
 export const InstagramIcon = /* @__PURE__ */ makeIcon(PATHS.instagram);
 export const GlobeIcon = /* @__PURE__ */ makeIcon(PATHS.globe);
+export const ChevronLeftIcon = /* @__PURE__ */ makeIcon(PATHS.chevronLeft);
+export const ArrowRightIcon = /* @__PURE__ */ makeIcon(PATHS.arrowRight);
+export const ClockIcon = /* @__PURE__ */ makeIcon(PATHS.clock);
+export const SparkleIcon = /* @__PURE__ */ makeIcon(PATHS.sparkle);

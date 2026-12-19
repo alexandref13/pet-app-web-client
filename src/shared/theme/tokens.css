@@ -177,6 +177,13 @@
   --store-cover-icon-size: 48px;
   --store-profile-cover-height: 160px;
   --store-aside-width: 380px;
+  /* Agendamento (WC-005): coluna do resumo ≥ 1024, mínimos das grades de cartões/chips e o indicador de passos */
+  --booking-aside-width: 380px;
+  --pick-card-min-width: 240px;
+  --day-chip-min-width: 72px;
+  --slot-chip-min-width: 80px;
+  --step-marker-size: 24px;
+  --step-dot-height: 4px;
   --search-width: 360px;
   --textarea-min-height: 120px;
   --form-max-width: 440px;

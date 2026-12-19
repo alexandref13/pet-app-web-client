@@ -2,9 +2,9 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { FRESHNESS } from '@/data/queries/query-freshness';
 
-import type { Pet, PetList } from '../models/pet';
+import type { Pet, PetList } from '@/data/models/pet';
 
-import { petsKeys } from './pets-keys';
+import { petsKeys } from '@/data/queries/pets-keys';
 
 // Contrato (../backend/docs/api/pets.md): GET /me/pets devolve o mesmo PetResponse do GET /me/pets/{id}, ordenado
 // por nome; o PUT nunca muda id nem created_at. Por isso a lista "fresca" pode receber a linha editada (sem mudar o

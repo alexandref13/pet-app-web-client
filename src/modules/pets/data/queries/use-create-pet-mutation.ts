@@ -2,11 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { PhotoChange } from '@/data/models/image';
 
-import type { PetInput } from '../models/pet';
-import { petsRepository } from '../repository/pets-repository';
+import type { PetInput } from '@/data/models/pet';
+import { petsRepository } from '@/data/repository/pets-repository';
 
 import { invalidatePetsAndMe } from './pet-not-found-cache';
-import { petsKeys } from './pets-keys';
+import { petsKeys } from '@/data/queries/pets-keys';
 
 export type CreatePetVariables = { input: PetInput; photo: PhotoChange };
 
