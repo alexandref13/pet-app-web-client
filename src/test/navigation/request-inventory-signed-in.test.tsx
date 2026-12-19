@@ -400,7 +400,7 @@ describe('orcamento de requisicoes do cliente logado', () => {
     });
   });
 
-  it(`agendamento, perfil → passo 1 → 2 → 3: ${ME} (conferência da conta), ${BOOKING_SERVICES}, ${PROFESSIONALS}, ${PETS}; depois ${AVAILABILITY} e ${PET_AGENDA}; passo 3: 0`, async () => {
+  it(`agendamento, perfil → passo 1 → 2 → 3: ${ME} (conferência da conta), ${PROFESSIONALS}, ${PETS} (serviço vem do cache do perfil); depois ${AVAILABILITY} e ${PET_AGENDA}; passo 3: 0`, async () => {
     vi.setSystemTime(new Date(BOOKING_NOW));
     installServer(BOOKING_ROUTES);
     await mountReloaded('refresh-0', `/lojas/${STORE_ID}`);
@@ -415,9 +415,9 @@ describe('orcamento de requisicoes do cliente logado', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Para quem é o agendamento?' })).toBeInTheDocument();
     await user.click(await screen.findByRole('radio', { name: /^Thor/ }));
     await settle();
-    // O portão da conta (WC-006) sempre confere o /me ao abrir, mesmo fresco; e a busca do serviço usa a sua própria
-    // lista (size 50), separada da 1ª página do perfil (size 20)
-    expect(since(atProfile, { withParams: true }).sort()).toEqual([ME, BOOKING_SERVICES, PETS, PROFESSIONALS].sort());
+    // O portão da conta (WC-006) sempre confere o /me ao abrir, mesmo fresco; o serviço nasce do cache do perfil
+    // (serviços size 20 + nome da loja), sem a busca própria do agendamento (size 50)
+    expect(since(atProfile, { withParams: true }).sort()).toEqual([ME, PETS, PROFESSIONALS].sort());
     const atStep1 = mark();
 
     await user.click(screen.getAllByRole('button', { name: 'Continuar' })[0]);
@@ -432,6 +432,40 @@ describe('orcamento de requisicoes do cliente logado', () => {
     await settle();
 
     expect(since(atStep2)).toEqual([]);
+    expect(reporter.captures).toEqual([]);
+  });
+
+  it(`agendamento aberto direto pelo link (sem cache do perfil): ${ME}, ${BOOKING_SERVICES}, ${PROFESSIONALS}, ${PETS}`, async () => {
+    vi.setSystemTime(new Date(BOOKING_NOW));
+    installServer(BOOKING_ROUTES);
+    await mountReloaded('refresh-0', `/lojas/${STORE_ID}/agendar?servico=${SERVICE_ID}`);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Para quem é o agendamento?' })).toBeInTheDocument();
+    await screen.findByRole('radio', { name: /^Thor/ });
+    await settle();
+
+    // Contraste do teste acima: sem perfil em cache, o serviço é procurado na lista da loja (size 50)
+    expectCalls(0, REFRESH, [ME, BOOKING_SERVICES, PETS, PROFESSIONALS]);
+    expect(reporter.captures).toEqual([]);
+  });
+
+  it(`agendamento depois de 5 min no perfil (cache do catálogo vencido): ${ME}, ${BOOKING_SERVICES}, ${PROFESSIONALS}, ${PETS}`, async () => {
+    vi.setSystemTime(new Date(BOOKING_NOW));
+    installServer(BOOKING_ROUTES);
+    await mountReloaded('refresh-0', `/lojas/${STORE_ID}`);
+    expect(await findTitle('Loja Demo Pet App')).toBeInTheDocument();
+    const book = await screen.findByRole('link', { name: 'Agendar Banho' });
+    await settle();
+    const atProfile = mark();
+    vi.setSystemTime(new Date(new Date(BOOKING_NOW).getTime() + 5 * 60_000 + 1_000));
+    const user = userEvent.setup();
+
+    await user.click(book);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Para quem é o agendamento?' })).toBeInTheDocument();
+    await screen.findByRole('radio', { name: /^Thor/ });
+    await settle();
+
+    // Seed só dentro da janela do catálogo: fora dela o agendamento procura o serviço de novo
+    expect(since(atProfile, { withParams: true }).sort()).toEqual([ME, BOOKING_SERVICES, PETS, PROFESSIONALS].sort());
     expect(reporter.captures).toEqual([]);
   });
 
