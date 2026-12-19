@@ -1,0 +1,60 @@
+/* Design v1 .service-row, mobile-first: < 768 miniatura + texto e o "Agendar" na largura toda abaixo do texto */
+.row {
+  display: grid;
+  grid-template-columns: var(--thumbnail-size) minmax(0, 1fr);
+  grid-template-areas:
+    'thumb body'
+    'action action';
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+  padding-block: var(--space-4);
+}
+
+.thumb {
+  grid-area: thumb;
+}
+
+.body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font: var(--font-title-sm);
+  overflow-wrap: break-word;
+}
+
+.meta,
+.sizes {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+}
+
+.price {
+  font: var(--font-label);
+  color: var(--color-text);
+}
+
+/* O link herda do Button o min-height de 44 px; aqui ocupa a linha inteira */
+.action {
+  grid-area: action;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 768 (literal de breakpoints.ts): 3 colunas, o "Agendar" à direita do texto */
+@media (min-width: 768px) {
+  .row {
+    grid-template-columns: var(--thumbnail-size) minmax(0, 1fr) auto;
+    grid-template-areas: 'thumb body action';
+    align-items: center;
+  }
+
+  .action {
+    display: block;
+  }
+}

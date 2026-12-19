@@ -67,4 +67,18 @@ describe('Button', () => {
 
     expect(element).toBe(screen.getByRole('button', { name: 'A' }));
   });
+
+  it('aria-busy sem isLoading: ocupado, mas habilitado (o foco fica no botão)', () => {
+    render(<Button label="Mais" aria-busy aria-disabled />);
+    const button = screen.getByRole('button', { name: 'Mais' });
+
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).not.toBeDisabled();
+  });
+
+  it('sem aria-busy nem isLoading: sem o atributo', () => {
+    render(<Button label="Mais" />);
+
+    expect(screen.getByRole('button', { name: 'Mais' })).not.toHaveAttribute('aria-busy');
+  });
 });

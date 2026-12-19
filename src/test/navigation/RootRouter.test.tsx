@@ -31,6 +31,7 @@ function renderRouter(route: string | { pathname: string; state?: unknown }) {
 }
 
 const PET_ID = '3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17';
+const STORE_ID = '5e110000-0000-4000-8000-000000000001';
 
 // O <header> do Page também conta como banner no jsdom: o do site é o primeiro
 const siteHeader = () => screen.getAllByRole('banner')[0];
@@ -74,6 +75,8 @@ describe('RootRouter', () => {
       ['/pets/novo', 'Cadastrar pet', LOGIN_PROMPT_COPY.petForm],
       [`/pets/${PET_ID}`, 'Meus pets', LOGIN_PROMPT_COPY.pets],
       [`/pets/${PET_ID}/editar`, 'Editar pet', LOGIN_PROMPT_COPY.pets],
+      // WC-004: agendamento aberto direto (nova aba, link colado) pelo visitante
+      [`/lojas/${STORE_ID}/agendar?servico=${PET_ID}`, 'Agendar', LOGIN_PROMPT_COPY.booking],
     ])('%s mantem o h1 %s e mostra o convite com o motivo', (route, title, message) => {
       renderRouter(route);
       const main = screen.getByRole('main');
@@ -146,6 +149,15 @@ describe('RootRouter', () => {
       expect(screen.getByRole('navigation', { name: 'Abas' })).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: LOGIN_PROMPT_TITLE })).not.toBeInTheDocument();
       expect(within(siteHeader()).getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    });
+
+    it('agendamento (WC-004): placeholder "Em breve" ate a WC-005, sem convite', () => {
+      renderRouter(`/lojas/${STORE_ID}/agendar?servico=${PET_ID}`);
+      const main = screen.getByRole('main');
+
+      expect(within(main).getByRole('heading', { level: 1, name: 'Agendar' })).toBeInTheDocument();
+      expect(within(main).getByText('Em breve')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: LOGIN_PROMPT_TITLE })).not.toBeInTheDocument();
     });
 
     it.each(['/entrar', '/criar-conta', '/qualquer', '/esqueci-senha', '/esqueci-senha/codigo', '/esqueci-senha/nova-senha'])(

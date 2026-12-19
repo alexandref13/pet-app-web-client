@@ -23,16 +23,18 @@ export function Button({
   labelClassName,
   disabled,
   type = 'button',
+  'aria-busy': ariaBusy,
   ...rest
 }: ButtonProps) {
   const isDisabled = disabled || isLoading;
+  // aria-busy também vale sem isLoading: ocupado sem desabilitar (com aria-disabled), para o foco não sair do botão
   return (
     <button
       {...rest}
       type={type}
       className={`${styles.button} ${styles[variant]}`}
       disabled={isDisabled}
-      aria-busy={isLoading || undefined}
+      aria-busy={isLoading || ariaBusy || undefined}
     >
       {isLoading ? <span className={styles.spinner} aria-hidden="true" /> : null}
       {icon && !isLoading ? (

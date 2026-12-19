@@ -66,3 +66,5 @@ export const PET_HAS_APPOINTMENTS = 'PET_HAS_APPOINTMENTS';
 // Endereços (addresses.md)
 export const ADDRESS_NOT_FOUND = 'ADDRESS_NOT_FOUND';
 export const ADDRESS_LIMIT_REACHED = 'ADDRESS_LIMIT_REACHED';
+// Lojas (stores.md, services.md)
+export const STORE_NOT_FOUND = 'STORE_NOT_FOUND';

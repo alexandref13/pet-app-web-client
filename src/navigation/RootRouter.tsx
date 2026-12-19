@@ -27,10 +27,11 @@ const PetCreatePage = lazyPage(loadPets, 'PetCreatePage');
 const PetDetailPage = lazyPage(loadPets, 'PetDetailPage');
 const PetEditPage = lazyPage(loadPets, 'PetEditPage');
 
-// Explorar (WC-003): chunk próprio das páginas de lojas (o perfil da loja, WC-004, entra no mesmo); mantém o JS
-// inicial longe do teto de 500 kB. A página é pública: o visitante baixa o chunk ao abrir Explorar.
+// Explorar (WC-003) e perfil da loja (WC-004): chunk próprio das páginas de lojas; mantém o JS inicial longe do teto
+// de 500 kB. As páginas são públicas: o visitante baixa o chunk ao abrir uma delas.
 const loadStores = () => import('@/modules/stores/stores-pages');
 const ExplorePage = lazyPage(loadStores, 'ExplorePage');
+const StoreProfilePage = lazyPage(loadStores, 'StoreProfilePage');
 
 // Conta (WC-009): layout + páginas num chunk só, também fora do alcance do visitante
 const loadAccount = () => import('@/modules/account/account-pages');
@@ -72,7 +73,17 @@ export function RootRouter() {
         {/* Públicas */}
         <Route path={paths.home} element={<HomePage />} />
         <Route path={paths.explore} element={<ExplorePage />} />
+        <Route path={paths.storeProfile} element={<StoreProfilePage />} />
         {/* Da conta: o visitante vê o convite no lugar do conteúdo */}
+        {/* Agendar um serviço (?servico=): provisório até a WC-005 */}
+        <Route
+          path={paths.booking}
+          element={
+            <RequireAccount title="Agendar" reason="booking">
+              <PlaceholderPage title="Agendar" icon="calendar" />
+            </RequireAccount>
+          }
+        />
         <Route
           path={paths.agenda}
           element={

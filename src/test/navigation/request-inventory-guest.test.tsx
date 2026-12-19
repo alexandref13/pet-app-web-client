@@ -11,7 +11,8 @@ import { installAdapter, mark, requestsSince, resetBudget, settle, since, uninst
 import { resetSession } from '@/test/support/session';
 
 // Inventário do visitante (WC-016): boot sem refresh token e as páginas do site sem nenhuma requisição, exceto
-// Explorar (WC-003): exatamente 1 GET /stores público, sem Authorization.
+// Explorar (WC-003): exatamente 1 GET /stores público, sem Authorization; e o perfil da loja (WC-004): o perfil e a
+// 1ª página de serviços, também sem Authorization.
 // Sessão, http-client, layout, páginas e createQueryClient() reais; só o adapter HTTP é falso.
 const SITE_PAGES = [
   ['/', 'Início'],
@@ -22,7 +23,20 @@ const SITE_PAGES = [
   ['/pets/3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17/editar', 'Editar pet'],
   ['/conta', 'Conta'],
   ['/confirmar-email', 'Confirmar e-mail'],
+  ['/lojas/5e110000-0000-4000-8000-000000000001/agendar?servico=3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17', 'Agendar'],
 ] as const;
+
+const STORE_ID = '5e110000-0000-4000-8000-000000000001';
+const STORE_PROFILE = {
+  id: STORE_ID,
+  name: 'Loja Demo Pet App',
+  image_url: null,
+  address: null,
+  phone: null,
+  whatsapp: null,
+  social: { instagram: null, tiktok: null, facebook: null, website: null },
+  offers: { products: false, services: true },
+};
 
 const EMPTY_STORES_PAGE = { items: [], page: 0, size: 20, total_items: 0, total_pages: 0 };
 
@@ -71,6 +85,26 @@ describe('inventario de requisicoes do visitante', () => {
     expect(since(0, { withParams: true })).toEqual(['GET /stores?offers=services&page=0&size=20']);
     expect(requestsSince(0).map((config) => config.headers.Authorization)).toEqual([undefined]);
     expect(reporter.userIds).toEqual([]);
+    expect(reporter.captures).toEqual([]);
+  });
+
+  it('boot frio em /lojas/<id>: GET do perfil e da 1a pagina de servicos, sem Authorization', async () => {
+    installAdapter((config) => {
+      if (config.url === `/stores/${STORE_ID}`) return { status: 200, data: STORE_PROFILE };
+      if (config.url === `/stores/${STORE_ID}/services`) return { status: 200, data: EMPTY_STORES_PAGE };
+      return { status: 500 };
+    });
+    renderWithProviders(<BudgetHarness />, { client: createQueryClient(), route: `/lojas/${STORE_ID}` });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Loja Demo Pet App' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 3, name: 'Nenhum serviço disponível' })).toBeInTheDocument();
+    await settle();
+
+    expect(since(0, { withParams: true })).toEqual([
+      `GET /stores/${STORE_ID}`,
+      `GET /stores/${STORE_ID}/services?page=0&size=20`,
+    ]);
+    expect(requestsSince(0).map((config) => config.headers.Authorization)).toEqual([undefined, undefined]);
     expect(reporter.captures).toEqual([]);
   });
 

@@ -15,3 +15,14 @@ export function formatPetSizes(sizes: readonly PetSize[]): string {
   if (sorted.length === PET_SIZES.length) return ALL_PET_SIZES_LABEL;
   return sorted.map((size) => PET_SIZE_LABELS[size]).join(', ');
 }
+
+const ACCEPTED_SIZES_PREFIX = 'Porte:';
+
+// Portes que um serviço atende (WC-004, reusado no agendamento): os três → "Todos os portes"; senão
+// "Porte: pequeno e médio" (pequeno → médio → grande); nenhum porte conhecido → null (sem linha)
+export function acceptedSizesLabel(sizes: readonly PetSize[]): string | null {
+  const sorted = sortPetSizes(sizes);
+  if (sorted.length === 0) return null;
+  if (sorted.length === PET_SIZES.length) return ALL_PET_SIZES_LABEL;
+  return `${ACCEPTED_SIZES_PREFIX} ${sorted.map((size) => PET_SIZE_LABELS[size].toLowerCase()).join(' e ')}`;
+}

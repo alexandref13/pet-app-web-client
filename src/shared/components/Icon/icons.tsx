@@ -39,6 +39,13 @@ const PATHS = {
   // Explorar (design v1 frame 03: store, capa sem foto do cartão de loja)
   store:
     'm2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7',
+  // Perfil da loja (design v1 frame 04: contatos): telefone, WhatsApp (balão), Instagram e globo (Facebook/TikTok/site)
+  phone:
+    'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z',
+  chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22z',
+  instagram:
+    'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01',
+  globe: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20',
 } as const;
 
 export const HomeIcon = /* @__PURE__ */ makeIcon(PATHS.home);
@@ -64,3 +71,7 @@ export const MapPinIcon = /* @__PURE__ */ makeIcon(PATHS.pin);
 export const ChevronRightIcon = /* @__PURE__ */ makeIcon(PATHS.chevronRight);
 export const EditIcon = /* @__PURE__ */ makeIcon(PATHS.edit);
 export const StoreIcon = /* @__PURE__ */ makeIcon(PATHS.store);
+export const PhoneIcon = /* @__PURE__ */ makeIcon(PATHS.phone);
+export const ChatIcon = /* @__PURE__ */ makeIcon(PATHS.chat);
+export const InstagramIcon = /* @__PURE__ */ makeIcon(PATHS.instagram);
+export const GlobeIcon = /* @__PURE__ */ makeIcon(PATHS.globe);

@@ -173,6 +173,8 @@
   --avatar-lg-size: 72px;
   --store-cover-height: 132px;
   --store-cover-icon-size: 48px;
+  --store-profile-cover-height: 160px;
+  --store-aside-width: 380px;
   --search-width: 360px;
   --textarea-min-height: 120px;
   --form-max-width: 440px;

@@ -1,0 +1,68 @@
+/* Mobile-first: 1 coluna < 768; 2 colunas de 768 a 1023; de 1024 o cartão lateral volta a 1 coluna (página) */
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  min-width: 0;
+}
+
+/* Alvo de 44 px no mínimo; título e valor quebram em vez de alargar a coluna (URL longa a 320 px) */
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color var(--transition-fast);
+}
+
+.link:hover {
+  background: var(--color-bg-hover);
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-primary-fg);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font: var(--font-label);
+}
+
+.value {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+}
+
+/* 768 (literal de breakpoints.ts): 2 colunas */
+@media (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 1024 (literal de breakpoints.ts): no cartão lateral de 380 px, 1 coluna */
+@media (min-width: 1024px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

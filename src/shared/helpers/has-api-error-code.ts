@@ -16,6 +16,7 @@ export {
   MALFORMED_REQUEST,
   PET_HAS_APPOINTMENTS,
   PET_NOT_FOUND,
+  STORE_NOT_FOUND,
   VALIDATION_ERROR,
 } from '@/data/datasource/api-error';
 

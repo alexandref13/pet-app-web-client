@@ -8,3 +8,6 @@ export const AVATAR_LG_SIZE_PX = 72;
 // object-fit: cover; os atributos só reservam o espaço antes de a imagem chegar
 export const STORE_COVER_WIDTH_PX = 132;
 export const STORE_COVER_HEIGHT_PX = 132;
+// Capa do perfil da loja (WC-004, design v1 frame 04): 100% da largura × --store-profile-cover-height
+export const STORE_PROFILE_COVER_WIDTH_PX = 800;
+export const STORE_PROFILE_COVER_HEIGHT_PX = 160;

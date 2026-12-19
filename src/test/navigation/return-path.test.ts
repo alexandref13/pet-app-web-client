@@ -1,6 +1,7 @@
 import { readReturnPath, RETURNABLE_PATTERNS, toReturnPath, toSafeReturnPath } from '@/navigation/return-path';
 
 const PET_ID = '3f2b8c1e-7d4a-4b9e-9c51-0a6d2e8f4b17';
+const STORE_ID = '5e110000-0000-4000-8000-000000000001';
 
 describe('return-path', () => {
   it('toReturnPath junta caminho e busca, sem o hash', () => {
@@ -12,6 +13,8 @@ describe('return-path', () => {
     expect(RETURNABLE_PATTERNS).toEqual([
       '/',
       '/explorar',
+      '/lojas/:storeId',
+      '/lojas/:storeId/agendar',
       '/agenda',
       '/pets',
       '/pets/novo',
@@ -45,6 +48,9 @@ describe('return-path', () => {
     ['/conta/enderecos', '/conta/enderecos'],
     ['/conta/enderecos/novo', '/conta/enderecos/novo'],
     [`/conta/enderecos/${PET_ID}`, `/conta/enderecos/${PET_ID}`],
+    // WC-004: perfil da loja e agendamento (a busca ?servico= vai junto)
+    [`/lojas/${STORE_ID}`, `/lojas/${STORE_ID}`],
+    [`/lojas/${STORE_ID}/agendar?servico=x`, `/lojas/${STORE_ID}/agendar?servico=x`],
   ])('aceita %s → %s', (from, expected) => {
     expect(readReturnPath({ from })).toBe(expected);
   });
@@ -72,6 +78,8 @@ describe('return-path', () => {
     ['subcaminho do endereco', `/conta/enderecos/${PET_ID}/x`],
     ['subcaminho da conta desconhecido', '/conta/x/y'],
     ['ficha com outro protocolo', `//evil.com/pets/${PET_ID}`],
+    ['subcaminho da loja desconhecido', `/lojas/${STORE_ID}/x`],
+    ['lojas sem id', '/lojas'],
   ])('rejeita %s', (_label, from) => {
     expect(readReturnPath({ from })).toBeNull();
   });

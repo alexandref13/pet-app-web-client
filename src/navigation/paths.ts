@@ -9,8 +9,9 @@ export const paths = {
   resetCode: '/esqueci-senha/codigo',
   newPassword: '/esqueci-senha/nova-senha',
   explore: '/explorar',
-  // Perfil da loja: a rota entra na WC-004 (até lá cai no "*" → Início)
+  // Perfil da loja (WC-004) e o agendamento de um serviço dela (?servico=<id>; página real na WC-005)
   storeProfile: '/lojas/:storeId',
+  booking: '/lojas/:storeId/agendar',
   agenda: '/agenda',
   pets: '/pets',
   petNew: '/pets/novo',
@@ -39,6 +40,14 @@ export function buildPetEditPath(petId: string): string {
 
 export function storeProfilePath(storeId: string): string {
   return `/lojas/${encodeURIComponent(storeId)}`;
+}
+
+// Agendar um serviço da loja: só o id do serviço vai na busca (a página remonta o serviço a partir da loja)
+export const BOOKING_SERVICE_PARAM = 'servico';
+
+export function bookingPath(storeId: string, serviceId: string): string {
+  const search = new URLSearchParams({ [BOOKING_SERVICE_PARAM]: serviceId });
+  return `${storeProfilePath(storeId)}/agendar?${search.toString()}`;
 }
 
 export function buildAccountAddressEditPath(addressId: string): string {

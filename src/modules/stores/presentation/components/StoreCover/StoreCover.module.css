@@ -1,0 +1,17 @@
+/* Design v1 · 04: capa na largura toda, 160 px de altura, raio xl */
+.cover {
+  display: block;
+  width: 100%;
+  height: var(--store-profile-cover-height);
+  object-fit: cover;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary-fg);
+  --icon-size: var(--store-cover-icon-size);
+}

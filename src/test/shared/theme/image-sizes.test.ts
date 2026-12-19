@@ -5,6 +5,7 @@ import {
   PET_AVATAR_SIZE_PX,
   PHOTO_PREVIEW_SIZE_PX,
   STORE_COVER_HEIGHT_PX,
+  STORE_PROFILE_COVER_HEIGHT_PX,
   THUMBNAIL_SIZE_PX,
 } from '@/shared/theme/image-sizes';
 
@@ -32,5 +33,7 @@ describe('image-sizes', () => {
     expect(read('--avatar-lg-size')).toBe(AVATAR_LG_SIZE_PX);
     expect(read('--store-cover-height')).toBe(STORE_COVER_HEIGHT_PX);
     expect(STORE_COVER_HEIGHT_PX).toBe(132);
+    expect(read('--store-profile-cover-height')).toBe(STORE_PROFILE_COVER_HEIGHT_PX);
+    expect(STORE_PROFILE_COVER_HEIGHT_PX).toBe(160);
   });
 });

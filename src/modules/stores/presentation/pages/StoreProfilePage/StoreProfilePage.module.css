@@ -1,0 +1,136 @@
+/* Design v1 · 04 Perfil da loja, mobile-first: uma coluna (capa → endereço e contatos → serviços), na mesma ordem do
+   DOM em toda largura. ≥ 1024: grade "capa | cartão" / "serviços | cartão" com o cartão de 380 px à direita. */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.cover,
+.info,
+.services {
+  min-width: 0;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* < 1024 o título do bloco fica só para o leitor de tela (a seção continua nomeada) */
+.infoTitle {
+  composes: visually-hidden from global;
+}
+
+.address {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}
+
+.addressIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  --icon-size: var(--icon-size-sm);
+  padding-block-start: var(--space-1);
+}
+
+.addressText {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.services {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.servicesTitle {
+  font: var(--font-subtitle);
+}
+
+/* Linhas separadas pela borda (design .service-row), sem borda depois da última */
+.serviceList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.serviceItem {
+  min-width: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.serviceItem:last-child {
+  border-bottom: none;
+}
+
+.loadMoreError {
+  font: var(--font-body-sm);
+  color: var(--color-danger-fg);
+  overflow-wrap: break-word;
+}
+
+/* "Mostrar mais" na largura toda no celular */
+.loadMore {
+  display: flex;
+  flex-direction: column;
+  padding-block-start: var(--space-2);
+}
+
+/* 768 (literal de breakpoints.ts): o botão de mais serviços volta ao tamanho do texto */
+@media (min-width: 768px) {
+  .loadMore {
+    align-items: flex-start;
+  }
+}
+
+/* 1024 (literal de breakpoints.ts): grade com o cartão "Endereço e contatos" na coluna da direita */
+@media (min-width: 1024px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--store-aside-width);
+    /* a 2ª linha absorve a sobra quando o cartão é mais alto: a capa não se afasta dos serviços */
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'cover info'
+      'services info';
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .cover {
+    grid-area: cover;
+  }
+
+  .services {
+    grid-area: services;
+  }
+
+  .info {
+    grid-area: info;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-surface);
+  }
+
+  /* Visível no cartão (duas classes vencem o .visually-hidden global, que vem antes) */
+  .info .infoTitle {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    font: var(--font-title-sm);
+    color: var(--color-text);
+  }
+}
