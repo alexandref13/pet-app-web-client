@@ -10,15 +10,17 @@ Tokens vindos do dashboard (`../web`, WEB-018) com os valores do design v1 (`../
 ## Comportamento
 - `SiteLayout`: link "Pular para o conteúdo", `SiteHeader` (sticky), `<main id="main-content">`, `SiteFooter`, `SiteNav placement="tabs"` por último.
 - `SiteHeader`: marca → Início, `SiteNav placement="header"` (links ≥ 768; ≥ 1024 rótulo da Conta e busca), Sair com `ConfirmDialog` (só ícone < 1024).
-- A busca é um `Link` para `/explorar` dentro do nav; trocar quando a busca for real (WC-003).
+- A busca do cabeçalho é um formulário real (`src/navigation/ExploreSearchForm`, `?busca=`), oculta em `/` e `/explorar`; visitante vê "Entrar" (`ctx-feature-guest-mode`, `ctx-feature-stores`).
 - `SiteFooter` só ≥ 768: marca, frase, links Agenda/Pets/Conta (`FOOTER_PATHS`; só rotas existentes) e ano.
 - As 5 abas do mobile (`nav-items.ts`): Início, Explorar, Agenda, Pets, Conta. Os dois menus ficam no DOM; o CSS esconde um deles por breakpoint (`display: none`).
 - Tab bar é `position: sticky; bottom: 0`, último filho de `.layout` (`min-height: 100dvh`) e usa `safe-area-inset-bottom`. Não pôr `overflow` em html/body/#root/.layout nem `padding-bottom` fixo.
 - `Page`: `<h1>`, título da aba, props `titleVisuallyHidden` e `hero`. `AuthCard` (páginas sem sessão) renderiza o próprio h1 + `useDocumentTitle` e tem `footerLabel`.
-- Abas sem módulo mostram `PlaceholderPage` ("Em breve").
+- Todas as abas têm páginas reais (`PlaceholderPage` foi removido na WC-007). `Page` aceita `breadcrumb` e `actionsPlacement: 'end' | 'start'`.
+- Agendar logado < 768: layout focado (`useMatch(paths.booking)` + `.focused`) esconde header e tab bar (`ctx-feature-booking-appointments`).
+- `<header>` do `Page` também tem papel `banner` no jsdom (usar o 1º em testes).
 
 ## Arquivos
-- `src/navigation/SiteLayout/{SiteLayout,SiteHeader,SiteNav,SiteFooter,nav-icons,layout-texts}` (+ `.module.css`), `src/navigation/nav-items.ts`.
+- `src/navigation/SiteLayout/{SiteLayout,SiteHeader,SiteNav,SiteFooter,SignOutAction,nav-icons,layout-texts}` (+ `.module.css`), `src/navigation/nav-items.ts`, `src/navigation/ExploreSearchForm/`.
 - `src/shared/theme/{tokens.css,global.css,breakpoints.ts,fonts.css}`, `src/shared/components/{Icon,Page}`, `src/modules/auth/presentation/components/AuthCard/AuthCard.tsx`.
 - Testes: `src/test/navigation/SiteLayout/`, `src/test/shared/theme/{contrast,css-guard,fonts,light-only,image-sizes}.test.ts`, `src/test/support/contrast.ts`.
 
@@ -33,9 +35,9 @@ Tokens vindos do dashboard (`../web`, WEB-018) com os valores do design v1 (`../
 - Vitest usa `css.modules.classNameStrategy: 'non-scoped'` (`vite.config.ts`): `toHaveClass` com a classe real funciona.
 
 ## Pendências
-- Coluna lateral e BottomSheet → Dialog: entram com as telas que os usam.
-- Cabeçalho no celular: conferir 320 px (a confirmar).
+- BottomSheet virou `Dialog variant="sheet"` (WC-016). Cabeçalho conferido a 320/768/1024 no navegador (WC-016).
 
 ## Histórico
 - WC-001 (2026-12-03): casca mobile-first herdada do dashboard, tema Sistema/Claro/Escuro.
 - WC-014 (2026-12-15): design v1 aplicado, só claro, tab bar sticky, SiteHeader/SiteFooter, breakpoints 768/1024/1200, Page hero, AuthCard.
+- WC-003/005/007/016 (2026-12-19): busca real no cabeçalho, layout focado do agendamento, `Page` com breadcrumb, Entrar do visitante.

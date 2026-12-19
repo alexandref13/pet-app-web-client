@@ -30,12 +30,15 @@ Regras: `docs/arquitetura.md` § Stack, `docs/padrao-de-codigo.md`. Herdado do m
 - **Bundle:** medir pelo `dist/index.html`. Rolldown tira da entrada módulo compartilhado com chunk lazy e cria chunk pré-carregado → helper/ícone só de lazy em arquivo folha. Sem React Compiler no build: `useWatch` re-renderiza tudo.
 - `?raw` de `public/sw.js` + `new Function('self', src)(fakeSelf)` testa o service worker sem navegador.
 - ESLint: `no-restricted-properties` só casa `a.b` (aninhado/`?.` pede `no-restricted-syntax`); `no-restricted-imports` ignora `import()`; `react-refresh/only-export-components` vale em `src/test/support/*.tsx`.
+- Sem plugins react/jsx-a11y: não usar `eslint-disable` de `react/*`/`jsx-a11y/*` (`eslint.config.js`).
+- CSS: o atalho `font:` zera o `tabular-nums` do global (repetir depois); `legend` de fieldset flex fica fora do `gap` (usar `margin-block-end`).
 - React Compiler: sem `setState` em efeito (ajustar na renderização); `handleSubmit` dentro do handler; ref criado no componente e passado ao hook.
 
 ## jsdom não tem
 - `dialog.showModal/close`, `URL.createObjectURL` (stubs em `vitest.setup.ts`). Esc: `fireEvent(dialog, new Event('cancel', { cancelable: true }))`; `cancel`/`close` de dialog aninhado sobem pela árvore do React (o filho do teste precisa de `onCancel`/`onClose`).
 - `navigator.locks`, `isSecureContext`, `PushManager`, `Notification`, `navigator.permissions`, `matchMedia` (`installMatchMedia`), `caches` (`createFakeCacheStorage`): `Object.defineProperty` + `Reflect.deleteProperty` no `afterEach`. Áudio: `FakeAudio` injetado.
-- `<input type="email">` apara espaços. `dom-accessibility-api` apara espaço no fim de `.visually-hidden`: espaço fora do span. `ErrorEvent` em `window` vira erro não tratado.
+- `<output>` tem papel `status` (sonda de teste = `<p data-testid>`). Fake timers: contador exige `await act(() => vi.advanceTimersByTimeAsync(…))`. `user.dblClick` não prova trava de duplo envio (2 `fireEvent.submit` no mesmo `act`).
+- `<input type="email">` apara espaços e ignora `maxLength` no jsdom. `dom-accessibility-api` apara espaço no fim de `.visually-hidden`: espaço fora do span. `ErrorEvent` em `window` vira erro não tratado.
 - `type="time"/"date"`: use `fireEvent.change`. `userEvent.upload` respeita `accept` (`applyAccept: false`).
 
 ## Dados, React Query e RHF
@@ -50,8 +53,10 @@ Regras: `docs/arquitetura.md` § Stack, `docs/padrao-de-codigo.md`. Herdado do m
 - **Seed:** `initialData` + `initialDataUpdatedAt`. Spread/rest do `useQuery` desliga o tracked props (getter no controller o mantém); ler o `isFetching` da própria query.
 - `removeQueries` com observador `enabled` recria a query → desligar `enabled` antes. `onSettled` que devolve a promise prende a mutation. `useNavigate` muda a cada rota → `useEffectEvent`.
 - **RHF:** controle não nativo = `useController` + `useImperativeHandle({ focus })`; `field.onChange` devolve promise (`act(() => { onChange(v); })`).
-- **RHF lista:** um `useFieldArray` plano + `validate(v, values)`/`deps`, `insert(..., { focusName })`, `shouldFocusError: false`; campo desmontado não valida.
-- **RHF foco:** campo `disabled` ao salvar perde o foco → focar no `finally` após `flushSync`; `maxLength` corta colagem antes da máscara.
+- **RHF lista:** um `useFieldArray` plano + `validate(v, values)`/`deps`, `insert(..., { focusName })`, `shouldFocusError: false`.
+- **RHF 7.92 valida campo registrado mesmo desmontado** (`shouldUnregister` false): grupo opcional pede validador condicional (`validateWhenHasAddress`, `auth-validation.ts`; WC-011).
+- **RHF foco:** campo `disabled` ao salvar perde o foco → focar no `finally` após `flushSync`; `maxLength` corta colagem antes da máscara. `field.ref` do `useController` guarda só `elm.focus`: `useImperativeHandle({ focus })` basta para `setFocus`/`setError({ shouldFocus })`.
+- `reValidateMode: 'onSubmit'` + `clearErrors` ao editar evita erro piscando em campo de código (`use-code-form.ts`).
 - `let x = null as T | null` em callbacks; constante de módulo em vez de `prop ?? []`; guarda `useRef` após sucesso; região viva monta vazia e preenche depois; Safari não foca botão no clique; `role="switch"` fora de `getAllByRole('checkbox')`.
 
 ## Navegador e service worker
